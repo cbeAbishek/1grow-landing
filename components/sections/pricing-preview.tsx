@@ -1,15 +1,15 @@
 "use client";
 
-import { Pricing } from "@/components/sections/pricing";
 import { ReferenceWave } from "@/components/layout/reference-wave";
+import { PricingPreviewSection } from "@/components/sections/pricing-preview/PricingPreviewSection";
 
 export function PricingPreview() {
   return (
     <div
       className="relative overflow-x-clip"
-      style={{ backgroundColor: "var(--pricing-bg, #fff7ed)" }}
+      style={{ backgroundColor: "#FFF5EE" }}
     >
-      <Pricing id="pricing" className="pb-48 sm:pb-60 lg:pb-72" />
+      <PricingPreviewSection className="pb-40 sm:pb-48 lg:pb-56" />
       <ReferenceWave
         colors={[
           "var(--wave-pricing-end-1)",
