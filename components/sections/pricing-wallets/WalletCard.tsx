@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -35,6 +35,59 @@ interface WalletCardProps {
 }
 
 type WalletAnimPhase = "idle" | "anticipation" | "jumping" | "out" | "impact";
+
+const WALLET_SVG_PALETTE: Record<
+  WalletPlanId,
+  {
+    rimTop: string;
+    rimBottom: string;
+    rimStroke: string;
+    bodyTop: string;
+    bodyBottom: string;
+    bodyStroke: string;
+    bodyStrokeWidth: number;
+    lipHighlight: string;
+    dropShadow: string;
+    hoverDropShadow: string;
+  }
+> = {
+  solo: {
+    rimTop: "#C5B4FD",
+    rimBottom: "#E6DCFF",
+    rimStroke: "rgba(255, 255, 255, 0.85)",
+    bodyTop: "#F3EEFF",
+    bodyBottom: "#DCD0FF",
+    bodyStroke: "rgba(255, 255, 255, 0.85)",
+    bodyStrokeWidth: 1.5,
+    lipHighlight: "rgba(255, 255, 255, 0.95)",
+    dropShadow: "drop-shadow(0 20px 30px rgba(15, 23, 42, 0.14))",
+    hoverDropShadow: "drop-shadow(0 26px 36px rgba(15, 23, 42, 0.2))",
+  },
+  business: {
+    rimTop: "#F9AE80",
+    rimBottom: "#FFD9C0",
+    rimStroke: "rgba(255, 138, 91, 0.7)",
+    bodyTop: "#FFF3EA",
+    bodyBottom: "#FFD9C0",
+    bodyStroke: "#FF6A2B",
+    bodyStrokeWidth: 2,
+    lipHighlight: "rgba(255, 255, 255, 0.95)",
+    dropShadow: "drop-shadow(0 26px 42px rgba(255, 90, 31, 0.34))",
+    hoverDropShadow: "drop-shadow(0 30px 48px rgba(255, 90, 31, 0.42))",
+  },
+  complete: {
+    rimTop: "#9BE0B5",
+    rimBottom: "#CFF3DC",
+    rimStroke: "rgba(255, 255, 255, 0.85)",
+    bodyTop: "#EAFBF0",
+    bodyBottom: "#C9F0D6",
+    bodyStroke: "rgba(255, 255, 255, 0.85)",
+    bodyStrokeWidth: 1.5,
+    lipHighlight: "rgba(255, 255, 255, 0.95)",
+    dropShadow: "drop-shadow(0 20px 30px rgba(15, 23, 42, 0.14))",
+    hoverDropShadow: "drop-shadow(0 26px 36px rgba(15, 23, 42, 0.2))",
+  },
+};
 
 function BusinessRisingChartSvg() {
   return (
@@ -84,6 +137,8 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const key: WalletPlanId =
       plan.id === "business" || plan.id === "complete" ? plan.id : "solo";
     const meta = WALLET_PLAN_META[key];
+    const svgPalette = WALLET_SVG_PALETTE[key];
+    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
     const isBusiness = key === "business";
     const isSolo = key === "solo";
 
@@ -295,15 +350,56 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
             }}
             className="relative isolate h-[196px] w-full md:h-[225px] lg:h-[275px] xl:h-[330px]"
           >
-            {/* L1: Elliptical pouch rim (z-10), identical width logic = body width - 16px */}
-            <div
+            {/* L1: Continuous semi-elliptical pouch opening & recessed inner shadow (z-10) */}
+            <svg
               aria-hidden="true"
-              style={{
-                background: meta.rimGradient,
-                boxShadow: "inset 0 6px 12px -4px rgba(15, 23, 42, 0.16)",
-              }}
-              className="pointer-events-none absolute -top-[20px] left-2 right-2 z-10 h-[40px] rounded-[50%] border-[1.5px] border-white/80 lg:-top-[25px] lg:h-[50px] xl:-top-[28px] xl:h-[56px]"
-            />
+              viewBox="0 0 400 92"
+              fill="none"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -top-[24px] left-0 right-0 z-10 h-[62px] w-full md:-top-[26px] md:h-[68px] lg:-top-[31px] lg:h-[80px] xl:-top-[36px] xl:h-[92px]"
+            >
+              <defs>
+                <linearGradient
+                  id={`rim-grad-${uid}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor={svgPalette.rimTop} />
+                  <stop offset="100%" stopColor={svgPalette.rimBottom} />
+                </linearGradient>
+                <linearGradient
+                  id={`rim-cavity-${uid}`}
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor="#0F172A" stopOpacity="0.16" />
+                  <stop offset="35%" stopColor="#0F172A" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#0F172A" stopOpacity="0.2" />
+                </linearGradient>
+              </defs>
+
+              {/* Back wallet arch matching side walls seamlessly */}
+              <path
+                d="M 0 92 L 0 68 C 0 28, 85 4, 200 4 C 315 4, 400 28, 400 68 L 400 92 Z"
+                fill={`url(#rim-grad-${uid})`}
+              />
+              {/* Subtle recessed cavity shading inside the opening */}
+              <path
+                d="M 4 92 L 4 68 C 4 30, 88 7, 200 7 C 312 7, 396 30, 396 68 L 396 92 Z"
+                fill={`url(#rim-cavity-${uid})`}
+              />
+              {/* Crisp rim edge highlight along the semi-elliptical arch */}
+              <path
+                d="M 1 68 C 1 29, 86 4.5, 200 4.5 C 314 4.5, 399 29, 399 68"
+                stroke={svgPalette.rimStroke}
+                strokeWidth="1.5"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
 
             {/* L2: Inner card / Business persona + chart (z-20) */}
             <div
@@ -397,39 +493,83 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               </motion.div>
             </div>
 
-            {/* L3: Wallet body front (z-30, overflow-hidden ONLY on L3) */}
+            {/* L3: Continuous curved front pocket body with overlapping lip (z-30) */}
             <div
               style={{
-                background: meta.walletGradient,
-                boxShadow: isBusiness
-                  ? "inset 0 1px 0 rgba(255,255,255,0.85), 0 30px 70px -20px rgba(255, 90, 31, 0.45)"
-                  : "inset 0 1px 0 rgba(255,255,255,0.85), 0 22px 48px -18px rgba(15, 23, 42, 0.16)",
+                filter:
+                  isHovered && !isBusiness
+                    ? svgPalette.hoverDropShadow
+                    : svgPalette.dropShadow,
               }}
-              className={cn(
-                "relative z-30 h-full w-full overflow-hidden rounded-[28px] p-5 md:p-5 lg:rounded-[32px] lg:p-6 xl:p-7",
-                "transition-shadow duration-200",
-                isBusiness
-                  ? "border-2 border-[#FF6A2B]"
-                  : "border border-white/80",
-                !isBusiness &&
-                  "[@media(hover:hover)_and_(pointer:fine)]:group-hover/wallet:shadow-[0_28px_56px_-16px_rgba(15,23,42,0.24)]"
-              )}
+              className="relative z-30 h-full w-full transition-[filter] duration-200"
             >
-              {/* Subtle 2px top lip highlight */}
-              <div
+              <svg
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-white/90"
-              />
+                viewBox="0 0 400 330"
+                fill="none"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+              >
+                <defs>
+                  <linearGradient
+                    id={`pocket-grad-${uid}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor={svgPalette.bodyTop} />
+                    <stop offset="100%" stopColor={svgPalette.bodyBottom} />
+                  </linearGradient>
+                  <linearGradient
+                    id={`lip-depth-${uid}`}
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2="1"
+                  >
+                    <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
 
-              {/* 1.5px dashed stitching border inset 12px */}
-              <div
-                aria-hidden="true"
-                style={{ borderColor: meta.stitchColor }}
-                className="pointer-events-none absolute inset-3 rounded-[18px] border-[1.5px] border-dashed lg:rounded-[22px]"
-              />
+                {/* Front pocket body with smooth curved top lip */}
+                <path
+                  d="M 0 34 C 0 10, 14 2, 38 4 C 130 16, 270 16, 362 4 C 386 2, 400 10, 400 34 L 400 298 Q 400 330, 368 330 L 32 330 Q 0 330, 0 298 Z"
+                  fill={`url(#pocket-grad-${uid})`}
+                  stroke={svgPalette.bodyStroke}
+                  strokeWidth={svgPalette.bodyStrokeWidth}
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* Soft inner highlight band right below the curved front lip */}
+                <path
+                  d="M 4 32 C 4 12, 16 5, 38 7 C 130 19, 270 19, 362 7 C 384 5, 396 12, 396 32 L 396 50 C 396 30, 384 23, 362 25 C 270 37, 130 37, 38 25 C 16 23, 4 30, 4 50 Z"
+                  fill={`url(#lip-depth-${uid})`}
+                />
+
+                {/* Visible front overlapping lip highlight along the mouth curve */}
+                <path
+                  d="M 10 15 C 18 6, 28 3.5, 38 4.5 C 130 16.5, 270 16.5, 362 4.5 C 372 3.5, 382 6, 390 15"
+                  stroke={svgPalette.lipHighlight}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+
+                {/* 1.5px dashed stitching border inset 12px following the curved pocket */}
+                <path
+                  d="M 12 36 C 12 20, 22 14, 40 16 C 132 28, 268 28, 360 16 C 378 14, 388 20, 388 36 L 388 296 Q 388 318, 366 318 L 34 318 Q 12 318, 12 296 Z"
+                  stroke={meta.stitchColor}
+                  strokeWidth="1.5"
+                  strokeDasharray="5 5"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
 
               {/* L4: Wallet Content (z-40) */}
-              <div className="relative z-40 flex h-full flex-col justify-between">
+              <div className="relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-5 md:pt-7 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{
