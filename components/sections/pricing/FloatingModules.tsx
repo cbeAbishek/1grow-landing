@@ -27,7 +27,7 @@ const LEFT_CARDS = [
     sub: "Classes, Batches, Attendance & more",
     icon: GraduationCap,
     rotate: -12,
-    positionClass: "top-6 -left-4 xl:-left-16 2xl:-left-28",
+    positionClass: "top-6 left-0 xl:left-1",
     floatDelay: 0,
     floatDuration: 6.4,
   },
@@ -37,7 +37,7 @@ const LEFT_CARDS = [
     sub: "Enquiries, Planning, Teams & Billing",
     icon: Calendar,
     rotate: -4,
-    positionClass: "top-[42%] -left-6 xl:-left-20 2xl:-left-32",
+    positionClass: "top-[40%] left-0",
     floatDelay: 0.9,
     floatDuration: 7.2,
   },
@@ -47,7 +47,7 @@ const LEFT_CARDS = [
     sub: "Inventory, Bookings, Dispatch & Return",
     icon: Package,
     rotate: 8,
-    positionClass: "bottom-12 -left-2 xl:-left-14 2xl:-left-24",
+    positionClass: "bottom-10 left-0 xl:left-1",
     floatDelay: 1.6,
     floatDuration: 7.8,
   },
@@ -72,56 +72,57 @@ export function FloatingModules({
   return (
     <motion.div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 hidden select-none lg:block"
+      className="pointer-events-none absolute inset-0 z-20 hidden select-none lg:block"
       style={{
         opacity: shouldReduceMotion ? 1 : opacity,
         y: shouldReduceMotion ? 0 : driftY,
       }}
     >
-      {/* Left dashed connectors linking floating module cards toward Solo card */}
+      {/* Left dashed connectors linking floating module cards to the outer edge of Solo */}
       <svg
-        viewBox="0 0 260 540"
+        viewBox="0 0 208 560"
         fill="none"
-        className="absolute left-10 top-12 h-[480px] w-[220px] xl:left-4 2xl:-left-8"
+        preserveAspectRatio="none"
+        className="absolute left-0 top-0 z-10 h-full w-[208px]"
       >
         {/* Training -> Solo */}
         <path
-          d="M 110 56 C 165 62, 185 110, 224 148"
+          d="M 150 68 C 172 76, 184 114, 196 144"
           stroke="#C4B5FD"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           strokeLinecap="round"
         />
-        <circle cx="226" cy="150" r="4" fill="#8B5CF6" />
+        <circle cx="196" cy="144" r="4" fill="#8B5CF6" />
 
         {/* Events -> Solo */}
         <path
-          d="M 102 252 C 156 250, 188 242, 224 240"
+          d="M 154 260 C 170 260, 184 260, 196 260"
           stroke="#C4B5FD"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           strokeLinecap="round"
         />
-        <circle cx="226" cy="240" r="4" fill="#FF5A1F" />
+        <circle cx="196" cy="260" r="4" fill="#FF5A1F" />
 
         {/* Rental -> Solo (orange-tinted link) */}
         <path
-          d="M 118 446 C 170 432, 198 378, 226 334"
+          d="M 152 462 C 172 446, 186 404, 196 376"
           stroke="#FDBA9A"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           strokeLinecap="round"
         />
-        <circle cx="228" cy="332" r="4" fill="#16A34A" />
+        <circle cx="196" cy="376" r="4" fill="#16A34A" />
       </svg>
 
-      {/* Left floating module cards */}
+      {/* Left floating module cards (positioned cleanly in the left gutter) */}
       {LEFT_CARDS.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.id}
-            className={`absolute ${card.positionClass}`}
+            className={`absolute z-20 ${card.positionClass}`}
             style={{ transform: `rotate(${card.rotate}deg)` }}
           >
             <motion.div
@@ -140,7 +141,7 @@ export function FloatingModules({
                       ease: "easeInOut",
                     }
               }
-              className="w-[176px] rounded-2xl border border-white/80 bg-gradient-to-br from-white/95 via-white/90 to-[#F3EEFF]/90 p-3.5 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.12)] ring-1 ring-[#0F172A]/[0.05] backdrop-blur-md"
+              className="w-[172px] rounded-2xl border border-white/80 bg-gradient-to-br from-white/95 via-white/90 to-[#F3EEFF]/90 p-3.5 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.12)] ring-1 ring-[#0F172A]/[0.05] backdrop-blur-md"
             >
               <div className="mb-2 inline-flex size-8 items-center justify-center rounded-xl bg-[#FFF1EA] text-[#FF5A1F]">
                 <Icon className="size-4" strokeWidth={2.2} />
@@ -156,34 +157,35 @@ export function FloatingModules({
         );
       })}
 
-      {/* Right dashed connectors linking analytics & checklist toward Scale card */}
+      {/* Right dashed connectors linking analytics & checklist to the outer edge of Scale */}
       <svg
-        viewBox="0 0 260 540"
+        viewBox="0 0 208 560"
         fill="none"
-        className="absolute right-8 top-16 h-[440px] w-[220px] xl:right-2 2xl:-right-10"
+        preserveAspectRatio="none"
+        className="absolute right-0 top-0 z-10 h-full w-[208px]"
       >
         <path
-          d="M 150 118 C 96 122, 66 156, 36 196"
+          d="M 58 118 C 38 124, 24 156, 12 186"
           stroke="#C4B5FD"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           strokeLinecap="round"
         />
-        <circle cx="34" cy="198" r="4" fill="#FF5A1F" />
+        <circle cx="12" cy="186" r="4" fill="#FF5A1F" />
 
         <path
-          d="M 142 308 C 96 306, 64 282, 34 264"
+          d="M 56 326 C 38 320, 24 300, 12 282"
           stroke="#C4B5FD"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           strokeLinecap="round"
         />
-        <circle cx="32" cy="262" r="4" fill="#16A34A" />
+        <circle cx="12" cy="282" r="4" fill="#16A34A" />
       </svg>
 
       {/* Upper-right: glass card with orange ascending bar chart + trending arrow */}
       <div
-        className="absolute top-16 -right-4 xl:-right-16 2xl:-right-28"
+        className="absolute right-0 top-16 z-20 xl:right-1"
         style={{ transform: "rotate(7deg)" }}
       >
         <motion.div
@@ -198,7 +200,7 @@ export function FloatingModules({
                   ease: "easeInOut",
                 }
           }
-          className="w-[172px] rounded-2xl border border-white/80 bg-gradient-to-br from-white/95 via-white/90 to-[#F3EEFF]/90 p-3.5 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.12)] ring-1 ring-[#0F172A]/[0.05] backdrop-blur-md"
+          className="w-[170px] rounded-2xl border border-white/80 bg-gradient-to-br from-white/95 via-white/90 to-[#F3EEFF]/90 p-3.5 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.12)] ring-1 ring-[#0F172A]/[0.05] backdrop-blur-md"
         >
           <div className="mb-2 flex items-center justify-between">
             <span className="text-[11px] font-bold text-[#0F172A]">
@@ -219,7 +221,7 @@ export function FloatingModules({
 
       {/* Lower-right: small glass card with two rows (green check circle + grey skeleton line) */}
       <div
-        className="absolute top-[52%] -right-2 xl:-right-12 2xl:-right-22"
+        className="absolute right-0 top-[52%] z-20 xl:right-1"
         style={{ transform: "rotate(-6deg)" }}
       >
         <motion.div
@@ -234,7 +236,7 @@ export function FloatingModules({
                   ease: "easeInOut",
                 }
           }
-          className="w-[168px] space-y-2.5 rounded-2xl border border-white/80 bg-gradient-to-br from-white/95 via-white/90 to-[#F3EEFF]/90 p-3.5 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.12)] ring-1 ring-[#0F172A]/[0.05] backdrop-blur-md"
+          className="w-[166px] space-y-2.5 rounded-2xl border border-white/80 bg-gradient-to-br from-white/95 via-white/90 to-[#F3EEFF]/90 p-3.5 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.12)] ring-1 ring-[#0F172A]/[0.05] backdrop-blur-md"
         >
           <div className="flex items-center gap-2.5">
             <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#E8F8EE] text-[#16A34A]">

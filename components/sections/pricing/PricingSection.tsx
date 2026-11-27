@@ -23,7 +23,7 @@ const TRUST_ICONS: Record<TrustStripItem["id"], typeof CalendarCheck> = {
 
 function TrustStrip() {
   return (
-    <div className="mx-auto mt-10 max-w-[1100px]">
+    <Reveal className="relative z-20 mx-auto mt-10 max-w-[1100px]">
       <div className="grid grid-cols-1 divide-y divide-[#F1E4DC] rounded-3xl border border-white/70 bg-white/80 px-6 py-4 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.08)] ring-1 ring-[#0F172A]/[0.06] backdrop-blur-md md:grid-cols-3 md:divide-x md:divide-y-0">
         {TRUST_STRIP_ITEMS.map((item, idx) => {
           const Icon = TRUST_ICONS[item.id];
@@ -55,7 +55,7 @@ function TrustStrip() {
           );
         })}
       </div>
-    </div>
+    </Reveal>
   );
 }
 
@@ -75,7 +75,7 @@ export function PricingSection({
           "linear-gradient(180deg, var(--pricing-grad-top, #FFF4EE) 0%, var(--pricing-grad-bottom, #FFFFFF) 100%)",
       }}
       className={cn(
-        "relative isolate scroll-mt-24 overflow-x-clip px-4 pt-16 pb-24 sm:px-6 sm:pt-24 sm:pb-28 lg:px-8",
+        "relative isolate scroll-mt-24 overflow-x-clip px-4 pt-16 pb-24 sm:px-6 sm:pt-24 sm:pb-28 lg:px-4 xl:px-6",
         className
       )}
     >
@@ -93,7 +93,7 @@ export function PricingSection({
         className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-[380px] rounded-full bg-[#E4D9FF]/45 blur-3xl sm:size-[480px]"
       />
 
-      <div className="mx-auto max-w-[1280px]">
+      <div className="relative z-20 mx-auto max-w-[1440px]">
         {showHeading && (
           <Reveal className="mx-auto max-w-3xl text-center">
             {/* Pill badge */}
@@ -139,15 +139,16 @@ export function PricingSection({
           </Reveal>
         )}
 
+        <TrustStrip />
+
         <PricingCardStack
           plans={personaPlans}
           billingPeriod={billingPeriod}
-          trustStrip={<TrustStrip />}
           billingToggle={
             <BillingToggle
               billingPeriod={billingPeriod}
               onChange={setBillingPeriod}
-              className="mt-12 sm:mt-14"
+              className="relative z-20 mt-14 sm:mt-16"
             />
           }
         />

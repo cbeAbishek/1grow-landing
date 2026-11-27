@@ -84,7 +84,7 @@ function InnerRevealItem({
   );
   const end = Math.min(innerReveal.end, start + innerReveal.itemDurationSpan);
 
-  const opacity = useTransform(smoothProgress, [start, end], [0, 1], {
+  const opacity = useTransform(smoothProgress, [start, end], [0.35, 1], {
     clamp: true,
   });
   const y = useTransform(
@@ -403,7 +403,7 @@ export function PricingCard({
         <Link
           href={plan.ctaHref}
           className={cn(
-            "group/cta flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2",
+            "group/cta flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-4 py-2.5 text-center text-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2 xl:px-5",
             meta.ctaVariant === "filled"
               ? "bg-[#FF5A1F] font-bold text-white shadow-[0_12px_28px_-8px_rgba(255,90,31,0.55)] hover:bg-[#EA4D14]"
               : "border-[1.5px] border-[#FF5A1F] bg-white font-semibold text-[#FF5A1F] hover:bg-[#FFF1EA]"

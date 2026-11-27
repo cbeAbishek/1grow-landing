@@ -275,8 +275,8 @@ export function PricingCardStack({
         </motion.div>
       )}
 
-      {/* Stage wrapper holds floating decor beside the 3-column grid */}
-      <div className="relative mx-auto mt-14 max-w-[1100px] sm:mt-16">
+      {/* Stage wrapper reserves dedicated side gutters on lg+ for floating decor */}
+      <div className="relative mx-auto mt-14 max-w-[1440px] sm:mt-16 lg:px-[184px] xl:px-[196px] 2xl:px-[204px]">
         <FloatingModules
           progress={smoothProgress}
           fadeWindow={PRICING_STACK_CONFIG.decorFadeWindow}
@@ -287,7 +287,7 @@ export function PricingCardStack({
         {/* Cards grid (ref'd wrapper for scroll progress; reserves full height from SSR) */}
         <div
           ref={stackRef}
-          className="relative z-10 flex flex-col items-stretch gap-8 md:grid md:grid-cols-3 md:items-center md:gap-5 lg:gap-7"
+          className="relative z-10 mx-auto flex max-w-[1060px] flex-col items-stretch gap-8 md:grid md:grid-cols-3 md:items-center md:gap-4 lg:gap-5 xl:gap-7"
         >
           {plans.map((plan) => {
             const key =
@@ -339,6 +339,7 @@ export function PricingCardStack({
 
       {billingToggle && (
         <motion.div
+          className="relative z-20"
           style={
             isScrollTier
               ? { opacity: chromeOpacity, y: chromeY }
