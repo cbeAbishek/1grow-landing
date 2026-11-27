@@ -275,7 +275,20 @@
   --blog-bg: var(--t-sand-bg, #fdf8f1);
 
   /* Pricing Tokens (Soft Light Orange / Warm Peach Tint) - Light Mode */
-  --pricing-bg: #fff7ed;
+  --pricing-bg: #fff4ee;
+  --pricing-grad-top: #fff4ee;
+  --pricing-grad-bottom: #ffffff;
+  --pricing-blob-peach: #ffd9c7;
+  --pricing-blob-lavender: #e4d9ff;
+  --pricing-orange: #ff5a1f;
+  --pricing-orange-tint: #fff1ea;
+  --pricing-orange-border: #ff8a5b;
+  --pricing-green: #16a34a;
+  --pricing-green-tint: #e8f8ee;
+  --pricing-navy: #0f172a;
+  --pricing-body: #475569;
+  --pricing-muted: #64748b;
+  --pricing-divider: #f1e4dc;
   --wave-pricing-end-1: #ffedd5;
   --wave-pricing-end-2: #fed7aa;
   --wave-pricing-end-3: var(--blog-bg, #fdf8f1);

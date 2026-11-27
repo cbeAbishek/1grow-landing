@@ -9,7 +9,7 @@ export function PricingPreview() {
       className="relative overflow-hidden"
       style={{ backgroundColor: "var(--pricing-bg, #fff7ed)" }}
     >
-      <Pricing id="pricing" />
+      <Pricing id="pricing" className="pb-44 sm:pb-56 lg:pb-64" />
       <ReferenceWave
         colors={[
           "var(--wave-pricing-end-1)",
