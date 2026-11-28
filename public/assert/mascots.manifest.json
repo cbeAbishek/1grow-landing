@@ -37,5 +37,18 @@
       "w": 921,
       "h": 1089
     }
+  },
+  "footer": {
+    "id": "footer",
+    "src": "/assert/mscot-footer.png",
+    "animated": false,
+    "width": 1416,
+    "height": 1111,
+    "bbox": {
+      "x": 161,
+      "y": 50,
+      "w": 1196,
+      "h": 1035
+    }
   }
 }

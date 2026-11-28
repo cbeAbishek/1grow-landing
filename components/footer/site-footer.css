@@ -1,0 +1,66 @@
+/* Footer design tokens & container rules */
+#site-footer {
+  --ft-bg: #F1EEFC;
+  --ft-bg-deep: #E5DDFA;
+  --ft-bg-blob-inner: rgba(247, 244, 255, 0.4);
+  --ft-border: #CBBBF2;
+  --ft-glass: rgba(255, 255, 255, 0.55);
+  --ft-glass-top: rgba(255, 255, 255, 0.65);
+  --ft-glass-bottom: rgba(236, 228, 252, 0.75);
+  --ft-shadow: rgba(124, 92, 255, 0.28);
+  --ft-ink: #15143A;
+  --ft-body: #5E5C76;
+  --ft-white: #FFFFFF;
+  --ft-orange: #FF5A1F;
+  --ft-orange-hover: #E64A12;
+  --ft-orange-shadow: rgba(255, 90, 31, 0.34);
+  --ft-orange-ring: rgba(255, 90, 31, 0.6);
+  --ft-ink-placeholder: rgba(21, 20, 58, 0.7);
+  --ft-highlight: rgba(255, 255, 255, 0.9);
+  --ft-blue: #1E88E5;
+  --ft-blue-tile-top: #E2F1FD;
+  --ft-blue-tile-bottom: #D3E9FB;
+  --ft-blue-label: #0E2A7E;
+  --ft-peach: #FF6A1A;
+  --ft-peach-tile-top: #FFE8D8;
+  --ft-peach-tile-bottom: #FFDCC6;
+  --ft-green: #22C55E;
+  --ft-green-tile-top: #DBF7E1;
+  --ft-green-tile-bottom: #C9F1D3;
+  --ft-bar-product: #1AA7F0;
+  --ft-bar-company: #B04DE8;
+  --ft-bar-resources: #22C55E;
+  --ft-bar-legal: #FFC21A;
+  --ft-status: #22D63B;
+  --ft-status-ring: rgba(34, 214, 59, 0.45);
+}
+
+.ft-mascot-container {
+  container-type: inline-size;
+}
+
+@keyframes ft-status-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.ft-status-ring {
+  animation: ft-status-pulse 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-status-ring {
+    animation: none;
+    opacity: 0;
+  }
+}

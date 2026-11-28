@@ -36,6 +36,11 @@ const MASCOT_SOURCES = [
     src: "/assert/mascot-scale.png",
     input: path.join(ROOT, "public", "assert", "mascot-scale.png"),
   },
+  {
+    id: "footer",
+    src: "/assert/mscot-footer.png",
+    input: path.join(ROOT, "public", "assert", "mscot-footer.png"),
+  },
 ];
 
 const MASCOTS_MANIFEST_PATH = path.join(
