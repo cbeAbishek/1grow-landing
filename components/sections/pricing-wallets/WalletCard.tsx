@@ -511,12 +511,11 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-full shadow-sm transition-transform duration-200 lg:size-11",
-                      isBusiness ? "bg-[#FF5A1F] text-white" : "bg-white",
+                      "grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-sm transition-transform duration-200 lg:size-11",
                       !isActive &&
                         "[@media(hover:hover)_and_(pointer:fine)]:group-hover/wallet:translate-x-[3px]"
                     )}
-                    style={!isBusiness ? { color: meta.accentHex } : undefined}
+                    style={{ color: meta.accentHex }}
                   >
                     <ArrowRight
                       className={cn(
