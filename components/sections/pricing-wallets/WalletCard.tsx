@@ -147,7 +147,7 @@ export function WalletCard({
       className={cn(
         "pricing-wallet-container relative mx-auto w-full max-w-[440px] lg:max-w-none",
         mobileOrderClass,
-        isBusiness ? "z-20 lg:-translate-y-3 lg:scale-[1.03]" : "z-10"
+        isBusiness ? "z-20" : "z-10"
       )}
     >
       <Link
@@ -306,7 +306,7 @@ export function WalletCard({
             </svg>
 
             {/* L4: Wallet Foreground Typography & Controls (z-40) */}
-            <div className="relative z-40 flex h-full flex-col justify-between px-[8cqw] pt-[11cqw] pb-[10.5cqw]">
+            <div className="relative z-40 flex h-full flex-col justify-start px-[8cqw] pt-[11cqw] pb-[8cqw]">
               {/* Top row: Plan Pill + White Circular Arrow Button */}
               <div className="flex items-center justify-between gap-[3cqw]">
                 <span
@@ -337,8 +337,8 @@ export function WalletCard({
                 </span>
               </div>
 
-              {/* Bottom row: Price + /month + 2-line Description */}
-              <div className="mt-auto">
+              {/* Bottom row: Price + /month + aligned description */}
+              <div className="mt-[10cqw]">
                 <div className="flex items-baseline gap-[1.8cqw]">
                   <span className="font-display text-[max(34px,13.2cqw)] font-extrabold leading-none tabular-nums tracking-tight text-[#15183A]">
                     ₹{plan.monthlyPrice.toLocaleString("en-IN")}
@@ -348,7 +348,7 @@ export function WalletCard({
                   </span>
                 </div>
 
-                <p className="mt-[3cqw] text-[max(13.5px,4.5cqw)] font-medium leading-[1.45] text-[#15183A]/85">
+                <p className="mt-[3cqw] text-[max(13px,4.2cqw)] font-medium leading-[1.42] text-[#15183A]/85">
                   {meta.description}
                 </p>
               </div>
