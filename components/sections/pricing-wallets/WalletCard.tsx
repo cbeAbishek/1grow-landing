@@ -7,7 +7,6 @@ import {
   useId,
   useRef,
   useState,
-  type CSSProperties,
 } from "react";
 import { motion } from "framer-motion";
 import {
@@ -20,11 +19,6 @@ import {
 } from "lucide-react";
 import type { PricingPersona } from "@/data/pricing";
 import { cn } from "@/lib/utils";
-import {
-  PersonaPlayer,
-  preloadPersonaMedia,
-  type PersonaMode,
-} from "./PersonaPlayer";
 import { SparkBurst } from "./SparkBurst";
 import {
   PRICING_WALLET_CONFIG,
@@ -45,7 +39,6 @@ interface WalletCardProps {
 }
 
 type WalletAnimPhase = "idle" | "anticipation" | "jumping" | "out" | "impact";
-type LocalPersonaPhase = "rest" | "playing" | "done";
 
 const WALLET_SVG_PALETTE: Record<
   WalletPlanId,
@@ -123,28 +116,16 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const isSolo = key === "solo";
 
     const [isHovered, setIsHovered] = useState(false);
-    const [shouldPreload, setShouldPreload] = useState(false);
     const [phase, setPhase] = useState<WalletAnimPhase>("idle");
     const [isBursting, setIsBursting] = useState(false);
     const [burstKey, setBurstKey] = useState(0);
-    const [personaHop, setPersonaHop] = useState(false);
-
-    // Local persona phase combined with openPlanId === plan.id (isActive):
-    // mode(plan) = !isActive ? "rest" : personaPhase === "playing" ? "once" : personaPhase === "done" ? "hold" : "rest"
-    const [personaPhase, setPersonaPhase] = useState<LocalPersonaPhase>("rest");
-    const [restartToken, setRestartToken] = useState(0);
 
     const prevActiveRef = useRef(isActive);
     const timersRef = useRef<number[]>([]);
-    const hopTimerRef = useRef<number | undefined>(undefined);
 
     const clearTimers = useCallback(() => {
       for (const id of timersRef.current) window.clearTimeout(id);
       timersRef.current = [];
-      if (hopTimerRef.current !== undefined) {
-        window.clearTimeout(hopTimerRef.current);
-        hopTimerRef.current = undefined;
-      }
     }, []);
 
     useEffect(() => clearTimers, [clearTimers]);
@@ -156,20 +137,8 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       if (wasActive === isActive) return;
       clearTimers();
 
-      if (isActive) {
-        // Guard 2 & 4: opening/re-opening starts one-shot from frame 0 (unless reduced motion)
-        setPersonaPhase(shouldReduceMotion ? "rest" : "playing");
-        if (!shouldReduceMotion) {
-          setRestartToken((t) => t + 1);
-        }
-      } else {
-        // Guard 2 & 3: closing or switching plans returns immediately to rest still
-        setPersonaPhase("rest");
-      }
-
       if (shouldReduceMotion) {
         setPhase(isActive ? "out" : "idle");
-        setPersonaHop(false);
         setIsBursting(false);
         return;
       }
@@ -196,7 +165,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
         // Drop back with slight impact squash
         setIsBursting(false);
         setPhase("impact");
-        setPersonaHop(false);
         const t1 = window.setTimeout(() => {
           setPhase("idle");
         }, 260);
@@ -207,39 +175,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const handleBurstComplete = useCallback(() => {
       setIsBursting(false);
     }, []);
-
-    // Wrapper reaction hop synced strictly to one-shot start (none at rest, none under reduced-motion)
-    const handlePersonaOnceStart = useCallback(() => {
-      if (shouldReduceMotion) return;
-      if (hopTimerRef.current !== undefined) {
-        window.clearTimeout(hopTimerRef.current);
-      }
-      setPersonaHop(true);
-      hopTimerRef.current = window.setTimeout(() => {
-        setPersonaHop(false);
-        hopTimerRef.current = undefined;
-      }, 360);
-    }, [shouldReduceMotion]);
-
-    const handlePersonaOnceComplete = useCallback(() => {
-      setPersonaPhase(
-        PRICING_WALLET_CONFIG.afterOnce === "rest" ? "rest" : "done"
-      );
-    }, []);
-
-    const triggerPreload = useCallback(() => {
-      setShouldPreload(true);
-      preloadPersonaMedia(meta.persona.basePath);
-    }, [meta.persona.basePath]);
-
-    // Single source of truth formula from B.2
-    const personaMode: PersonaMode = !isActive
-      ? "rest"
-      : personaPhase === "playing"
-        ? "once"
-        : personaPhase === "done"
-          ? "hold"
-          : "rest";
 
     const PillIcon = isBusiness
       ? Building2
@@ -314,73 +249,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 ease: "easeInOut" as const,
               };
 
-    const { placements, visualCenterShiftPx, visualTopShiftPx } = meta.persona;
-    const businessSide = PRICING_WALLET_CONFIG.businessPersonaSide;
-    const mobilePeekSide = PRICING_WALLET_CONFIG.mobilePeek[key];
-    const personaSide = isBusiness
-      ? businessSide
-      : isSolo
-        ? "left"
-        : "right";
-
-    const personaCssVars = {
-      "--p-w-mob": `${placements.mobile.width}px`,
-      "--p-h-mob": `${placements.mobile.height}px`,
-      "--p-top-mob": `${(placements.mobile.topPx ?? 0) + visualTopShiftPx(placements.mobile.height)}px`,
-      "--p-edge-mob": `${placements.mobile.edgeOffsetPx + (mobilePeekSide === "left" ? -1 : 1) * visualCenterShiftPx(placements.mobile.width)}px`,
-
-      "--p-w-md": `${placements.md.width}px`,
-      "--p-h-md": `${placements.md.height}px`,
-      "--p-top-md": `${(placements.md.topPx ?? 0) + visualTopShiftPx(placements.md.height)}px`,
-      "--p-edge-md": `${placements.md.edgeOffsetPx + (mobilePeekSide === "left" ? -1 : 1) * visualCenterShiftPx(placements.md.width)}px`,
-
-      "--p-w-lg": `${placements.lg.width}px`,
-      "--p-h-lg": `${placements.lg.height}px`,
-      "--p-top-lg": `${(placements.lg.topPx ?? 0) + visualTopShiftPx(placements.lg.height)}px`,
-      "--p-edge-lg": `${placements.lg.edgeOffsetPx}px`,
-
-      "--p-w-xl": `${placements.xl.width}px`,
-      "--p-h-xl": `${placements.xl.height}px`,
-      "--p-top-xl": `${(placements.xl.topPx ?? 0) + visualTopShiftPx(placements.xl.height)}px`,
-      "--p-edge-xl": `${placements.xl.edgeOffsetPx}px`,
-
-      "--p-w-wide": `${placements.xlWide.width}px`,
-      "--p-h-wide": `${placements.xlWide.height}px`,
-      "--p-top-wide": `${(placements.xlWide.topPx ?? 0) + visualTopShiftPx(placements.xlWide.height)}px`,
-      "--p-edge-wide": `${placements.xlWide.edgeOffsetPx}px`,
-
-      "--p-w-2xl": `${placements.xxl.width}px`,
-      "--p-h-2xl": `${placements.xxl.height}px`,
-      "--p-top-2xl": `${(placements.xxl.topPx ?? 0) + visualTopShiftPx(placements.xxl.height)}px`,
-      "--p-edge-2xl": `${placements.xxl.edgeOffsetPx}px`,
-    } as CSSProperties;
-
-    const personaPlacementClasses = isBusiness
-      ? cn(
-          "pricing-wallet-persona z-20",
-          "w-[var(--p-w-mob)] h-[var(--p-h-mob)] top-[var(--p-top-mob)]",
-          "md:w-[var(--p-w-md)] md:h-[var(--p-h-md)] md:top-[var(--p-top-md)]",
-          "lg:w-[var(--p-w-lg)] lg:h-[var(--p-h-lg)] lg:top-[var(--p-top-lg)]",
-          "xl:w-[var(--p-w-xl)] xl:h-[var(--p-h-xl)] xl:top-[var(--p-top-xl)]",
-          "2xl:w-[var(--p-w-2xl)] 2xl:h-[var(--p-h-2xl)] 2xl:top-[var(--p-top-2xl)]",
-          businessSide === "right"
-            ? "right-[var(--p-edge-mob)] md:right-[var(--p-edge-md)] lg:right-[var(--p-edge-lg)] xl:right-[var(--p-edge-xl)] 2xl:right-[var(--p-edge-2xl)]"
-            : "left-[var(--p-edge-mob)] md:left-[var(--p-edge-md)] lg:left-[var(--p-edge-lg)] xl:left-[var(--p-edge-xl)] 2xl:left-[var(--p-edge-2xl)]"
-        )
-      : cn(
-          // < lg: top-edge peeker inside wallet bounds (z-20 behind z-30 wallet body)
-          // >= lg: standing outer persona (z-50 anchored at bottom-0)
-          "pricing-wallet-persona z-20 lg:z-50",
-          "w-[var(--p-w-mob)] h-[var(--p-h-mob)] top-[var(--p-top-mob)]",
-          "md:w-[var(--p-w-md)] md:h-[var(--p-h-md)] md:top-[var(--p-top-md)]",
-          "lg:top-auto lg:bottom-0 lg:w-[var(--p-w-lg)] lg:h-[var(--p-h-lg)]",
-          "xl:w-[var(--p-w-xl)] xl:h-[var(--p-h-xl)]",
-          "2xl:w-[var(--p-w-2xl)] 2xl:h-[var(--p-h-2xl)]",
-          isSolo
-            ? "left-[var(--p-edge-mob)] md:left-[var(--p-edge-md)] lg:left-[var(--p-edge-lg)] xl:left-[var(--p-edge-xl)] 2xl:left-[var(--p-edge-2xl)]"
-            : "right-[var(--p-edge-mob)] md:right-[var(--p-edge-md)] lg:right-[var(--p-edge-lg)] xl:right-[var(--p-edge-xl)] 2xl:right-[var(--p-edge-2xl)]"
-        );
-
     return (
       <motion.div
         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 60 }}
@@ -410,20 +278,15 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
           aria-controls={popoverId}
           aria-haspopup="dialog"
           onClick={() => onSelect(plan.id)}
-          onMouseEnter={() => {
-            setIsHovered(true);
-            triggerPreload();
-          }}
+          onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          onFocus={triggerPreload}
-          onTouchStart={triggerPreload}
           className={cn(
             "group/wallet relative block w-full cursor-pointer rounded-[32px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-4",
             "pt-[96px] md:pt-[86px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]",
             "[@media(hover:hover)_and_(pointer:fine)]:transition-transform [@media(hover:hover)_and_(pointer:fine)]:duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5"
           )}
         >
-          {/* Single isolation wrapper: L1 rim (z-10), L2 inner card & peeking personas (z-20), L3 body (z-30), L4 content (z-40), desktop standing outer personas (lg:z-50) */}
+          {/* Single isolation wrapper: L1 rim (z-10), L2 inner card (z-20), L3 body (z-30), L4 content (z-40) */}
           <motion.div
             animate={walletScaleAnimate}
             transition={{
@@ -487,7 +350,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               />
             </svg>
 
-            {/* L2: Identical shrunk inner card geometry across Solo, Business, and Scale (z-20) */}
+            {/* L2: Matching inner card geometry across Solo, Business, and Scale (z-20) */}
             <div
               style={{ top: "var(--wallet-card-top)" }}
               className="pointer-events-none absolute inset-x-0 z-20 flex justify-center"
@@ -553,7 +416,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               </motion.div>
             </div>
 
-            {/* L3: Continuous curved front pocket body with overlapping lip (z-30) - zero CSS filter/backdrop-filter */}
+            {/* L3: Continuous curved front pocket body with overlapping lip (z-30) */}
             <div className="relative z-30 h-full w-full">
               <div
                 aria-hidden="true"
@@ -628,13 +491,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               </svg>
 
               {/* L4: Wallet Content (z-40) */}
-              <div
-                className={cn(
-                  "relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-4 md:pt-6 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9",
-                  isSolo && "lg:pl-9 xl:pl-10",
-                  key === "complete" && "lg:pr-9 xl:pr-10"
-                )}
-              >
+              <div className="relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-4 md:pt-6 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9">
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{
@@ -686,86 +543,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   </p>
                 </div>
               </div>
-            </div>
-
-            {/* Single responsive persona mount per wallet: CSS classes/vars switch < lg peeker vs >= lg placement */}
-            <div
-              aria-hidden="true"
-              data-side={personaSide}
-              style={personaCssVars}
-              className={cn(
-                "pointer-events-none absolute select-none",
-                personaPlacementClasses
-              )}
-            >
-              {/* Static soft radial ground shadow for desktop standing outer personas (no CSS filter) */}
-              {!isBusiness && (
-                <div
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0) 70%)",
-                  }}
-                  className="pointer-events-none absolute -bottom-1.5 left-1/2 hidden h-3.5 w-[76%] -translate-x-1/2 rounded-full lg:block"
-                />
-              )}
-
-              {/* Isolated motion wrapper around PersonaPlayer (reaction hop only on one-shot start, never at rest) */}
-              <motion.div
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.94, y: 16 }
-                }
-                animate={
-                  isInView
-                    ? {
-                        opacity: 1,
-                        scale: 1,
-                        y: personaHop
-                          ? PRICING_WALLET_CONFIG.jump.personaHopY
-                          : 0,
-                      }
-                    : { opacity: 0, scale: 0.94, y: 16 }
-                }
-                transition={
-                  personaHop
-                    ? PRICING_WALLET_CONFIG.jump.personaHopSpring
-                    : {
-                        duration: shouldReduceMotion ? 0 : 0.45,
-                        delay: shouldReduceMotion ? 0 : walletDelay + 0.32,
-                        ease: PRICING_WALLET_CONFIG.entrance.ease,
-                      }
-                }
-                transformTemplate={({ y, scale }) => {
-                  const ty =
-                    typeof y === "number"
-                      ? Math.round(y)
-                      : parseInt(String(y ?? 0), 10) || 0;
-                  const s = scale ?? 1;
-                  return `translate3d(0px, ${ty}px, 0px) scale(${s})`;
-                }}
-                style={{
-                  willChange: personaHop || !isInView ? "transform" : "auto",
-                  contain: "layout paint",
-                }}
-                className="relative h-full w-full"
-              >
-                <PersonaPlayer
-                  basePath={meta.persona.basePath}
-                  manifest={meta.persona.manifest}
-                  mode={personaMode}
-                  restartToken={restartToken}
-                  reducedMotion={shouldReduceMotion}
-                  preload={shouldPreload}
-                  onOnceStart={handlePersonaOnceStart}
-                  onOnceComplete={handlePersonaOnceComplete}
-                  className={cn(
-                    "pointer-events-none absolute inset-0 h-full w-full select-none object-contain",
-                    isBusiness ? "object-top" : "object-top lg:object-bottom"
-                  )}
-                />
-              </motion.div>
             </div>
           </motion.div>
         </button>

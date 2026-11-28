@@ -1,8 +1,4 @@
 import type { PricingPersona } from "@/data/pricing";
-import soloManifest from "@/public/personas/solo/manifest.json";
-import businessManifest from "@/public/personas/business/manifest.json";
-import completeManifest from "@/public/personas/complete/manifest.json";
-import type { PersonaManifest } from "./PersonaPlayer";
 
 export const PRICING_WALLETS_ROUTES = {
   comparePlans: "/pricing",
@@ -15,13 +11,6 @@ export type WalletPlanId = "solo" | "business" | "complete";
 export const PRICING_WALLET_CONFIG = {
   autoOpenBusinessOnView: false,
   showPriceInPopup: false,
-  afterOnce: "hold" as "hold" | "rest",
-  businessPersonaSide: "right" as "right" | "left",
-  mobilePeek: {
-    business: "right",
-    solo: "left",
-    complete: "right",
-  } as Record<WalletPlanId, "left" | "right">,
   breakpoints: {
     md: 768,
     lg: 1024,
@@ -67,12 +56,6 @@ export const PRICING_WALLET_CONFIG = {
       stiffness: 280,
       damping: 18,
       mass: 0.8,
-    },
-    personaHopY: -8,
-    personaHopSpring: {
-      type: "spring" as const,
-      stiffness: 340,
-      damping: 18,
     },
     sparkDurationMs: 400,
   },
@@ -122,36 +105,6 @@ export interface WalletStatTile {
   bottomLine: string;
 }
 
-export interface BreakpointPlacement {
-  /** Integer CSS width (always <= manifest.width) */
-  width: number;
-  /** Integer CSS height (always <= manifest.height) */
-  height: number;
-  /** Integer top offset relative to wallet body top edge (negative = rises above lip) */
-  topPx?: number;
-  /** Integer edge offset relative to wallet left/right edge (negative = extends outward, positive = inset inside wallet bounds) */
-  edgeOffsetPx: number;
-}
-
-export interface PersonaPlacementConfig {
-  basePath: string;
-  manifest: PersonaManifest;
-  /** Horizontal offset derived from manifest.visualCenterX */
-  visualCenterShiftPx: (width: number) => number;
-  /** Visual-top adjustment derived from manifest.visualTop */
-  visualTopShiftPx: (height: number) => number;
-  /** Visual horizontal margin inside the image box (derived from manifest.visualBoundsPx) */
-  visualSideInsetPx: (width: number) => number;
-  placements: {
-    mobile: BreakpointPlacement;
-    md: BreakpointPlacement;
-    lg: BreakpointPlacement;
-    xl: BreakpointPlacement;
-    xlWide: BreakpointPlacement;
-    xxl: BreakpointPlacement;
-  };
-}
-
 export interface WalletThemeMeta {
   id: WalletPlanId;
   shortName: string;
@@ -166,29 +119,7 @@ export interface WalletThemeMeta {
   popoverGlow: string;
   tileBg: string;
   description: string;
-  persona: PersonaPlacementConfig;
   fallbackStats: [WalletStatTile, WalletStatTile, WalletStatTile];
-}
-
-function buildPersonaPlacement(
-  basePath: string,
-  manifest: PersonaManifest,
-  placements: PersonaPlacementConfig["placements"]
-): PersonaPlacementConfig {
-  const leftInsetRatio = manifest.visualBoundsPx
-    ? manifest.visualBoundsPx.left / manifest.width
-    : (1 - manifest.visualWidth) / 2;
-
-  return {
-    basePath,
-    manifest,
-    visualCenterShiftPx: (width: number) =>
-      Math.round((0.5 - manifest.visualCenterX) * width),
-    visualTopShiftPx: (height: number) =>
-      Math.round(-manifest.visualTop * height),
-    visualSideInsetPx: (width: number) => Math.round(leftInsetRatio * width),
-    placements,
-  };
 }
 
 export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
@@ -207,14 +138,6 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     tileBg: "#F7F4FF",
     description:
       "Perfect for small businesses getting started with one core module.",
-    persona: buildPersonaPlacement("/personas/solo", soloManifest, {
-      mobile: { width: 74, height: 146, topPx: -72, edgeOffsetPx: 8 },
-      md: { width: 48, height: 95, topPx: -52, edgeOffsetPx: 8 },
-      lg: { width: 108, height: 213, edgeOffsetPx: -94 },
-      xl: { width: 144, height: 284, edgeOffsetPx: -124 },
-      xlWide: { width: 144, height: 284, edgeOffsetPx: -124 },
-      xxl: { width: 152, height: 300, edgeOffsetPx: -132 },
-    }),
     fallbackStats: [
       { icon: "layers", topLine: "1", bottomLine: "Module" },
       { icon: "users", topLine: "Up to 5", bottomLine: "Staff" },
@@ -236,15 +159,6 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     tileBg: "#FFF7F2",
     description:
       "Ideal for growing businesses that need multiple modules and more control.",
-    // Contained inside [wallet.left + 8px, wallet.right - 8px], lower ~28% tucked behind z-30 body lip
-    persona: buildPersonaPlacement("/personas/business", businessManifest, {
-      mobile: { width: 74, height: 90, topPx: -64, edgeOffsetPx: 9 },
-      md: { width: 46, height: 56, topPx: -41, edgeOffsetPx: 8 },
-      lg: { width: 46, height: 56, topPx: -41, edgeOffsetPx: 8 },
-      xl: { width: 60, height: 73, topPx: -52, edgeOffsetPx: 8 },
-      xlWide: { width: 70, height: 85, topPx: -60, edgeOffsetPx: 8 },
-      xxl: { width: 68, height: 83, topPx: -58, edgeOffsetPx: 8 },
-    }),
     fallbackStats: [
       { icon: "layers", topLine: "Any 2", bottomLine: "Modules" },
       { icon: "users", topLine: "Up to 15", bottomLine: "Staff" },
@@ -266,14 +180,6 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     tileBg: "#F2FCF5",
     description:
       "A complete solution for established businesses with advanced needs.",
-    persona: buildPersonaPlacement("/personas/complete", completeManifest, {
-      mobile: { width: 56, height: 146, topPx: -72, edgeOffsetPx: 8 },
-      md: { width: 42, height: 109, topPx: -52, edgeOffsetPx: 8 },
-      lg: { width: 96, height: 250, edgeOffsetPx: -82 },
-      xl: { width: 120, height: 312, edgeOffsetPx: -104 },
-      xlWide: { width: 120, height: 312, edgeOffsetPx: -104 },
-      xxl: { width: 130, height: 339, edgeOffsetPx: -112 },
-    }),
     fallbackStats: [
       { icon: "layers", topLine: "All", bottomLine: "Modules" },
       { icon: "users", topLine: "Up to 50", bottomLine: "Staff" },

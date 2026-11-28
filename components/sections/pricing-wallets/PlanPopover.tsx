@@ -46,10 +46,10 @@ const useIsomorphicLayoutEffect =
 function getPeekHeightForViewport(viewportW: number): number {
   const { breakpoints } = PRICING_WALLET_CONFIG;
   if (viewportW >= breakpoints.xxl) return 115;
-  if (viewportW >= breakpoints.xlWide) return 108;
-  if (viewportW >= breakpoints.xl) return 102;
-  if (viewportW >= breakpoints.lg) return 84;
-  return 74;
+  if (viewportW >= breakpoints.xlWide) return 110;
+  if (viewportW >= breakpoints.xl) return 106;
+  if (viewportW >= breakpoints.lg) return 92;
+  return 78;
 }
 
 export function PlanPopover({

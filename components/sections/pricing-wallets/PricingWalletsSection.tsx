@@ -25,7 +25,6 @@ import {
 } from "./PlanConnector";
 import { PlanPopover } from "./PlanPopover";
 import { PlanSheet } from "./PlanSheet";
-import { preloadPersonaMedia } from "./PersonaPlayer";
 import { WalletCard } from "./WalletCard";
 import {
   PRICING_WALLETS_COPY,
@@ -106,7 +105,7 @@ export function PricingWalletsSection({
     []
   );
 
-  // Guard 3: close active plan & return persona to rest on route change
+  // Guard 3: close active plan on route change
   useEffect(() => {
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
@@ -114,16 +113,6 @@ export function PricingWalletsSection({
       setConnectorState(null);
     }
   }, [close, pathname]);
-
-  // Guard 7: preload & decode once.webp + last.webp when section first enters viewport
-  useEffect(() => {
-    if (!isInView) return;
-    for (const plan of personaPlans) {
-      const key: WalletPlanId =
-        plan.id === "business" || plan.id === "complete" ? plan.id : "solo";
-      preloadPersonaMedia(WALLET_PLAN_META[key].persona.basePath);
-    }
-  }, [isInView]);
 
   // Measure viewport mode post-mount (zero SSR window access)
   useIsomorphicLayoutEffect(() => {
@@ -232,10 +221,10 @@ export function PricingWalletsSection({
         </svg>
       </div>
 
-      {/* Stage container (max-w ~1440px, side padding keeps outer personas inside viewport) */}
+      {/* Stage container (max-w ~1440px) */}
       <div
         ref={stageRef}
-        className="pricing-wallets-stage relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-6 lg:px-[100px] xl:px-[132px]"
+        className="pricing-wallets-stage relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-6 lg:px-[76px] xl:px-[104px]"
       >
         {/* Decorative dotted zigzag connector: z-10 (above background, below text/wallets/cards/personas z-20 & popup z-50) */}
         {isDesktopOrTablet && (
