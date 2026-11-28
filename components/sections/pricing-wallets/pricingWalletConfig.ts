@@ -2,22 +2,15 @@ import type { PricingPersona } from "@/data/pricing";
 
 export const PRICING_WALLETS_ROUTES = {
   comparePlans: "/pricing",
-  viewDetails: "/pricing",
+  solo: "/pricing",
+  business: "/pricing",
+  complete: "/pricing",
   startTrialFallback: "/wishlist",
 } as const;
 
 export type WalletPlanId = "solo" | "business" | "complete";
 
 export const PRICING_WALLET_CONFIG = {
-  autoOpenBusinessOnView: false,
-  showPriceInPopup: false,
-  breakpoints: {
-    md: 768,
-    lg: 1024,
-    xl: 1280,
-    xlWide: 1400,
-    xxl: 1536,
-  },
   entrance: {
     textStaggerSec: 0.08,
     walletStaggerSec: 0.12,
@@ -31,71 +24,7 @@ export const PRICING_WALLET_CONFIG = {
     durationSec: 4,
   },
   hover: {
-    walletLiftYPx: -6,
     innerCardLiftYPx: -12,
-    arrowNudgeXPx: 3,
-  },
-  jump: {
-    anticipationMs: 100,
-    popoverOpenDelayMs: 260,
-    squashScaleX: 1.01,
-    squashScaleY: 0.97,
-    impactSquashScaleX: 1.01,
-    impactSquashScaleY: 0.985,
-    peakY: -96,
-    restOutY: -28,
-    peakScale: 1.06,
-    spring: {
-      type: "spring" as const,
-      stiffness: 260,
-      damping: 15,
-      mass: 0.8,
-    },
-    dropSpring: {
-      type: "spring" as const,
-      stiffness: 280,
-      damping: 18,
-      mass: 0.8,
-    },
-    sparkDurationMs: 400,
-  },
-  popover: {
-    maxWidthPx: 472,
-    mdMaxWidthPx: 452,
-    edgePaddingPx: 16,
-    gapAboveWalletPx: 58,
-    spring: {
-      type: "spring" as const,
-      stiffness: 300,
-      damping: 24,
-    },
-    exitDurationSec: 0.14,
-    staggerStepSec: 0.045,
-  },
-  connector: {
-    clampInsetPx: 40,
-    endGapAboveCardPx: 10,
-    stagePaddingPx: 8,
-    stepPx: 36,
-    amplitudePx: 10,
-    minTeeth: 3,
-    dashArray: "0.1 8",
-    strokeWidth: 2.5,
-    strokeOpacity: 0.85,
-    nodeRadiusPx: 5,
-    nodeStrokePx: 2,
-    vertexDotRadiusPx: 2.5,
-    showVertexDots: false,
-    drawDelayAfterOpenMs: 250,
-    drawDurationMs: 450,
-    fadeOutDurationMs: 140,
-  },
-  walletSizes: {
-    desktopMaxW: 410,
-    desktopBodyH: 330,
-    desktopSidePeekH: 115,
-    desktopBusinessPeekH: 115,
-    mobileHeight: 240,
   },
 } as const;
 
@@ -107,6 +36,8 @@ export interface WalletStatTile {
 
 export interface WalletThemeMeta {
   id: WalletPlanId;
+  slug: "solo" | "business" | "scale";
+  route: string;
   shortName: string;
   accentHex: string;
   pillBg: string;
@@ -116,7 +47,6 @@ export interface WalletThemeMeta {
   stitchColor: string;
   innerCardBg: string;
   popoverBorderGradient: string;
-  popoverGlow: string;
   tileBg: string;
   description: string;
   fallbackStats: [WalletStatTile, WalletStatTile, WalletStatTile];
@@ -125,6 +55,8 @@ export interface WalletThemeMeta {
 export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
   solo: {
     id: "solo",
+    slug: "solo",
+    route: PRICING_WALLETS_ROUTES.solo,
     shortName: "Solo",
     accentHex: "#6D5BFF",
     pillBg: "#F0EBFF",
@@ -134,7 +66,6 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     stitchColor: "rgba(109, 91, 255, 0.45)",
     innerCardBg: "linear-gradient(180deg, #FAF8FF 0%, #EBE3FF 100%)",
     popoverBorderGradient: "linear-gradient(135deg, #6D5BFF 0%, #EC4899 100%)",
-    popoverGlow: "0 28px 70px -20px rgba(109, 91, 255, 0.35)",
     tileBg: "#F7F4FF",
     description:
       "Perfect for small businesses getting started with one core module.",
@@ -146,6 +77,8 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
   },
   business: {
     id: "business",
+    slug: "business",
+    route: PRICING_WALLETS_ROUTES.business,
     shortName: "Business",
     accentHex: "#FF5A1F",
     pillBg: "#FFF1EA",
@@ -155,7 +88,6 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     stitchColor: "rgba(255, 90, 31, 0.45)",
     innerCardBg: "linear-gradient(180deg, #FFF3EA 0%, #FFD9C0 100%)",
     popoverBorderGradient: "linear-gradient(135deg, #FF5A1F 0%, #FF4D8D 100%)",
-    popoverGlow: "0 30px 80px -20px rgba(255, 90, 31, 0.4)",
     tileBg: "#FFF7F2",
     description:
       "Ideal for growing businesses that need multiple modules and more control.",
@@ -167,6 +99,8 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
   },
   complete: {
     id: "complete",
+    slug: "scale",
+    route: PRICING_WALLETS_ROUTES.complete,
     shortName: "Scale",
     accentHex: "#16A34A",
     pillBg: "#E8F8EE",
@@ -176,7 +110,6 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     stitchColor: "rgba(22, 163, 74, 0.45)",
     innerCardBg: "linear-gradient(180deg, #F7FDF9 0%, #DCF7E6 100%)",
     popoverBorderGradient: "linear-gradient(135deg, #16A34A 0%, #14B8A6 100%)",
-    popoverGlow: "0 28px 70px -20px rgba(22, 163, 74, 0.3)",
     tileBg: "#F2FCF5",
     description:
       "A complete solution for established businesses with advanced needs.",

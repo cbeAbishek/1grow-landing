@@ -1,16 +1,8 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
-  AnimatePresence,
   motion,
   useInView,
   useReducedMotion,
@@ -19,29 +11,17 @@ import {
 import { ArrowRight, Tag } from "lucide-react";
 import { personaPlans } from "@/data/pricing";
 import { cn } from "@/lib/utils";
-import {
-  PlanConnector,
-  type ConnectorAnchorMetrics,
-} from "./PlanConnector";
-import { PlanPopover } from "./PlanPopover";
-import { PlanSheet } from "./PlanSheet";
 import { WalletCard } from "./WalletCard";
 import {
   PRICING_WALLETS_COPY,
   PRICING_WALLETS_ROUTES,
   PRICING_WALLET_CONFIG,
-  WALLET_PLAN_META,
-  type WalletPlanId,
 } from "./pricingWalletConfig";
-import { usePlanSelection } from "./usePlanSelection";
 import "./pricing-wallets.css";
 
 interface PricingWalletsSectionProps {
   className?: string;
 }
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const textVariants: Variants = {
   hidden: { opacity: 0, y: 24 },
@@ -67,11 +47,7 @@ const reducedTextVariants: Variants = {
 export function PricingWalletsSection({
   className,
 }: PricingWalletsSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const textColRef = useRef<HTMLDivElement>(null);
-  const walletRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const pathname = usePathname();
 
   const shouldReduceMotion = Boolean(useReducedMotion());
   const isInView = useInView(stageRef, {
@@ -79,119 +55,12 @@ export function PricingWalletsSection({
     amount: PRICING_WALLET_CONFIG.entrance.viewportAmount,
   });
 
-  // Single source of truth for which plan is open/active
-  const { openPlanId, open, close } = usePlanSelection(null);
-  const [openedByUser, setOpenedByUser] = useState(false);
-  const [connectorState, setConnectorState] = useState<{
-    planId: string;
-    metrics: ConnectorAnchorMetrics;
-  } | null>(null);
-  const [viewportMode, setViewportMode] = useState<
-    "mobile" | "tablet" | "desktop" | null
-  >(null);
-
-  const lastTriggerPlanRef = useRef<string | null>(null);
-  const prevPathnameRef = useRef(pathname);
-
-  const handleAnchorMetrics = useCallback(
-    (planId: string, metrics: ConnectorAnchorMetrics | null) => {
-      setConnectorState((prev) => {
-        if (!metrics) {
-          return prev?.planId === planId ? null : prev;
-        }
-        return { planId, metrics };
-      });
-    },
-    []
-  );
-
-  // Guard 3: close active plan on route change
-  useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
-      prevPathnameRef.current = pathname;
-      close();
-      setConnectorState(null);
-    }
-  }, [close, pathname]);
-
-  // Measure viewport mode post-mount (zero SSR window access)
-  useIsomorphicLayoutEffect(() => {
-    const updateViewport = () => {
-      const w = window.innerWidth;
-      if (w >= PRICING_WALLET_CONFIG.breakpoints.lg) {
-        setViewportMode("desktop");
-      } else if (w >= PRICING_WALLET_CONFIG.breakpoints.md) {
-        setViewportMode("tablet");
-      } else {
-        setViewportMode("mobile");
-      }
-    };
-
-    updateViewport();
-    window.addEventListener("resize", updateViewport);
-    window.addEventListener("orientationchange", updateViewport);
-    return () => {
-      window.removeEventListener("resize", updateViewport);
-      window.removeEventListener("orientationchange", updateViewport);
-    };
-  }, []);
-
-  const isDesktopOrTablet =
-    viewportMode === "desktop" || viewportMode === "tablet";
-
-  const handleClose = useCallback(
-    (returnFocus = false) => {
-      close();
-      setConnectorState(null);
-
-      if (returnFocus && lastTriggerPlanRef.current) {
-        const triggerEl = walletRefs.current[lastTriggerPlanRef.current];
-        window.requestAnimationFrame(() => {
-          triggerEl?.focus({ preventScroll: true });
-        });
-      }
-    },
-    [close]
-  );
-
-  const handleSelectWallet = useCallback(
-    (planId: string) => {
-      // Guard 3: clicking the already-open wallet closes it & returns persona to rest
-      if (openPlanId === planId) {
-        close();
-        setConnectorState(null);
-        return;
-      }
-
-      // Guard 1 & 2: openPlanId transitions immediately to the new plan
-      lastTriggerPlanRef.current = planId;
-      setOpenedByUser(true);
-      open(planId);
-    },
-    [close, open, openPlanId]
-  );
-
-  const activePlan =
-    personaPlans.find((plan) => plan.id === openPlanId) ?? null;
-  const activeKey: WalletPlanId | null = activePlan
-    ? activePlan.id === "business" || activePlan.id === "complete"
-      ? activePlan.id
-      : "solo"
-    : null;
-  const activeAccentHex = activeKey
-    ? WALLET_PLAN_META[activeKey].accentHex
-    : "#FF5A1F";
-  const activePopoverId = activePlan
-    ? `pricing-plan-dialog-${activePlan.id}`
-    : "pricing-plan-dialog";
-
   const activeTextVariants = shouldReduceMotion
     ? reducedTextVariants
     : textVariants;
 
   return (
     <section
-      ref={sectionRef}
       id="pricing"
       aria-labelledby="pricing-wallets-heading"
       style={{
@@ -226,24 +95,9 @@ export function PricingWalletsSection({
         ref={stageRef}
         className="pricing-wallets-stage relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-6 lg:px-[76px] xl:px-[104px]"
       >
-        {/* Decorative dotted zigzag connector: z-10 (above background, below text/wallets/cards/personas z-20 & popup z-50) */}
-        {isDesktopOrTablet && (
-          <AnimatePresence>
-            {activePlan && connectorState?.planId === activePlan.id && (
-              <PlanConnector
-                key={`connector-${activePlan.id}`}
-                metrics={connectorState.metrics}
-                accentHex={activeAccentHex}
-                shouldReduceMotion={shouldReduceMotion}
-              />
-            )}
-          </AnimatePresence>
-        )}
-
-        {/* TOP ZONE: Text column on the left + reserved popover area on the right */}
-        <div className="relative z-20 md:min-h-[340px] lg:min-h-[504px]">
+        {/* TOP ZONE: Text column */}
+        <div className="relative z-20">
           <motion.div
-            ref={textColRef}
             initial="hidden"
             whileInView="visible"
             viewport={{
@@ -345,36 +199,10 @@ export function PricingWalletsSection({
               </Link>
             </motion.div>
           </motion.div>
-
-          {/* Reserve vertical clearance on md tablet above the wallet row for popover */}
-          <div
-            aria-hidden="true"
-            className="hidden md:block md:h-[340px] lg:hidden"
-          />
         </div>
 
-        {/* Desktop / Tablet Anchored Popover (renders only on click) */}
-        {isDesktopOrTablet && (
-          <AnimatePresence>
-            {activePlan && (
-              <PlanPopover
-                key={activePlan.id}
-                plan={activePlan}
-                popoverId={activePopoverId}
-                stageRef={stageRef}
-                textColRef={textColRef}
-                walletEl={walletRefs.current[activePlan.id] ?? null}
-                openedByUser={openedByUser}
-                shouldReduceMotion={shouldReduceMotion}
-                onAnchorMetrics={handleAnchorMetrics}
-                onClose={handleClose}
-              />
-            )}
-          </AnimatePresence>
-        )}
-
         {/* BOTTOM ZONE: Three wallet cards (DOM order: Solo -> Business -> Scale) */}
-        <div className="relative z-20 mt-8 grid grid-cols-1 items-end gap-3 md:mt-0 md:grid-cols-3 md:gap-3 lg:gap-7">
+        <div className="relative z-20 mt-8 grid grid-cols-1 items-end gap-3 md:mt-10 md:grid-cols-3 md:gap-4 lg:mt-12 lg:gap-7">
           {personaPlans.map((plan, index) => {
             const mobileOrderClass =
               plan.id === "business"
@@ -383,42 +211,19 @@ export function PricingWalletsSection({
                   ? "order-2 md:order-none"
                   : "order-3 md:order-none";
 
-            const isWalletActive = openPlanId === plan.id;
-
             return (
               <WalletCard
                 key={plan.id}
-                ref={(el) => {
-                  walletRefs.current[plan.id] = el;
-                }}
                 plan={plan}
                 index={index}
-                isActive={isWalletActive}
-                popoverId={activePopoverId}
                 isInView={isInView}
                 shouldReduceMotion={shouldReduceMotion}
-                onSelect={handleSelectWallet}
                 mobileOrderClass={mobileOrderClass}
               />
             );
           })}
         </div>
       </div>
-
-      {/* Mobile (< md) Bottom Sheet (no connector on mobile) */}
-      {viewportMode === "mobile" && (
-        <AnimatePresence mode="wait">
-          {activePlan && (
-            <PlanSheet
-              key={activePlan.id}
-              plan={activePlan}
-              sheetId={activePopoverId}
-              shouldReduceMotion={shouldReduceMotion}
-              onClose={handleClose}
-            />
-          )}
-        </AnimatePresence>
-      )}
     </section>
   );
 }
