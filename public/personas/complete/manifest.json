@@ -1,0 +1,34 @@
+{
+  "id": "complete",
+  "width": 134,
+  "height": 349,
+  "frameCount": 12,
+  "durationMs": 1920,
+  "fps": 6.25,
+  "delays": [
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160,
+    160
+  ],
+  "visualCenterX": 0.5,
+  "visualTop": 0.0143,
+  "visualBottom": 0.9857,
+  "visualWidth": 0.9254,
+  "visualBoundsPx": {
+    "left": 5,
+    "top": 5,
+    "right": 128,
+    "bottom": 343,
+    "width": 124,
+    "height": 339
+  }
+}

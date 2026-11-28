@@ -1,4 +1,8 @@
 import type { PricingPersona } from "@/data/pricing";
+import soloManifest from "@/public/personas/solo/manifest.json";
+import businessManifest from "@/public/personas/business/manifest.json";
+import completeManifest from "@/public/personas/complete/manifest.json";
+import type { PersonaManifest } from "./PersonaPlayer";
 
 export const PRICING_WALLETS_ROUTES = {
   comparePlans: "/pricing",
@@ -6,14 +10,23 @@ export const PRICING_WALLETS_ROUTES = {
   startTrialFallback: "/wishlist",
 } as const;
 
+export type WalletPlanId = "solo" | "business" | "complete";
+
 export const PRICING_WALLET_CONFIG = {
   autoOpenBusinessOnView: false,
   showPriceInPopup: false,
   afterOnce: "hold" as "hold" | "loop",
+  businessPersonaSide: "right" as "right" | "left",
+  mobilePeek: {
+    business: "right",
+    solo: "left",
+    complete: "right",
+  } as Record<WalletPlanId, "left" | "right">,
   breakpoints: {
     md: 768,
     lg: 1024,
     xl: 1280,
+    xlWide: 1440,
   },
   entrance: {
     textStaggerSec: 0.08,
@@ -83,12 +96,10 @@ export const PRICING_WALLET_CONFIG = {
     desktopMaxW: 410,
     desktopBodyH: 330,
     desktopSidePeekH: 115,
-    desktopBusinessPeekH: 185,
-    mobileHeight: 200,
+    desktopBusinessPeekH: 115,
+    mobileHeight: 240,
   },
 } as const;
-
-export type WalletPlanId = "solo" | "business" | "complete";
 
 export interface WalletStatTile {
   icon: "layers" | "users" | "database";
@@ -96,18 +107,31 @@ export interface WalletStatTile {
   bottomLine: string;
 }
 
-export interface PersonaPlacementConfig {
-  src: string;
-  stillSrc: string;
+export interface BreakpointPlacement {
+  /** Integer CSS width (always <= manifest.width) */
   width: number;
+  /** Integer CSS height (always <= manifest.height) */
   height: number;
-  scale: number;
-  /** Horizontal offset (% of image width) to align character visual center to container center */
-  visualCenterOffsetX: number;
-  /** Vertical offset (% of image height) to remove uneven top transparent padding */
-  visualTopOffset: string;
-  /** Fallback GIF loop duration (ms) if binary GCE parsing cannot determine duration */
-  gifDurationMs: number;
+  /** Integer top offset relative to wallet body top edge (negative = rises above lip) */
+  topPx?: number;
+  /** Integer edge offset relative to wallet left/right edge (negative = extends outward) */
+  edgeOffsetPx: number;
+}
+
+export interface PersonaPlacementConfig {
+  basePath: string;
+  manifest: PersonaManifest;
+  /** Visual-center horizontal alignment adjustment derived from manifest.visualCenterX */
+  visualCenterShiftPx: (width: number) => number;
+  /** Visual-top adjustment derived from manifest.visualTop */
+  visualTopShiftPx: (height: number) => number;
+  placements: {
+    mobile: BreakpointPlacement;
+    md: BreakpointPlacement;
+    lg: BreakpointPlacement;
+    xl: BreakpointPlacement;
+    xlWide: BreakpointPlacement;
+  };
 }
 
 export interface WalletThemeMeta {
@@ -128,6 +152,22 @@ export interface WalletThemeMeta {
   fallbackStats: [WalletStatTile, WalletStatTile, WalletStatTile];
 }
 
+function buildPersonaPlacement(
+  basePath: string,
+  manifest: PersonaManifest,
+  placements: PersonaPlacementConfig["placements"]
+): PersonaPlacementConfig {
+  return {
+    basePath,
+    manifest,
+    visualCenterShiftPx: (width: number) =>
+      Math.round((0.5 - manifest.visualCenterX) * width),
+    visualTopShiftPx: (height: number) =>
+      Math.round(-manifest.visualTop * height),
+    placements,
+  };
+}
+
 export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
   solo: {
     id: "solo",
@@ -144,16 +184,13 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     tileBg: "#F7F4FF",
     description:
       "Perfect for small businesses getting started with one core module.",
-    persona: {
-      src: "/assert/solo-agent.gif",
-      stillSrc: "/assert/solo-agent-still.png",
-      width: 201,
-      height: 396,
-      scale: 1,
-      visualCenterOffsetX: 0,
-      visualTopOffset: "-1.5%",
-      gifDurationMs: 1600,
-    },
+    persona: buildPersonaPlacement("/personas/solo", soloManifest, {
+      mobile: { width: 96, height: 189, topPx: -84, edgeOffsetPx: -16 },
+      md: { width: 84, height: 165, topPx: -76, edgeOffsetPx: -46 },
+      lg: { width: 108, height: 213, edgeOffsetPx: -94 },
+      xl: { width: 144, height: 284, edgeOffsetPx: -124 },
+      xlWide: { width: 152, height: 300, edgeOffsetPx: -132 },
+    }),
     fallbackStats: [
       { icon: "layers", topLine: "1", bottomLine: "Module" },
       { icon: "users", topLine: "Up to 5", bottomLine: "Staff" },
@@ -169,22 +206,19 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     walletGradient: "linear-gradient(180deg, #FFF3EA 0%, #FFD9C0 100%)",
     rimGradient: "linear-gradient(180deg, #FFB98F 0%, #FFD9C0 100%)",
     stitchColor: "rgba(255, 90, 31, 0.45)",
-    innerCardBg: "linear-gradient(180deg, #FFFDFB 0%, #FFEFE5 100%)",
+    innerCardBg: "linear-gradient(180deg, #FFF3EA 0%, #FFD9C0 100%)",
     popoverBorderGradient: "linear-gradient(135deg, #FF5A1F 0%, #FF4D8D 100%)",
     popoverGlow: "0 30px 80px -20px rgba(255, 90, 31, 0.4)",
     tileBg: "#FFF7F2",
     description:
       "Ideal for growing businesses that need multiple modules and more control.",
-    persona: {
-      src: "/assert/business-agent.gif",
-      stillSrc: "/assert/business-agent-still.png",
-      width: 337,
-      height: 410,
-      scale: 1.62,
-      visualCenterOffsetX: -6.5,
-      visualTopOffset: "-1.5%",
-      gifDurationMs: 1260,
-    },
+    persona: buildPersonaPlacement("/personas/business", businessManifest, {
+      mobile: { width: 96, height: 117, topPx: -99, edgeOffsetPx: -16 },
+      md: { width: 76, height: 92, topPx: -79, edgeOffsetPx: -40 },
+      lg: { width: 76, height: 92, topPx: -79, edgeOffsetPx: -41 },
+      xl: { width: 88, height: 107, topPx: -92, edgeOffsetPx: -42 },
+      xlWide: { width: 92, height: 112, topPx: -96, edgeOffsetPx: -44 },
+    }),
     fallbackStats: [
       { icon: "layers", topLine: "Any 2", bottomLine: "Modules" },
       { icon: "users", topLine: "Up to 15", bottomLine: "Staff" },
@@ -206,16 +240,13 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     tileBg: "#F2FCF5",
     description:
       "A complete solution for established businesses with advanced needs.",
-    persona: {
-      src: "/assert/businessman-crossing-arms.gif",
-      stillSrc: "/assert/businessman-crossing-arms-still.png",
-      width: 134,
-      height: 349,
-      scale: 1,
-      visualCenterOffsetX: 5.6,
-      visualTopOffset: "-1.7%",
-      gifDurationMs: 1920,
-    },
+    persona: buildPersonaPlacement("/personas/complete", completeManifest, {
+      mobile: { width: 76, height: 198, topPx: -84, edgeOffsetPx: -12 },
+      md: { width: 76, height: 198, topPx: -84, edgeOffsetPx: -44 },
+      lg: { width: 96, height: 250, edgeOffsetPx: -82 },
+      xl: { width: 120, height: 312, edgeOffsetPx: -104 },
+      xlWide: { width: 130, height: 339, edgeOffsetPx: -112 },
+    }),
     fallbackStats: [
       { icon: "layers", topLine: "All", bottomLine: "Modules" },
       { icon: "users", topLine: "Up to 50", bottomLine: "Staff" },

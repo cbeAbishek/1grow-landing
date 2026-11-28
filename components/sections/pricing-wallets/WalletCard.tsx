@@ -1,17 +1,26 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
   Building2,
+  ChartNoAxesCombined,
   GraduationCap,
   TrendingUp,
   User,
 } from "lucide-react";
 import type { PricingPersona } from "@/data/pricing";
 import { cn } from "@/lib/utils";
-import { PersonaGif } from "./PersonaGif";
+import { PersonaPlayer, type PersonaMode } from "./PersonaPlayer";
 import { SparkBurst } from "./SparkBurst";
 import {
   PRICING_WALLET_CONFIG,
@@ -28,7 +37,7 @@ interface WalletCardProps {
   isPopupOpen: boolean;
   popoverId: string;
   isInView: boolean;
-  isDesktopOrTablet: boolean;
+  isSectionVisible: boolean;
   shouldReduceMotion: boolean;
   onSelect: (planId: string) => void;
   mobileOrderClass: string;
@@ -47,8 +56,8 @@ const WALLET_SVG_PALETTE: Record<
     bodyStroke: string;
     bodyStrokeWidth: number;
     lipHighlight: string;
-    dropShadow: string;
-    hoverDropShadow: string;
+    ambientShadow: string;
+    hoverAmbientShadow: string;
   }
 > = {
   solo: {
@@ -60,8 +69,8 @@ const WALLET_SVG_PALETTE: Record<
     bodyStroke: "rgba(255, 255, 255, 0.85)",
     bodyStrokeWidth: 1.5,
     lipHighlight: "rgba(255, 255, 255, 0.95)",
-    dropShadow: "drop-shadow(0 20px 30px rgba(15, 23, 42, 0.14))",
-    hoverDropShadow: "drop-shadow(0 26px 36px rgba(15, 23, 42, 0.2))",
+    ambientShadow: "0 20px 34px -8px rgba(15, 23, 42, 0.16)",
+    hoverAmbientShadow: "0 26px 40px -8px rgba(15, 23, 42, 0.22)",
   },
   business: {
     rimTop: "#F9AE80",
@@ -72,8 +81,8 @@ const WALLET_SVG_PALETTE: Record<
     bodyStroke: "#FF6A2B",
     bodyStrokeWidth: 2,
     lipHighlight: "rgba(255, 255, 255, 0.95)",
-    dropShadow: "drop-shadow(0 26px 42px rgba(255, 90, 31, 0.34))",
-    hoverDropShadow: "drop-shadow(0 30px 48px rgba(255, 90, 31, 0.42))",
+    ambientShadow: "0 26px 46px -8px rgba(255, 90, 31, 0.34)",
+    hoverAmbientShadow: "0 30px 52px -8px rgba(255, 90, 31, 0.42)",
   },
   complete: {
     rimTop: "#9BE0B5",
@@ -84,39 +93,10 @@ const WALLET_SVG_PALETTE: Record<
     bodyStroke: "rgba(255, 255, 255, 0.85)",
     bodyStrokeWidth: 1.5,
     lipHighlight: "rgba(255, 255, 255, 0.95)",
-    dropShadow: "drop-shadow(0 20px 30px rgba(15, 23, 42, 0.14))",
-    hoverDropShadow: "drop-shadow(0 26px 36px rgba(15, 23, 42, 0.2))",
+    ambientShadow: "0 20px 34px -8px rgba(15, 23, 42, 0.16)",
+    hoverAmbientShadow: "0 26px 40px -8px rgba(15, 23, 42, 0.22)",
   },
 };
-
-function BusinessRisingChartSvg() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 92 78"
-      fill="none"
-      className="h-[62px] w-[74px] shrink-0 drop-shadow-sm lg:h-[72px] lg:w-[86px] xl:h-[78px] xl:w-[92px]"
-    >
-      <rect x="6" y="42" width="16" height="30" rx="5" fill="#FFD3B8" />
-      <rect x="28" y="29" width="16" height="43" rx="5" fill="#FF9E6D" />
-      <rect x="50" y="15" width="16" height="57" rx="5" fill="#FF5A1F" />
-      <path
-        d="M11 33L34 18L51 22L74 6"
-        stroke="#FF5A1F"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M64 6H74V16"
-        stroke="#FF5A1F"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
   function WalletCard(
@@ -127,7 +107,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       isPopupOpen,
       popoverId,
       isInView,
-      isDesktopOrTablet,
+      isSectionVisible,
       shouldReduceMotion,
       onSelect,
       mobileOrderClass,
@@ -143,21 +123,28 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const isSolo = key === "solo";
 
     const [isHovered, setIsHovered] = useState(false);
+    const [isFocused, setIsFocused] = useState(false);
     const [phase, setPhase] = useState<WalletAnimPhase>("idle");
     const [isBursting, setIsBursting] = useState(false);
     const [burstKey, setBurstKey] = useState(0);
     const [personaHop, setPersonaHop] = useState(false);
 
-    // GIF playback state: static at rest ("hold"), plays exactly once on click, then returns to static
-    const [gifMode, setGifMode] = useState<"hold" | "once">("hold");
-    const [gifRestartToken, setGifRestartToken] = useState(0);
+    // Persona playback mode: loops continuously at idle, restarts & plays once on click,
+    // holds on last.webp while popup is open (if afterOnce="hold"), and resumes loop on close.
+    const [personaMode, setPersonaMode] = useState<PersonaMode>("loop");
+    const [restartToken, setRestartToken] = useState(0);
 
     const prevActiveRef = useRef(isActive);
     const timersRef = useRef<number[]>([]);
+    const hopTimerRef = useRef<number | undefined>(undefined);
 
     const clearTimers = useCallback(() => {
       for (const id of timersRef.current) window.clearTimeout(id);
       timersRef.current = [];
+      if (hopTimerRef.current !== undefined) {
+        window.clearTimeout(hopTimerRef.current);
+        hopTimerRef.current = undefined;
+      }
     }, []);
 
     useEffect(() => clearTimers, [clearTimers]);
@@ -170,10 +157,10 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       clearTimers();
 
       if (isActive) {
-        setGifMode("once");
-        setGifRestartToken((t) => t + 1);
+        setPersonaMode("once");
+        setRestartToken((t) => t + 1);
       } else {
-        setGifMode("hold");
+        setPersonaMode("loop");
       }
 
       if (shouldReduceMotion) {
@@ -186,7 +173,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       if (isActive) {
         // 1. Anticipation squash -> 2. Jump peak + one-shot SparkBurst -> 3. Settle out
         setPhase("anticipation");
-        setPersonaHop(true);
 
         const t1 = window.setTimeout(() => {
           setPhase("jumping");
@@ -199,7 +185,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
 
         const t3 = window.setTimeout(() => {
           setPhase("out");
-          setPersonaHop(false);
         }, 460);
 
         timersRef.current.push(t1, t2, t3);
@@ -219,11 +204,30 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       setIsBursting(false);
     }, []);
 
-    const handleGifOnceComplete = useCallback(() => {
-      setGifMode("hold");
+    // Synchronize the wrapper hop with the exact frame once.webp becomes visible
+    const handlePersonaOnceStart = useCallback(() => {
+      if (shouldReduceMotion) return;
+      if (hopTimerRef.current !== undefined) {
+        window.clearTimeout(hopTimerRef.current);
+      }
+      setPersonaHop(true);
+      hopTimerRef.current = window.setTimeout(() => {
+        setPersonaHop(false);
+        hopTimerRef.current = undefined;
+      }, 360);
+    }, [shouldReduceMotion]);
+
+    const handlePersonaOnceComplete = useCallback(() => {
+      setPersonaMode(
+        PRICING_WALLET_CONFIG.afterOnce === "loop" ? "loop" : "hold"
+      );
     }, []);
 
-    const PillIcon = isBusiness ? Building2 : key === "complete" ? TrendingUp : User;
+    const PillIcon = isBusiness
+      ? Building2
+      : key === "complete"
+        ? TrendingUp
+        : User;
 
     const walletDelay = index * PRICING_WALLET_CONFIG.entrance.walletStaggerSec;
     const isActiveMotion = phase === "jumping" || phase === "anticipation";
@@ -292,6 +296,64 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 ease: "easeInOut" as const,
               };
 
+    // Derive responsive persona positioning classes & integer pixel vars from manifest
+    const { placements, visualCenterShiftPx, visualTopShiftPx } = meta.persona;
+    const businessSide = PRICING_WALLET_CONFIG.businessPersonaSide;
+    const mobilePeekSide = PRICING_WALLET_CONFIG.mobilePeek[key];
+
+    const personaCssVars = {
+      "--p-w-mob": `${placements.mobile.width}px`,
+      "--p-h-mob": `${placements.mobile.height}px`,
+      "--p-top-mob": `${(placements.mobile.topPx ?? 0) + visualTopShiftPx(placements.mobile.height)}px`,
+      "--p-edge-mob": `${placements.mobile.edgeOffsetPx + (mobilePeekSide === "left" ? -1 : 1) * visualCenterShiftPx(placements.mobile.width)}px`,
+
+      "--p-w-md": `${placements.md.width}px`,
+      "--p-h-md": `${placements.md.height}px`,
+      "--p-top-md": `${(placements.md.topPx ?? 0) + visualTopShiftPx(placements.md.height)}px`,
+      "--p-edge-md": `${placements.md.edgeOffsetPx + (mobilePeekSide === "left" ? -1 : 1) * visualCenterShiftPx(placements.md.width)}px`,
+
+      "--p-w-lg": `${placements.lg.width}px`,
+      "--p-h-lg": `${placements.lg.height}px`,
+      "--p-top-lg": `${(placements.lg.topPx ?? 0) + visualTopShiftPx(placements.lg.height)}px`,
+      "--p-edge-lg": `${placements.lg.edgeOffsetPx}px`,
+
+      "--p-w-xl": `${placements.xl.width}px`,
+      "--p-h-xl": `${placements.xl.height}px`,
+      "--p-top-xl": `${(placements.xl.topPx ?? 0) + visualTopShiftPx(placements.xl.height)}px`,
+      "--p-edge-xl": `${placements.xl.edgeOffsetPx}px`,
+
+      "--p-w-2xl": `${placements.xlWide.width}px`,
+      "--p-h-2xl": `${placements.xlWide.height}px`,
+      "--p-top-2xl": `${(placements.xlWide.topPx ?? 0) + visualTopShiftPx(placements.xlWide.height)}px`,
+      "--p-edge-2xl": `${placements.xlWide.edgeOffsetPx}px`,
+    } as CSSProperties;
+
+    const personaPlacementClasses = isBusiness
+      ? cn(
+          "z-20",
+          "w-[var(--p-w-mob)] h-[var(--p-h-mob)] top-[var(--p-top-mob)]",
+          "md:w-[var(--p-w-md)] md:h-[var(--p-h-md)] md:top-[var(--p-top-md)]",
+          "lg:w-[var(--p-w-lg)] lg:h-[var(--p-h-lg)] lg:top-[var(--p-top-lg)]",
+          "xl:w-[var(--p-w-xl)] xl:h-[var(--p-h-xl)] xl:top-[var(--p-top-xl)]",
+          "2xl:w-[var(--p-w-2xl)] 2xl:h-[var(--p-h-2xl)] 2xl:top-[var(--p-top-2xl)]",
+          businessSide === "right"
+            ? "right-[var(--p-edge-mob)] md:right-[var(--p-edge-md)] lg:right-[var(--p-edge-lg)] xl:right-[var(--p-edge-xl)] 2xl:right-[var(--p-edge-2xl)]"
+            : "left-[var(--p-edge-mob)] md:left-[var(--p-edge-md)] lg:left-[var(--p-edge-lg)] xl:left-[var(--p-edge-xl)] 2xl:left-[var(--p-edge-2xl)]"
+        )
+      : cn(
+          // < lg: top-edge peeker (z-20 behind z-30 wallet body)
+          // >= lg: standing outer persona (z-50 anchored at bottom-0)
+          "z-20 lg:z-50",
+          "w-[var(--p-w-mob)] h-[var(--p-h-mob)] top-[var(--p-top-mob)]",
+          "md:w-[var(--p-w-md)] md:h-[var(--p-h-md)] md:top-[var(--p-top-md)]",
+          "lg:top-auto lg:bottom-0 lg:w-[var(--p-w-lg)] lg:h-[var(--p-h-lg)]",
+          "xl:w-[var(--p-w-xl)] xl:h-[var(--p-h-xl)]",
+          "2xl:w-[var(--p-w-2xl)] 2xl:h-[var(--p-h-2xl)]",
+          isSolo
+            ? "left-[var(--p-edge-mob)] md:left-[var(--p-edge-md)] lg:left-[var(--p-edge-lg)] xl:left-[var(--p-edge-xl)] 2xl:left-[var(--p-edge-2xl)]"
+            : "right-[var(--p-edge-mob)] md:right-[var(--p-edge-md)] lg:right-[var(--p-edge-lg)] xl:right-[var(--p-edge-xl)] 2xl:right-[var(--p-edge-2xl)]"
+        );
+
     return (
       <motion.div
         initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 60 }}
@@ -308,7 +370,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
           ease: PRICING_WALLET_CONFIG.entrance.ease,
         }}
         className={cn(
-          "relative w-full",
+          "relative mx-auto w-full max-w-[360px] md:max-w-none",
           mobileOrderClass,
           isBusiness ? "z-20 md:-translate-y-3 md:scale-[1.04]" : "z-10"
         )}
@@ -323,15 +385,17 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
           onClick={() => onSelect(plan.id)}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
           className={cn(
             "group/wallet relative block w-full cursor-pointer rounded-[32px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-4",
             isBusiness
-              ? "pt-[120px] md:pt-[128px] lg:pt-[162px] xl:pt-[192px]"
-              : "pt-[86px] md:pt-[90px] lg:pt-[110px] xl:pt-[124px]",
+              ? "pt-[108px] md:pt-[96px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]"
+              : "pt-[96px] md:pt-[86px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]",
             "[@media(hover:hover)_and_(pointer:fine)]:transition-transform [@media(hover:hover)_and_(pointer:fine)]:duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5"
           )}
         >
-          {/* Single isolation wrapper: L1 rim (z-10), L2 inner card (z-20), L3 body (z-30), L4 content (z-40), outer persona (z-50) */}
+          {/* Single isolation wrapper: L1 rim (z-10), L2 inner card & peeking personas (z-20), L3 body (z-30), L4 content (z-40), desktop standing outer personas (lg:z-50) */}
           <motion.div
             animate={walletScaleAnimate}
             transition={{
@@ -345,7 +409,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               transformOrigin: "bottom center",
               willChange: isActiveMotion ? "transform" : "auto",
             }}
-            className="relative isolate h-[196px] w-full md:h-[225px] lg:h-[275px] xl:h-[330px]"
+            className="relative isolate h-[240px] w-full md:h-[225px] lg:h-[275px] xl:h-[320px] 2xl:h-[330px]"
           >
             {/* L1: Continuous semi-elliptical pouch opening & recessed inner shadow (z-10) */}
             <svg
@@ -353,7 +417,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               viewBox="0 0 400 92"
               fill="none"
               preserveAspectRatio="none"
-              className="pointer-events-none absolute -top-[24px] left-0 right-0 z-10 h-[62px] w-full md:-top-[26px] md:h-[68px] lg:-top-[31px] lg:h-[80px] xl:-top-[36px] xl:h-[92px]"
+              className="pointer-events-none absolute -top-[24px] left-0 right-0 z-10 h-[62px] w-full md:-top-[26px] md:h-[68px] lg:-top-[31px] lg:h-[80px] xl:-top-[35px] xl:h-[88px] 2xl:-top-[36px] 2xl:h-[92px]"
             >
               <defs>
                 <linearGradient
@@ -398,15 +462,8 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               />
             </svg>
 
-            {/* L2: Inner card / Business persona + chart (z-20) */}
-            <div
-              className={cn(
-                "pointer-events-none absolute inset-x-0 z-20 flex justify-center",
-                isBusiness
-                  ? "-top-[116px] md:-top-[126px] lg:-top-[158px] xl:-top-[188px]"
-                  : "-top-[80px] md:-top-[84px] lg:-top-[102px] xl:-top-[115px]"
-              )}
-            >
+            {/* L2: Identical inner card geometry across Solo, Business, and Scale (z-20) */}
+            <div className="pointer-events-none absolute inset-x-0 -top-[84px] z-20 flex justify-center md:-top-[74px] lg:-top-[84px] xl:-top-[108px] 2xl:-top-[115px]">
               <motion.div
                 initial={shouldReduceMotion ? { y: 0 } : { y: 70 }}
                 animate={isInView ? { y: 0 } : { y: 70 }}
@@ -432,75 +489,52 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                     onComplete={handleBurstComplete}
                   />
 
-                  {isBusiness ? (
-                    /* Business L2: centered persona by visual center + rising chart overlapping left shoulder */
-                    <div className="relative flex justify-center">
-                      {/* Rising chart positioned to the left, partially overlapping left shoulder */}
-                      <div className="pointer-events-none absolute -left-[46px] top-[56px] z-20 md:-left-[50px] md:top-[62px] lg:-left-[60px] lg:top-[76px] xl:-left-[68px] xl:top-[92px]">
-                        <BusinessRisingChartSvg />
-                      </div>
-
-                      {/* Business persona enlarged so head + shoulders + upper chest sit above the wallet body */}
-                      <div
-                        className="relative z-10 w-[196px] md:w-[214px] lg:w-[264px] xl:w-[308px]"
-                        style={{
-                          aspectRatio: `${meta.persona.width} / ${meta.persona.height}`,
-                        }}
-                      >
-                        <PersonaGif
-                          src={meta.persona.src}
-                          stillSrc={meta.persona.stillSrc}
-                          mode={gifMode}
-                          afterOnce={PRICING_WALLET_CONFIG.afterOnce}
-                          fallbackDurationMs={meta.persona.gifDurationMs}
-                          restartToken={gifRestartToken}
-                          reducedMotion={shouldReduceMotion}
-                          visualCenterOffsetX={meta.persona.visualCenterOffsetX}
-                          visualTopOffset={meta.persona.visualTopOffset}
-                          onOnceComplete={handleGifOnceComplete}
-                          className="pointer-events-none h-full w-full select-none object-contain object-top drop-shadow-lg"
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    /* Solo / Scale L2: pastel inner card with 64px icon anchored 28px from TOP */
-                    <div
-                      style={{
-                        background: meta.innerCardBg,
-                        boxShadow:
-                          "inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 30px -10px rgba(15,23,42,0.16)",
-                      }}
-                      className="flex h-[132px] w-[176px] items-start justify-center rounded-3xl border border-white/85 pt-5 md:h-[140px] md:w-[178px] md:pt-5 lg:h-[168px] lg:w-[212px] lg:pt-6 xl:h-[190px] xl:w-[240px] xl:pt-7"
-                    >
-                      {isSolo ? (
-                        <GraduationCap
-                          aria-hidden="true"
-                          className="size-12 text-[#6D5BFF] drop-shadow-[0_6px_12px_rgba(109,91,255,0.28)] lg:size-14 xl:size-16"
-                          strokeWidth={1.8}
-                        />
-                      ) : (
-                        <Building2
-                          aria-hidden="true"
-                          className="size-12 text-[#16A34A] drop-shadow-[0_6px_12px_rgba(22,163,74,0.28)] lg:size-14 xl:size-16"
-                          strokeWidth={1.8}
-                        />
-                      )}
-                    </div>
-                  )}
+                  <div
+                    style={{
+                      background: meta.innerCardBg,
+                      boxShadow:
+                        "inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 30px -10px rgba(15,23,42,0.16)",
+                    }}
+                    className="flex h-[140px] w-[144px] min-[380px]:w-[164px] items-start justify-center rounded-3xl border border-white/85 pt-5 md:h-[108px] md:w-[112px] md:pt-4 lg:h-[136px] lg:w-[144px] lg:pt-5 xl:h-[180px] xl:w-[220px] xl:pt-6 2xl:h-[190px] 2xl:w-[240px] 2xl:pt-7"
+                  >
+                    {isSolo ? (
+                      <GraduationCap
+                        aria-hidden="true"
+                        className="size-12 text-[#6D5BFF] drop-shadow-[0_6px_12px_rgba(109,91,255,0.28)] lg:size-14 xl:size-16"
+                        strokeWidth={1.8}
+                      />
+                    ) : isBusiness ? (
+                      <ChartNoAxesCombined
+                        aria-hidden="true"
+                        className="size-12 text-[#FF5A1F] drop-shadow-[0_6px_12px_rgba(255,90,31,0.28)] lg:size-14 xl:size-16"
+                        strokeWidth={1.8}
+                      />
+                    ) : (
+                      <Building2
+                        aria-hidden="true"
+                        className="size-12 text-[#16A34A] drop-shadow-[0_6px_12px_rgba(22,163,74,0.28)] lg:size-14 xl:size-16"
+                        strokeWidth={1.8}
+                      />
+                    )}
+                  </div>
                 </motion.div>
               </motion.div>
             </div>
 
-            {/* L3: Continuous curved front pocket body with overlapping lip (z-30) */}
-            <div
-              style={{
-                filter:
-                  isHovered && !isBusiness
-                    ? svgPalette.hoverDropShadow
-                    : svgPalette.dropShadow,
-              }}
-              className="relative z-30 h-full w-full transition-[filter] duration-200"
-            >
+            {/* L3: Continuous curved front pocket body with overlapping lip (z-30) - zero CSS filter/backdrop-filter */}
+            <div className="relative z-30 h-full w-full">
+              {/* Ambient shadow cast from a static layer behind the SVG pocket (avoids CSS filter over z-20 personas) */}
+              <div
+                aria-hidden="true"
+                style={{
+                  boxShadow:
+                    isHovered && !isBusiness
+                      ? svgPalette.hoverAmbientShadow
+                      : svgPalette.ambientShadow,
+                }}
+                className="pointer-events-none absolute inset-x-1 bottom-0 top-4 -z-10 rounded-[32px] transition-shadow duration-200"
+              />
+
               <svg
                 aria-hidden="true"
                 viewBox="0 0 400 330"
@@ -566,18 +600,24 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 />
               </svg>
 
-              {/* L4: Wallet Content (z-40) */}
-              <div className="relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-5 md:pt-7 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9">
+              {/* L4: Wallet Content (z-40) with left clearance on Solo & right clearance on Scale at >= lg */}
+              <div
+                className={cn(
+                  "relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-5 md:pt-7 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9",
+                  isSolo && "lg:pl-9 xl:pl-10",
+                  key === "complete" && "lg:pr-9 xl:pr-10"
+                )}
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     style={{
                       backgroundColor: "rgba(255, 255, 255, 0.9)",
                       color: meta.pillText,
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-xs"
+                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold shadow-xs lg:px-3"
                   >
                     <PillIcon
-                      className="size-3.5"
+                      className="size-3.5 shrink-0"
                       strokeWidth={2.2}
                       aria-hidden="true"
                     />
@@ -607,7 +647,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
 
                 <div className="mt-auto">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-display text-3xl font-extrabold tabular-nums tracking-tight text-[#0F172A] md:text-4xl xl:text-5xl">
+                    <span className="font-display text-3xl font-extrabold tabular-nums tracking-tight text-[#0F172A] md:text-4xl xl:text-[44px] 2xl:text-5xl">
                       ₹{plan.monthlyPrice.toLocaleString("en-IN")}
                     </span>
                     <span className="text-sm font-medium text-[#64748B] xl:text-base">
@@ -616,21 +656,40 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   </div>
 
                   {/* Full 2-line description, never truncated */}
-                  <p className="mt-2 text-[13.5px] font-medium leading-[1.35] text-[#0F172A]/85 md:text-[13.5px] lg:text-[14.5px] xl:text-[16px]">
+                  <p className="mt-2 text-[13.5px] font-medium leading-[1.35] text-[#0F172A]/85 md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px]">
                     {meta.description}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Outer standing persona for Solo (left) & Scale (right) on md+ (z-50, pointer-events-none, >= 16px clear of arrow button) */}
-            {!isBusiness && isDesktopOrTablet && (
+            {/* Single responsive persona mount per wallet: CSS classes/vars switch < lg peeker vs >= lg standing */}
+            <div
+              aria-hidden="true"
+              style={personaCssVars}
+              className={cn(
+                "pointer-events-none absolute select-none",
+                personaPlacementClasses
+              )}
+            >
+              {/* Static soft radial ground shadow for desktop standing personas (no CSS filter) */}
+              {!isBusiness && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0) 70%)",
+                  }}
+                  className="pointer-events-none absolute -bottom-1.5 left-1/2 hidden h-3.5 w-[76%] -translate-x-1/2 rounded-full lg:block"
+                />
+              )}
+
+              {/* Isolated motion wrapper around PersonaPlayer (never transform <img> layers directly) */}
               <motion.div
-                aria-hidden="true"
                 initial={
                   shouldReduceMotion
                     ? { opacity: 1 }
-                    : { opacity: 0, scale: 0.92, y: 20 }
+                    : { opacity: 0, scale: 0.94, y: 16 }
                 }
                 animate={
                   isInView
@@ -641,68 +700,49 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                           ? PRICING_WALLET_CONFIG.jump.personaHopY
                           : 0,
                       }
-                    : { opacity: 0, scale: 0.92, y: 20 }
+                    : { opacity: 0, scale: 0.94, y: 16 }
                 }
                 transition={
                   personaHop
                     ? PRICING_WALLET_CONFIG.jump.personaHopSpring
                     : {
                         duration: shouldReduceMotion ? 0 : 0.45,
-                        delay: shouldReduceMotion ? 0 : walletDelay + 0.38,
+                        delay: shouldReduceMotion ? 0 : walletDelay + 0.32,
                         ease: PRICING_WALLET_CONFIG.entrance.ease,
                       }
                 }
-                style={{
-                  aspectRatio: `${meta.persona.width} / ${meta.persona.height}`,
+                transformTemplate={({ y, scale }) => {
+                  const ty =
+                    typeof y === "number"
+                      ? Math.round(y)
+                      : parseInt(String(y ?? 0), 10) || 0;
+                  const s = scale ?? 1;
+                  return `translate3d(0px, ${ty}px, 0px) scale(${s})`;
                 }}
-                className={cn(
-                  "pointer-events-none absolute bottom-0 z-50 hidden select-none md:block",
-                  "h-[220px] lg:h-[300px] xl:h-[355px]",
-                  isSolo
-                    ? "-left-[56px] lg:-left-[78px] xl:-left-[88px]"
-                    : "-right-[72px] lg:-right-[96px] xl:-right-[112px]"
-                )}
+                style={{
+                  willChange:
+                    personaHop || !isInView ? "transform" : "auto",
+                  contain: "layout paint",
+                }}
+                className="relative h-full w-full"
               >
-                <PersonaGif
-                  src={meta.persona.src}
-                  stillSrc={meta.persona.stillSrc}
-                  mode={gifMode}
-                  afterOnce={PRICING_WALLET_CONFIG.afterOnce}
-                  fallbackDurationMs={meta.persona.gifDurationMs}
-                  restartToken={gifRestartToken}
+                <PersonaPlayer
+                  basePath={meta.persona.basePath}
+                  manifest={meta.persona.manifest}
+                  mode={personaMode}
+                  restartToken={restartToken}
                   reducedMotion={shouldReduceMotion}
-                  visualCenterOffsetX={0}
-                  visualTopOffset={meta.persona.visualTopOffset}
-                  onOnceComplete={handleGifOnceComplete}
-                  className="pointer-events-none h-full w-full select-none object-contain object-bottom drop-shadow-xl"
+                  isInViewport={isSectionVisible}
+                  preload={isHovered || isFocused}
+                  onOnceStart={handlePersonaOnceStart}
+                  onOnceComplete={handlePersonaOnceComplete}
+                  className={cn(
+                    "pointer-events-none absolute inset-0 h-full w-full select-none object-contain",
+                    isBusiness ? "object-top" : "object-top lg:object-bottom"
+                  )}
                 />
               </motion.div>
-            )}
-
-            {/* Mobile (< md) persona perched at top-right corner clear of the right arrow button */}
-            {!isBusiness && (
-              <div
-                aria-hidden="true"
-                style={{
-                  aspectRatio: `${meta.persona.width} / ${meta.persona.height}`,
-                }}
-                className="pointer-events-none absolute -top-[84px] right-16 z-50 h-[110px] select-none md:hidden"
-              >
-                <PersonaGif
-                  src={meta.persona.src}
-                  stillSrc={meta.persona.stillSrc}
-                  mode={gifMode}
-                  afterOnce={PRICING_WALLET_CONFIG.afterOnce}
-                  fallbackDurationMs={meta.persona.gifDurationMs}
-                  restartToken={gifRestartToken}
-                  reducedMotion={shouldReduceMotion}
-                  visualCenterOffsetX={0}
-                  visualTopOffset={meta.persona.visualTopOffset}
-                  onOnceComplete={handleGifOnceComplete}
-                  className="pointer-events-none h-full w-full select-none object-contain object-bottom drop-shadow-lg"
-                />
-              </div>
-            )}
+            </div>
           </motion.div>
         </button>
       </motion.div>

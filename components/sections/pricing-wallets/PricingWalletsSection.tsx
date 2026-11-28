@@ -69,6 +69,10 @@ export function PricingWalletsSection({
     once: true,
     amount: PRICING_WALLET_CONFIG.entrance.viewportAmount,
   });
+  const isSectionVisible = useInView(sectionRef, {
+    once: false,
+    amount: 0.05,
+  });
 
   const { openPlanId, open, close } = usePlanSelection(null);
   const [jumpingPlanId, setJumpingPlanId] = useState<string | null>(null);
@@ -216,7 +220,7 @@ export function PricingWalletsSection({
       {/* Stage container (max-w ~1440px, side padding keeps outer personas inside viewport) */}
       <div
         ref={stageRef}
-        className="relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-14 lg:px-[76px] xl:px-[104px]"
+        className="relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-14 lg:px-[100px] xl:px-[132px] 2xl:px-[140px]"
       >
         {/* TOP ZONE: Text column on the left + reserved popover area on the right */}
         <div className="relative md:min-h-[340px] lg:min-h-[450px]">
@@ -351,7 +355,7 @@ export function PricingWalletsSection({
         )}
 
         {/* BOTTOM ZONE: Three wallet cards (DOM order: Solo -> Business -> Scale) */}
-        <div className="mt-8 grid grid-cols-1 items-end gap-12 md:mt-0 md:grid-cols-3 md:gap-4 lg:gap-7">
+        <div className="mt-8 grid grid-cols-1 items-end gap-3 md:mt-0 md:grid-cols-3 md:gap-4 lg:gap-7">
           {personaPlans.map((plan, index) => {
             const mobileOrderClass =
               plan.id === "business"
@@ -375,7 +379,7 @@ export function PricingWalletsSection({
                 isPopupOpen={isPopupOpen}
                 popoverId={activePopoverId}
                 isInView={isInView}
-                isDesktopOrTablet={isDesktopOrTablet}
+                isSectionVisible={isSectionVisible}
                 shouldReduceMotion={shouldReduceMotion}
                 onSelect={handleSelectWallet}
                 mobileOrderClass={mobileOrderClass}
