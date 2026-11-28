@@ -1,46 +1,4 @@
-/* Breakpoint variables for Pricing Wallets inner cards */
-.pricing-wallets-stage {
-  --wallet-card-w: 52%;
-  --wallet-card-h: 140px;
-  --wallet-card-top: -84px;
-}
-
-@media (min-width: 768px) {
-  .pricing-wallets-stage {
-    --wallet-card-w: 54%;
-    --wallet-card-h: 120px;
-    --wallet-card-top: -78px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .pricing-wallets-stage {
-    --wallet-card-w: 56%;
-    --wallet-card-h: 152px;
-    --wallet-card-top: -92px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .pricing-wallets-stage {
-    --wallet-card-w: 58%;
-    --wallet-card-h: 176px;
-    --wallet-card-top: -106px;
-  }
-}
-
-@media (min-width: 1400px) {
-  .pricing-wallets-stage {
-    --wallet-card-w: 58%;
-    --wallet-card-h: 184px;
-    --wallet-card-top: -110px;
-  }
-}
-
-@media (min-width: 1536px) {
-  .pricing-wallets-stage {
-    --wallet-card-w: 58%;
-    --wallet-card-h: 190px;
-    --wallet-card-top: -115px;
-  }
+/* CSS inline-size container for proportional cqw pricing wallets */
+.pricing-wallet-container {
+  container-type: inline-size;
 }

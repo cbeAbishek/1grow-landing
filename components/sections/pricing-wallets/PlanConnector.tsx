@@ -294,7 +294,7 @@ export function PlanConnector({
         opacity: 0,
         transition: { duration: fadeOutSec, ease: "easeOut" },
       }}
-      className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full overflow-visible md:block"
+      className="pointer-events-none absolute inset-0 z-10 hidden h-full w-full overflow-visible lg:block"
     >
       <defs>
         <mask

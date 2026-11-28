@@ -1,0 +1,41 @@
+{
+  "solo": {
+    "id": "solo",
+    "src": "/assert/mascot-solo.png",
+    "animated": false,
+    "width": 1312,
+    "height": 1199,
+    "bbox": {
+      "x": 190,
+      "y": 78,
+      "w": 1041,
+      "h": 989
+    }
+  },
+  "business": {
+    "id": "business",
+    "src": "/assert/mascot-bussines.png",
+    "animated": false,
+    "width": 1312,
+    "height": 1199,
+    "bbox": {
+      "x": 287,
+      "y": 48,
+      "w": 783,
+      "h": 1109
+    }
+  },
+  "complete": {
+    "id": "complete",
+    "src": "/assert/mascot-scale.png",
+    "animated": false,
+    "width": 1312,
+    "height": 1199,
+    "bbox": {
+      "x": 295,
+      "y": 52,
+      "w": 921,
+      "h": 1089
+    }
+  }
+}

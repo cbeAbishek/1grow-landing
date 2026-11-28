@@ -20,6 +20,31 @@ const PERSONA_SOURCES = [
   },
 ];
 
+const MASCOT_SOURCES = [
+  {
+    id: "solo",
+    src: "/assert/mascot-solo.png",
+    input: path.join(ROOT, "public", "assert", "mascot-solo.png"),
+  },
+  {
+    id: "business",
+    src: "/assert/mascot-bussines.png",
+    input: path.join(ROOT, "public", "assert", "mascot-bussines.png"),
+  },
+  {
+    id: "complete",
+    src: "/assert/mascot-scale.png",
+    input: path.join(ROOT, "public", "assert", "mascot-scale.png"),
+  },
+];
+
+const MASCOTS_MANIFEST_PATH = path.join(
+  ROOT,
+  "public",
+  "assert",
+  "mascots.manifest.json"
+);
+
 /**
  * Remove tiny disconnected alpha islands (speck artifacts <= maxSpeckPixels)
  * while preserving the main character silhouette.
@@ -355,8 +380,73 @@ async function processPersona({ id, input }) {
   return { manifest, sizes };
 }
 
+async function measureMascots() {
+  const manifest = {};
+  console.log("Measuring mascot PNG visible bounding boxes (alpha > 8)...\n");
+
+  for (const entry of MASCOT_SOURCES) {
+    if (!fs.existsSync(entry.input)) {
+      throw new Error(`Missing mascot asset: ${entry.input}`);
+    }
+    const meta = await sharp(entry.input, { animated: true }).metadata();
+    const pages = meta.pages || 1;
+    const { data, info } = await sharp(entry.input)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const width = info.width;
+    const height = info.height;
+    let minX = width;
+    let minY = height;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] > 8) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    const bbox = {
+      x: minX,
+      y: minY,
+      w: maxX >= minX ? maxX - minX + 1 : width,
+      h: maxY >= minY ? maxY - minY + 1 : height,
+    };
+
+    manifest[entry.id] = {
+      id: entry.id,
+      src: entry.src,
+      animated: pages > 1,
+      width,
+      height,
+      bbox,
+    };
+
+    console.log(
+      `[${entry.id}] ${entry.src} -> ${width}x${height} | animated=${pages > 1} | bbox=${JSON.stringify(bbox)}`
+    );
+  }
+
+  fs.writeFileSync(
+    MASCOTS_MANIFEST_PATH,
+    JSON.stringify(manifest, null, 2) + "\n"
+  );
+  console.log(`\nWrote ${path.relative(ROOT, MASCOTS_MANIFEST_PATH)}`);
+}
+
 async function main() {
-  console.log("Building coalesced lossless WebP persona assets...\n");
+  const mascotsOnly = process.argv.includes("--mascots-only");
+  await measureMascots();
+  if (mascotsOnly) return;
+
+  console.log("\nBuilding coalesced lossless WebP persona assets...\n");
   for (const entry of PERSONA_SOURCES) {
     const { manifest, sizes } = await processPersona(entry);
     console.log(

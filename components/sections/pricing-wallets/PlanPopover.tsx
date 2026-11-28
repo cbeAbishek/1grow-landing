@@ -43,15 +43,6 @@ interface AnchorMetrics {
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-function getPeekHeightForViewport(viewportW: number): number {
-  const { breakpoints } = PRICING_WALLET_CONFIG;
-  if (viewportW >= breakpoints.xxl) return 115;
-  if (viewportW >= breakpoints.xlWide) return 108;
-  if (viewportW >= breakpoints.xl) return 102;
-  if (viewportW >= breakpoints.lg) return 84;
-  return 74;
-}
-
 export function PlanPopover({
   plan,
   popoverId,
@@ -99,16 +90,26 @@ export function PlanPopover({
         : PRICING_WALLET_CONFIG.popover.mdMaxWidthPx;
       const width = Math.min(maxPopW, stageW - edgePad * 2);
 
-      // Measure wallet body (first child inside <button>)
-      const walletBodyEl = targetWalletEl.firstElementChild as HTMLElement | null;
+      // Measure wallet body ([data-wallet-body]) so walletRect.top is the lip and width is rendered W
+      const walletBodyEl =
+        (targetWalletEl.querySelector("[data-wallet-body]") as HTMLElement | null) ??
+        (targetWalletEl.firstElementChild as HTMLElement | null);
       const walletRect = (walletBodyEl ?? targetWalletEl).getBoundingClientRect();
 
       const walletCenterX =
         walletRect.left - stageRect.left + walletRect.width / 2;
       const walletMouthTop = walletRect.top - stageRect.top;
 
-      const peekH = getPeekHeightForViewport(vw) * (isBusiness ? 1.04 : 1);
-      const restOutOffset = Math.abs(PRICING_WALLET_CONFIG.jump.restOutY) * (isBusiness ? 1.04 : 1);
+      const highestPeekAboveLipCqw = Math.max(
+        PRICING_WALLET_CONFIG.walletGeometry.innerCardVisibleAboveLipCqw,
+        meta.mascotLayout.visibleHeightAboveLipCqw
+      );
+      const peekH = (highestPeekAboveLipCqw / 100) * walletRect.width;
+      const scaleMult = isBusiness
+        ? PRICING_WALLET_CONFIG.walletGeometry.businessScale
+        : 1;
+      const restOutOffset =
+        Math.abs(PRICING_WALLET_CONFIG.jump.openRest) * scaleMult;
       const innerCardOpenTopY = walletMouthTop - peekH - restOutOffset;
 
       let textBox: ConnectorAnchorMetrics["textBox"] = null;
@@ -248,7 +249,7 @@ export function PlanPopover({
           ease: "easeIn",
         },
       }}
-      className="pointer-events-none absolute inset-0 z-50"
+      className="pointer-events-none absolute inset-0 z-50 hidden lg:block"
     >
       {/* Non-modal anchored Popover */}
       <motion.div

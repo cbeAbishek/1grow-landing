@@ -1,7 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
-import Link from "next/link";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -14,6 +21,13 @@ import {
 import type { PricingPersona } from "@/data/pricing";
 import { cn } from "@/lib/utils";
 import {
+  PersonaPlayer,
+  preloadMascotMedia,
+  type PersonaMode,
+} from "./PersonaPlayer";
+import { SparkBurst } from "./SparkBurst";
+import {
+  computeMascotCqwBox,
   PRICING_WALLET_CONFIG,
   WALLET_PLAN_META,
   type WalletPlanId,
@@ -22,370 +36,538 @@ import {
 interface WalletCardProps {
   plan: PricingPersona;
   index: number;
+  /** Derived directly from openPlanId === plan.id */
+  isActive: boolean;
+  popoverId: string;
   isInView: boolean;
   shouldReduceMotion: boolean;
+  onSelect: (planId: string) => void;
   mobileOrderClass: string;
 }
 
-const WALLET_SVG_PALETTE: Record<
+type WalletAnimPhase = "idle" | "anticipation" | "jumping" | "out" | "impact";
+type LocalPersonaPhase = "rest" | "playing" | "done";
+
+const WALLET_SURFACE_PALETTE: Record<
   WalletPlanId,
   {
-    rimTop: string;
-    rimBottom: string;
-    rimStroke: string;
-    bodyTop: string;
-    bodyBottom: string;
-    bodyStroke: string;
-    bodyStrokeWidth: number;
+    rimShadow: string;
+    bodyBorder: string;
+    bodyShadow: string;
+    bodyHoverShadow: string;
     lipHighlight: string;
-    ambientShadow: string;
-    hoverAmbientShadow: string;
   }
 > = {
   solo: {
-    rimTop: "#C5B4FD",
-    rimBottom: "#E6DCFF",
-    rimStroke: "rgba(255, 255, 255, 0.85)",
-    bodyTop: "#F3EEFF",
-    bodyBottom: "#DCD0FF",
-    bodyStroke: "rgba(255, 255, 255, 0.85)",
-    bodyStrokeWidth: 1.5,
+    rimShadow: "inset 0 -8px 16px rgba(15, 23, 42, 0.10)",
+    bodyBorder: "1.5px solid rgba(255, 255, 255, 0.88)",
+    bodyShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 36px -10px rgba(15, 23, 42, 0.14)",
+    bodyHoverShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 26px 42px -10px rgba(15, 23, 42, 0.20)",
     lipHighlight: "rgba(255, 255, 255, 0.95)",
-    ambientShadow: "0 20px 34px -8px rgba(15, 23, 42, 0.16)",
-    hoverAmbientShadow: "0 26px 40px -8px rgba(15, 23, 42, 0.22)",
   },
   business: {
-    rimTop: "#F9AE80",
-    rimBottom: "#FFD9C0",
-    rimStroke: "rgba(255, 138, 91, 0.7)",
-    bodyTop: "#FFF3EA",
-    bodyBottom: "#FFD9C0",
-    bodyStroke: "#FF6A2B",
-    bodyStrokeWidth: 2,
+    rimShadow: "inset 0 -8px 16px rgba(15, 23, 42, 0.12)",
+    bodyBorder: "2px solid #FF7A33",
+    bodyShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 22px 46px -10px rgba(255, 90, 31, 0.32)",
+    bodyHoverShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 28px 52px -10px rgba(255, 90, 31, 0.40)",
     lipHighlight: "rgba(255, 255, 255, 0.95)",
-    ambientShadow: "0 26px 46px -8px rgba(255, 90, 31, 0.34)",
-    hoverAmbientShadow: "0 30px 52px -8px rgba(255, 90, 31, 0.42)",
   },
   complete: {
-    rimTop: "#9BE0B5",
-    rimBottom: "#CFF3DC",
-    rimStroke: "rgba(255, 255, 255, 0.85)",
-    bodyTop: "#EAFBF0",
-    bodyBottom: "#C9F0D6",
-    bodyStroke: "rgba(255, 255, 255, 0.85)",
-    bodyStrokeWidth: 1.5,
+    rimShadow: "inset 0 -8px 16px rgba(15, 23, 42, 0.10)",
+    bodyBorder: "1.5px solid rgba(255, 255, 255, 0.88)",
+    bodyShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 20px 36px -10px rgba(15, 23, 42, 0.14)",
+    bodyHoverShadow:
+      "inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 26px 42px -10px rgba(15, 23, 42, 0.20)",
     lipHighlight: "rgba(255, 255, 255, 0.95)",
-    ambientShadow: "0 20px 34px -8px rgba(15, 23, 42, 0.16)",
-    hoverAmbientShadow: "0 26px 40px -8px rgba(15, 23, 42, 0.22)",
   },
 };
 
-export function WalletCard({
-  plan,
-  index,
-  isInView,
-  shouldReduceMotion,
-  mobileOrderClass,
-}: WalletCardProps) {
-  const key: WalletPlanId =
-    plan.id === "business" || plan.id === "complete" ? plan.id : "solo";
-  const meta = WALLET_PLAN_META[key];
-  const svgPalette = WALLET_SVG_PALETTE[key];
-  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const isBusiness = key === "business";
-  const isSolo = key === "solo";
+export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
+  function WalletCard(
+    {
+      plan,
+      index,
+      isActive,
+      popoverId,
+      isInView,
+      shouldReduceMotion,
+      onSelect,
+      mobileOrderClass,
+    },
+    ref
+  ) {
+    const key: WalletPlanId =
+      plan.id === "business" || plan.id === "complete" ? plan.id : "solo";
+    const meta = WALLET_PLAN_META[key];
+    const palette = WALLET_SURFACE_PALETTE[key];
+    const isBusiness = key === "business";
+    const isSolo = key === "solo";
 
-  const [isHovered, setIsHovered] = useState(false);
+    const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
-  const PillIcon = isBusiness
-    ? Building2
-    : key === "complete"
-      ? TrendingUp
-      : User;
+    const [isHovered, setIsHovered] = useState(false);
+    const [phase, setPhase] = useState<WalletAnimPhase>("idle");
+    const [isBursting, setIsBursting] = useState(false);
+    const [burstKey, setBurstKey] = useState(0);
+    const [personaHop, setPersonaHop] = useState(false);
+    const [personaPhase, setPersonaPhase] = useState<LocalPersonaPhase>("rest");
+    const [restartToken, setRestartToken] = useState(0);
 
-  const walletDelay = index * PRICING_WALLET_CONFIG.entrance.walletStaggerSec;
+    const prevActiveRef = useRef(isActive);
+    const timersRef = useRef<number[]>([]);
+    const hopTimerRef = useRef<number | undefined>(undefined);
 
-  const innerCardAnimate = shouldReduceMotion
-    ? { y: 0 }
-    : isHovered
-      ? { y: PRICING_WALLET_CONFIG.hover.innerCardLiftYPx }
-      : {
-          y: [
-            -PRICING_WALLET_CONFIG.idle.bobYPx,
-            PRICING_WALLET_CONFIG.idle.bobYPx,
-          ],
-        };
-
-  const innerCardTransition = shouldReduceMotion
-    ? { duration: 0.15 }
-    : isHovered
-      ? { type: "tween" as const, duration: 0.22, ease: "easeOut" as const }
-      : {
-          type: "tween" as const,
-          duration: PRICING_WALLET_CONFIG.idle.durationSec / 2,
-          delay: index * 0.6,
-          repeat: Infinity,
-          repeatType: "reverse" as const,
-          ease: "easeInOut" as const,
-        };
-
-  return (
-    <motion.div
-      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 60 }}
-      animate={
-        isInView
-          ? { opacity: 1, y: 0 }
-          : shouldReduceMotion
-            ? { opacity: 0 }
-            : { opacity: 0, y: 60 }
+    const clearTimers = useCallback(() => {
+      for (const id of timersRef.current) window.clearTimeout(id);
+      timersRef.current = [];
+      if (hopTimerRef.current !== undefined) {
+        window.clearTimeout(hopTimerRef.current);
+        hopTimerRef.current = undefined;
       }
-      transition={{
-        duration: shouldReduceMotion ? 0.25 : 0.6,
-        delay: shouldReduceMotion ? 0 : walletDelay,
-        ease: PRICING_WALLET_CONFIG.entrance.ease,
-      }}
-      className={cn(
-        "relative mx-auto w-full max-w-[360px] md:max-w-none",
-        mobileOrderClass,
-        isBusiness ? "z-20 md:-translate-y-3 md:scale-[1.04]" : "z-10"
-      )}
-    >
-      <Link
-        href={meta.route}
-        data-wallet-id={plan.id}
-        aria-label={`${plan.planName} — ₹${plan.monthlyPrice.toLocaleString("en-IN")}/month. View plan details.`}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+    }, []);
+
+    useEffect(() => clearTimers, [clearTimers]);
+
+    useEffect(() => {
+      const wasActive = prevActiveRef.current;
+      prevActiveRef.current = isActive;
+
+      if (wasActive === isActive) return;
+      clearTimers();
+
+      if (isActive) {
+        setPersonaPhase(shouldReduceMotion ? "rest" : "playing");
+        if (!shouldReduceMotion) {
+          setRestartToken((t) => t + 1);
+        }
+      } else {
+        setPersonaPhase("rest");
+      }
+
+      if (shouldReduceMotion) {
+        setPhase(isActive ? "out" : "idle");
+        setPersonaHop(false);
+        setIsBursting(false);
+        return;
+      }
+
+      if (isActive) {
+        setPhase("anticipation");
+
+        const t1 = window.setTimeout(() => {
+          setPhase("jumping");
+        }, PRICING_WALLET_CONFIG.jump.anticipationMs);
+
+        const t2 = window.setTimeout(() => {
+          setBurstKey((k) => k + 1);
+          setIsBursting(true);
+        }, PRICING_WALLET_CONFIG.jump.anticipationMs + 210);
+
+        const t3 = window.setTimeout(() => {
+          setPhase("out");
+        }, 460);
+
+        timersRef.current.push(t1, t2, t3);
+      } else {
+        setIsBursting(false);
+        setPhase("impact");
+        setPersonaHop(false);
+        const t1 = window.setTimeout(() => {
+          setPhase("idle");
+        }, 260);
+        timersRef.current.push(t1);
+      }
+    }, [isActive, shouldReduceMotion, clearTimers]);
+
+    const handleBurstComplete = useCallback(() => {
+      setIsBursting(false);
+    }, []);
+
+    const handlePersonaOnceStart = useCallback(() => {
+      if (shouldReduceMotion) return;
+      if (hopTimerRef.current !== undefined) {
+        window.clearTimeout(hopTimerRef.current);
+      }
+      setPersonaHop(true);
+      hopTimerRef.current = window.setTimeout(() => {
+        setPersonaHop(false);
+        hopTimerRef.current = undefined;
+      }, 360);
+    }, [shouldReduceMotion]);
+
+    const handlePersonaOnceComplete = useCallback(() => {
+      setPersonaPhase(
+        PRICING_WALLET_CONFIG.afterOnce === "rest" ? "rest" : "done"
+      );
+    }, []);
+
+    const triggerPreload = useCallback(() => {
+      preloadMascotMedia(meta.mascot);
+    }, [meta.mascot]);
+
+    const personaMode: PersonaMode = !isActive
+      ? "rest"
+      : personaPhase === "playing"
+        ? "once"
+        : personaPhase === "done"
+          ? "hold"
+          : "rest";
+
+    const mascotBox = useMemo(
+      () => computeMascotCqwBox(meta.mascot, meta.mascotLayout),
+      [meta.mascot, meta.mascotLayout]
+    );
+
+    const PillIcon = isBusiness
+      ? Building2
+      : key === "complete"
+        ? TrendingUp
+        : User;
+
+    const CardIllustIcon = isSolo
+      ? GraduationCap
+      : isBusiness
+        ? ChartNoAxesCombined
+        : Building2;
+
+    const walletDelay = index * PRICING_WALLET_CONFIG.entrance.walletStaggerSec;
+
+    const walletScaleAnimate = shouldReduceMotion
+      ? { scaleX: 1, scaleY: 1 }
+      : phase === "anticipation"
+        ? {
+            scaleX: PRICING_WALLET_CONFIG.jump.squashScaleX,
+            scaleY: PRICING_WALLET_CONFIG.jump.squashScaleY,
+          }
+        : phase === "impact"
+          ? {
+              scaleX: PRICING_WALLET_CONFIG.jump.impactSquashScaleX,
+              scaleY: PRICING_WALLET_CONFIG.jump.impactSquashScaleY,
+            }
+          : { scaleX: 1, scaleY: 1 };
+
+    const peekGroupAnimate = shouldReduceMotion
+      ? {
+          y: isActive ? PRICING_WALLET_CONFIG.jump.openRest : 0,
+          rotate: 0,
+          scale: 1,
+        }
+      : phase === "jumping"
+        ? {
+            y: PRICING_WALLET_CONFIG.jump.jumpPeak,
+            rotate: -3,
+            scale: PRICING_WALLET_CONFIG.jump.peakScale,
+          }
+        : phase === "out"
+          ? {
+              y: PRICING_WALLET_CONFIG.jump.openRest,
+              rotate: 0,
+              scale: 1,
+            }
+          : isHovered
+            ? {
+                y: PRICING_WALLET_CONFIG.hover.innerCardLiftYPx,
+                rotate: 0,
+                scale: 1,
+              }
+            : {
+                y: [
+                  -PRICING_WALLET_CONFIG.idle.bobYPx,
+                  PRICING_WALLET_CONFIG.idle.bobYPx,
+                ],
+                rotate: 0,
+                scale: 1,
+              };
+
+    const peekGroupTransition = shouldReduceMotion
+      ? { duration: 0.15 }
+      : phase === "jumping"
+        ? PRICING_WALLET_CONFIG.jump.spring
+        : phase === "out" || phase === "impact" || phase === "anticipation"
+          ? PRICING_WALLET_CONFIG.jump.dropSpring
+          : isHovered
+            ? { type: "tween" as const, duration: 0.22, ease: "easeOut" as const }
+            : {
+                type: "tween" as const,
+                duration: PRICING_WALLET_CONFIG.idle.durationSec / 2,
+                delay: index * 0.6,
+                repeat: Infinity,
+                repeatType: "reverse" as const,
+                ease: "easeInOut" as const,
+              };
+
+    return (
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 60 }}
+        animate={
+          isInView
+            ? { opacity: 1, y: 0 }
+            : shouldReduceMotion
+              ? { opacity: 0 }
+              : { opacity: 0, y: 60 }
+        }
+        transition={{
+          duration: shouldReduceMotion ? 0.25 : 0.6,
+          delay: shouldReduceMotion ? 0 : walletDelay,
+          ease: PRICING_WALLET_CONFIG.entrance.ease,
+        }}
         className={cn(
-          "group/wallet relative block w-full cursor-pointer rounded-[32px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-4",
-          "pt-[96px] md:pt-[86px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]",
-          "[@media(hover:hover)_and_(pointer:fine)]:transition-transform [@media(hover:hover)_and_(pointer:fine)]:duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5"
+          "pricing-wallet-container relative mx-auto w-full max-w-[440px] lg:max-w-none",
+          mobileOrderClass,
+          isBusiness ? "z-20 lg:-translate-y-3 lg:scale-[1.03]" : "z-10"
         )}
       >
-        {/* Single isolation wrapper: L1 rim (z-10), L2 inner card (z-20), L3 body (z-30), L4 content (z-40) */}
-        <div className="relative isolate h-[240px] w-full md:h-[225px] lg:h-[275px] xl:h-[320px] 2xl:h-[330px]">
-          {/* L1: Continuous semi-elliptical pouch opening & recessed inner shadow (z-10) */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 400 92"
-            fill="none"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute -top-[24px] left-0 right-0 z-10 h-[62px] w-full md:-top-[26px] md:h-[68px] lg:-top-[31px] lg:h-[80px] xl:-top-[35px] xl:h-[88px] 2xl:-top-[36px] 2xl:h-[92px]"
+        <button
+          ref={ref}
+          type="button"
+          data-wallet-id={plan.id}
+          aria-expanded={isActive}
+          aria-controls={popoverId}
+          aria-haspopup="dialog"
+          aria-label={`${plan.planName} — ₹${plan.monthlyPrice.toLocaleString("en-IN")}/month. ${isActive ? "Close" : "Inspect"} plan details.`}
+          onClick={() => onSelect(plan.id)}
+          onMouseEnter={() => {
+            setIsHovered(true);
+            triggerPreload();
+          }}
+          onMouseLeave={() => setIsHovered(false)}
+          onFocus={triggerPreload}
+          className={cn(
+            "group/wallet relative block w-full cursor-pointer pt-[52cqw] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-4",
+            "[@media(hover:hover)_and_(pointer:fine)]:transition-transform [@media(hover:hover)_and_(pointer:fine)]:duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5"
+          )}
+        >
+          <motion.div
+            animate={walletScaleAnimate}
+            transition={PRICING_WALLET_CONFIG.jump.dropSpring}
+            style={{ transformOrigin: "50% 100%" }}
+            className="relative isolate w-full"
           >
-            <defs>
-              <linearGradient
-                id={`rim-grad-${uid}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={svgPalette.rimTop} />
-                <stop offset="100%" stopColor={svgPalette.rimBottom} />
-              </linearGradient>
-              <linearGradient
-                id={`rim-cavity-${uid}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor="#0F172A" stopOpacity="0.16" />
-                <stop offset="35%" stopColor="#0F172A" stopOpacity="0.06" />
-                <stop offset="100%" stopColor="#0F172A" stopOpacity="0.2" />
-              </linearGradient>
-            </defs>
-
-            <path
-              d="M 0 92 L 0 68 C 0 28, 85 4, 200 4 C 315 4, 400 28, 400 68 L 400 92 Z"
-              fill={`url(#rim-grad-${uid})`}
-            />
-            <path
-              d="M 4 92 L 4 68 C 4 30, 88 7, 200 7 C 312 7, 396 30, 396 68 L 396 92 Z"
-              fill={`url(#rim-cavity-${uid})`}
-            />
-            <path
-              d="M 1 68 C 1 29, 86 4.5, 200 4.5 C 314 4.5, 399 29, 399 68"
-              stroke={svgPalette.rimStroke}
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
-          {/* L2: Matching inner card geometry across Solo, Business, and Scale (z-20) */}
-          <div
-            style={{ top: "var(--wallet-card-top)" }}
-            className="pointer-events-none absolute inset-x-0 z-20 flex justify-center"
-          >
-            <motion.div
-              initial={shouldReduceMotion ? { y: 0 } : { y: 70 }}
-              animate={isInView ? { y: 0 } : { y: 70 }}
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.55,
-                delay: shouldReduceMotion ? 0 : walletDelay + 0.22,
-                ease: PRICING_WALLET_CONFIG.entrance.ease,
-              }}
-              style={{ width: "var(--wallet-card-w)" }}
-              className="flex justify-center"
-            >
-              <motion.div
-                animate={innerCardAnimate}
-                transition={innerCardTransition}
-                className="relative w-full"
-              >
-                <div
-                  data-wallet-inner-card
-                  style={{
-                    height: "var(--wallet-card-h)",
-                    background: meta.innerCardBg,
-                    boxShadow:
-                      "inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 30px -10px rgba(15,23,42,0.16)",
-                  }}
-                  className="flex w-full items-start justify-center rounded-3xl border border-white/85 pt-5 md:pt-4 lg:pt-5 xl:pt-6 2xl:pt-7"
-                >
-                  {isSolo ? (
-                    <GraduationCap
-                      aria-hidden="true"
-                      className="size-12 text-[#6D5BFF] drop-shadow-[0_6px_12px_rgba(109,91,255,0.28)] lg:size-14 xl:size-16"
-                      strokeWidth={1.8}
-                    />
-                  ) : isBusiness ? (
-                    <ChartNoAxesCombined
-                      aria-hidden="true"
-                      className="size-12 text-[#FF5A1F] drop-shadow-[0_6px_12px_rgba(255,90,31,0.28)] lg:size-14 xl:size-16"
-                      strokeWidth={1.8}
-                    />
-                  ) : (
-                    <Building2
-                      aria-hidden="true"
-                      className="size-12 text-[#16A34A] drop-shadow-[0_6px_12px_rgba(22,163,74,0.28)] lg:size-14 xl:size-16"
-                      strokeWidth={1.8}
-                    />
-                  )}
-                </div>
-              </motion.div>
-            </motion.div>
-          </div>
-
-          {/* L3: Continuous curved front pocket body with overlapping lip (z-30) */}
-          <div className="relative z-30 h-full w-full">
+            {/* L1: Back pouch rim peeking behind inner card & mascot (z-10) */}
             <div
               aria-hidden="true"
               style={{
-                boxShadow:
-                  isHovered && !isBusiness
-                    ? svgPalette.hoverAmbientShadow
-                    : svgPalette.ambientShadow,
+                background: meta.rimGradient,
+                boxShadow: palette.rimShadow,
               }}
-              className="pointer-events-none absolute inset-x-1 bottom-0 top-4 -z-10 rounded-[32px] transition-shadow duration-200"
-            />
-
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 400 330"
-              fill="none"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+              className="pointer-events-none absolute -top-[7.5cqw] inset-x-0 z-10 h-[18cqw] rounded-t-[9cqw] border-t border-white/80"
             >
-              <defs>
-                <linearGradient
-                  id={`pocket-grad-${uid}`}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop offset="0%" stopColor={svgPalette.bodyTop} />
-                  <stop offset="100%" stopColor={svgPalette.bodyBottom} />
-                </linearGradient>
-                <linearGradient
-                  id={`lip-depth-${uid}`}
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                </linearGradient>
-              </defs>
+              <div
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.04) 55%, rgba(15, 23, 42, 0.18) 100%)",
+                }}
+                className="h-full w-full rounded-t-[9cqw]"
+              />
+            </div>
 
-              <path
-                d="M 0 34 C 0 10, 14 2, 38 4 C 130 16, 270 16, 362 4 C 386 2, 400 10, 400 34 L 400 298 Q 400 330, 368 330 L 32 330 Q 0 330, 0 298 Z"
-                fill={`url(#pocket-grad-${uid})`}
-                stroke={svgPalette.bodyStroke}
-                strokeWidth={svgPalette.bodyStrokeWidth}
-                vectorEffect="non-scaling-stroke"
+            {/* L2 + L2.5: Unified Peek Group jumping together behind L3 front body (z-20) */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-20">
+              <motion.div
+                initial={shouldReduceMotion ? { y: 0 } : { y: 70 }}
+                animate={isInView ? { y: 0 } : { y: 70 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0 : 0.55,
+                  delay: shouldReduceMotion ? 0 : walletDelay + 0.22,
+                  ease: PRICING_WALLET_CONFIG.entrance.ease,
+                }}
+                className="relative w-full"
+              >
+                <motion.div
+                  animate={peekGroupAnimate}
+                  transition={peekGroupTransition}
+                  style={{ transformOrigin: "50% 0%" }}
+                  className="relative w-full"
+                >
+                  {/* One-shot celebration burst above the card/mascot */}
+                  <div className="pointer-events-none absolute inset-x-0 -top-[42cqw] flex justify-center">
+                    <SparkBurst
+                      active={isBursting}
+                      burstKey={burstKey}
+                      color={meta.accentHex}
+                      shouldReduceMotion={shouldReduceMotion}
+                      onComplete={handleBurstComplete}
+                    />
+                  </div>
+
+                  {/* L2: Tinted rounded-top inner card (77cqw wide, 46cqw tall, 33cqw visible above lip) */}
+                  <div
+                    data-wallet-inner-card
+                    style={{
+                      background: meta.innerCardBg,
+                      boxShadow:
+                        "inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -10px 16px -6px rgba(15, 23, 42, 0.10), 0 10px 24px -10px rgba(15, 23, 42, 0.12)",
+                    }}
+                    className="relative -top-[33cqw] z-10 mx-auto h-[46cqw] w-[77cqw] rounded-t-[6.5cqw] rounded-b-[2.5cqw] border-x border-t border-white/90"
+                  >
+                    <div
+                      style={{
+                        left: `${meta.iconCenterXPct}%`,
+                        top: `${meta.iconCenterYCqw}cqw`,
+                        color: meta.accentHex,
+                      }}
+                      className="absolute -translate-x-1/2 -translate-y-1/2"
+                    >
+                      <CardIllustIcon
+                        aria-hidden="true"
+                        className="size-[max(56px,17cqw)]"
+                        strokeWidth={1.75}
+                      />
+                    </div>
+                  </div>
+
+                  {/* L2.5: Robot Mascot positioned strictly by visible bbox in cqw (z-20 in front of card, behind L3 z-30) */}
+                  <div
+                    data-wallet-mascot={key}
+                    className="pointer-events-none absolute inset-x-0 top-0 z-20"
+                  >
+                    {/* Subtle static ground contact ellipse at lip (no CSS filter) */}
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        left: `${mascotBox.centerXCqw}cqw`,
+                        background:
+                          "radial-gradient(ellipse at center, rgba(15, 23, 42, 0.18) 0%, rgba(15, 23, 42, 0) 72%)",
+                      }}
+                      className="absolute -top-[2.2cqw] h-[4.4cqw] w-[34cqw] -translate-x-1/2 rounded-full"
+                    />
+
+                    {/* Outer motion wrapper for subtle click reaction hop; never transform <img> directly */}
+                    <motion.div
+                      animate={{
+                        y:
+                          personaHop && !shouldReduceMotion
+                            ? PRICING_WALLET_CONFIG.jump.personaHopY
+                            : 0,
+                      }}
+                      transition={PRICING_WALLET_CONFIG.jump.personaHopSpring}
+                      className="relative w-full"
+                    >
+                      <div
+                        style={{
+                          left: `${mascotBox.imgLeftCqw}cqw`,
+                          top: `${mascotBox.imgTopCqw}cqw`,
+                          width: `${mascotBox.imgWidthCqw}cqw`,
+                          height: `${mascotBox.imgHeightCqw}cqw`,
+                        }}
+                        className="absolute"
+                      >
+                        <PersonaPlayer
+                          manifest={meta.mascot}
+                          mode={personaMode}
+                          restartToken={restartToken}
+                          reducedMotion={shouldReduceMotion}
+                          sizes="(min-width: 1024px) 32vw, 78vw"
+                          onOnceStart={handlePersonaOnceStart}
+                          onOnceComplete={handlePersonaOnceComplete}
+                        />
+                      </div>
+                    </motion.div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            </div>
+
+            {/* L3: Front Wallet Pocket Body (z-30, covers mascot lower fold; no filter/backdrop-filter) */}
+            <div
+              data-wallet-body
+              style={{
+                background: meta.walletGradient,
+                border: palette.bodyBorder,
+                boxShadow: isHovered
+                  ? palette.bodyHoverShadow
+                  : palette.bodyShadow,
+              }}
+              className="relative z-30 h-[79cqw] w-full rounded-[9cqw] transition-shadow duration-200"
+            >
+              {/* Crisp 1px white lip highlight across top edge */}
+              <div
+                aria-hidden="true"
+                style={{ backgroundColor: palette.lipHighlight }}
+                className="pointer-events-none absolute inset-x-[6cqw] top-0 h-px opacity-90"
               />
 
-              <path
-                d="M 4 32 C 4 12, 16 5, 38 7 C 130 19, 270 19, 362 7 C 384 5, 396 12, 396 32 L 396 50 C 396 30, 384 23, 362 25 C 270 37, 130 37, 38 25 C 16 23, 4 30, 4 50 Z"
-                fill={`url(#lip-depth-${uid})`}
-              />
+              {/* Inset dashed stitching 3cqw from all edges */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 100 79"
+                preserveAspectRatio="none"
+                fill="none"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              >
+                <rect
+                  x="3"
+                  y="3"
+                  width="94"
+                  height="73"
+                  rx="6.5"
+                  ry="6.5"
+                  stroke={meta.stitchColor}
+                  strokeWidth="1.5"
+                  strokeDasharray="6 6"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  id={`wallet-stitch-${uid}`}
+                />
+              </svg>
 
-              <path
-                d="M 10 15 C 18 6, 28 3.5, 38 4.5 C 130 16.5, 270 16.5, 362 4.5 C 372 3.5, 382 6, 390 15"
-                stroke={svgPalette.lipHighlight}
-                strokeWidth="2"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-
-              <path
-                d="M 12 36 C 12 20, 22 14, 40 16 C 132 28, 268 28, 360 16 C 378 14, 388 20, 388 36 L 388 296 Q 388 318, 366 318 L 34 318 Q 12 318, 12 296 Z"
-                stroke={meta.stitchColor}
-                strokeWidth="1.5"
-                strokeDasharray="5 5"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            {/* L4: Wallet Content (z-40) */}
-            <div className="relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-4 md:pt-6 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9">
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  style={{
-                    backgroundColor: "rgba(255, 255, 255, 0.9)",
-                    color: meta.pillText,
-                  }}
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold shadow-xs lg:px-3"
-                >
-                  <PillIcon
-                    className="size-3.5 shrink-0"
-                    strokeWidth={2.2}
-                    aria-hidden="true"
-                  />
-                  <span>{plan.planName}</span>
-                </span>
-
-                <span
-                  aria-hidden="true"
-                  style={{ color: meta.accentHex }}
-                  className="grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-sm transition-transform duration-200 lg:size-11 [@media(hover:hover)_and_(pointer:fine)]:group-hover/wallet:translate-x-[3px]"
-                >
-                  <ArrowRight className="size-4 lg:size-5" strokeWidth={2.3} />
-                </span>
-              </div>
-
-              <div className="mt-auto">
-                <div className="flex items-baseline gap-1.5">
-                  <span className="font-display text-3xl font-extrabold tabular-nums tracking-tight text-[#0F172A] md:text-4xl xl:text-[44px] 2xl:text-5xl">
-                    ₹{plan.monthlyPrice.toLocaleString("en-IN")}
+              {/* L4: Wallet Foreground Typography & Controls (z-40) */}
+              <div className="relative z-40 flex h-full flex-col justify-between px-[8cqw] pt-[11cqw] pb-[10.5cqw]">
+                {/* Top row: Plan Pill + White Circular Arrow Button */}
+                <div className="flex items-center justify-between gap-[3cqw]">
+                  <span
+                    style={{
+                      backgroundColor: "rgba(255, 255, 255, 0.92)",
+                      color: meta.pillText,
+                    }}
+                    className="inline-flex h-[max(40px,11.5cqw)] items-center gap-[2cqw] whitespace-nowrap rounded-full px-[4cqw] text-[max(14px,4.9cqw)] font-semibold shadow-xs"
+                  >
+                    <PillIcon
+                      className="size-[max(16px,5cqw)] shrink-0"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                    <span>{plan.planName}</span>
                   </span>
-                  <span className="text-sm font-medium text-[#64748B] xl:text-base">
-                    /month
+
+                  <span
+                    aria-hidden="true"
+                    style={{ color: meta.accentHex }}
+                    className="grid size-[max(44px,13cqw)] shrink-0 place-items-center rounded-full bg-white shadow-sm transition-transform duration-200 [@media(hover:hover)_and_(pointer:fine)]:group-hover/wallet:translate-x-[3px]"
+                  >
+                    <ArrowRight
+                      className="size-6"
+                      strokeWidth={2.3}
+                      aria-hidden="true"
+                    />
                   </span>
                 </div>
 
-                <p className="mt-2 text-[13.5px] font-medium leading-[1.35] text-[#0F172A]/85 md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px]">
-                  {meta.description}
-                </p>
+                {/* Bottom row: Price + /month + 2-line Description */}
+                <div className="mt-auto">
+                  <div className="flex items-baseline gap-[1.8cqw]">
+                    <span className="font-display text-[max(34px,13.2cqw)] font-extrabold leading-none tabular-nums tracking-tight text-[#15183A]">
+                      ₹{plan.monthlyPrice.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-[max(14px,4.9cqw)] font-medium text-[#5B5F77]">
+                      /month
+                    </span>
+                  </div>
+
+                  <p className="mt-[3cqw] text-[max(13.5px,4.5cqw)] font-medium leading-[1.45] text-[#15183A]/85">
+                    {meta.description}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      </Link>
-    </motion.div>
-  );
-}
+          </motion.div>
+        </button>
+      </motion.div>
+    );
+  }
+);

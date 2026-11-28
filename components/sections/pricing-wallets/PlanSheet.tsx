@@ -92,7 +92,7 @@ export function PlanSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50 md:hidden">
+    <div className="fixed inset-0 z-50 lg:hidden">
       {/* Dimmed backdrop */}
       <motion.div
         aria-hidden="true"
