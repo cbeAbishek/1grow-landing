@@ -283,7 +283,6 @@ async function processPersona({ id, input }) {
     }
   }
 
-  const loopPath = path.join(outDir, "loop.webp");
   const oncePath = path.join(outDir, "once.webp");
   const firstPath = path.join(outDir, "first.webp");
   const lastPath = path.join(outDir, "last.webp");
@@ -298,10 +297,6 @@ async function processPersona({ id, input }) {
       pageHeight: height,
     },
   };
-
-  await sharp(cleanedStacked, stackedInput)
-    .webp({ lossless: true, effort: 6, loop: 0, delay: delays })
-    .toFile(loopPath);
 
   await sharp(cleanedStacked, stackedInput)
     .webp({ lossless: true, effort: 6, loop: 1, delay: delays })
@@ -352,7 +347,6 @@ async function processPersona({ id, input }) {
 
   const sizes = {
     src: fs.statSync(input).size,
-    loop: fs.statSync(loopPath).size,
     once: fs.statSync(oncePath).size,
     first: fs.statSync(firstPath).size,
     last: fs.statSync(lastPath).size,
@@ -372,7 +366,7 @@ async function main() {
       `  visualCenterX=${manifest.visualCenterX}, visualTop=${manifest.visualTop}, visualBottom=${manifest.visualBottom}, visualWidth=${manifest.visualWidth}`
     );
     console.log(
-      `  sizes: gif=${formatBytes(sizes.src)} -> loop.webp=${formatBytes(sizes.loop)}, once.webp=${formatBytes(sizes.once)}, first.webp=${formatBytes(sizes.first)}, last.webp=${formatBytes(sizes.last)}\n`
+      `  sizes: gif=${formatBytes(sizes.src)} -> once.webp=${formatBytes(sizes.once)}, first.webp=${formatBytes(sizes.first)}, last.webp=${formatBytes(sizes.last)}\n`
     );
   }
 }

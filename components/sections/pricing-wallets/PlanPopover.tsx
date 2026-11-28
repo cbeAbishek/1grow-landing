@@ -10,6 +10,7 @@ import {
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
 import type { PricingPersona } from "@/data/pricing";
+import type { ConnectorAnchorMetrics } from "./PlanConnector";
 import { PlanDetailContent } from "./PlanDetailContent";
 import {
   PRICING_WALLET_CONFIG,
@@ -25,25 +26,31 @@ interface PlanPopoverProps {
   walletEl: HTMLButtonElement | null;
   openedByUser: boolean;
   shouldReduceMotion: boolean;
+  onAnchorMetrics?: (
+    planId: string,
+    metrics: ConnectorAnchorMetrics | null
+  ) => void;
   onClose: (returnFocus?: boolean) => void;
 }
 
 interface AnchorMetrics {
-  stageW: number;
-  stageH: number;
   left: number;
   top: number;
   width: number;
-  tipX: number;
-  tipY: number;
-  baseLeftX: number;
-  baseRightX: number;
-  baseY: number;
   originXPercent: number;
 }
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function getPeekHeightForViewport(viewportW: number): number {
+  const { breakpoints } = PRICING_WALLET_CONFIG;
+  if (viewportW >= breakpoints.xxl) return 115;
+  if (viewportW >= breakpoints.xlWide) return 108;
+  if (viewportW >= breakpoints.xl) return 102;
+  if (viewportW >= breakpoints.lg) return 84;
+  return 74;
+}
 
 export function PlanPopover({
   plan,
@@ -53,18 +60,21 @@ export function PlanPopover({
   walletEl,
   openedByUser,
   shouldReduceMotion,
+  onAnchorMetrics,
   onClose,
 }: PlanPopoverProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [metrics, setMetrics] = useState<AnchorMetrics | null>(null);
+  const onAnchorMetricsRef = useRef(onAnchorMetrics);
+  onAnchorMetricsRef.current = onAnchorMetrics;
 
   const key: WalletPlanId =
     plan.id === "business" || plan.id === "complete" ? plan.id : "solo";
   const meta = WALLET_PLAN_META[key];
   const isBusiness = key === "business";
 
-  // Re-anchor dynamically on open, resize, or orientation change
+  // Re-anchor dynamically on open, resize, font/layout shifts, or orientation change
   useIsomorphicLayoutEffect(() => {
     const compute = () => {
       const stageEl = stageRef.current;
@@ -81,7 +91,8 @@ export function PlanPopover({
       const stageH = stageEl.offsetHeight;
       if (stageW === 0) return;
 
-      const isLg = window.innerWidth >= PRICING_WALLET_CONFIG.breakpoints.lg;
+      const vw = window.innerWidth;
+      const isLg = vw >= PRICING_WALLET_CONFIG.breakpoints.lg;
       const edgePad: number = PRICING_WALLET_CONFIG.popover.edgePaddingPx;
       const maxPopW = isLg
         ? PRICING_WALLET_CONFIG.popover.maxWidthPx
@@ -96,22 +107,25 @@ export function PlanPopover({
         walletRect.left - stageRect.left + walletRect.width / 2;
       const walletMouthTop = walletRect.top - stageRect.top;
 
-      // Account for the peeking card / Business persona height + settled jump offset
-      const peekH = isBusiness
-        ? PRICING_WALLET_CONFIG.walletSizes.desktopBusinessPeekH
-        : PRICING_WALLET_CONFIG.walletSizes.desktopSidePeekH;
-      const scaleFactor = isLg ? 1 : 0.72;
-      const raisedVisualTop =
-        walletMouthTop -
-        peekH * scaleFactor -
-        Math.abs(PRICING_WALLET_CONFIG.jump.restOutY);
+      const peekH = getPeekHeightForViewport(vw) * (isBusiness ? 1.04 : 1);
+      const restOutOffset = Math.abs(PRICING_WALLET_CONFIG.jump.restOutY) * (isBusiness ? 1.04 : 1);
+      const innerCardOpenTopY = walletMouthTop - peekH - restOutOffset;
 
-      // Keep popover clear of the left text column at >= lg
+      let textBox: ConnectorAnchorMetrics["textBox"] = null;
       let minLeft: number = edgePad;
-      if (isLg && textColRef.current) {
+      if (textColRef.current) {
         const textRect = textColRef.current.getBoundingClientRect();
-        minLeft = Math.max(edgePad, textRect.right - stageRect.left + 16);
+        textBox = {
+          left: textRect.left - stageRect.left,
+          top: textRect.top - stageRect.top,
+          right: textRect.right - stageRect.left,
+          bottom: textRect.bottom - stageRect.top,
+        };
+        if (isLg) {
+          minLeft = Math.max(edgePad, textBox.right + 16);
+        }
       }
+
       const maxLeft = Math.max(minLeft, stageW - width - edgePad);
       const left = Math.min(
         Math.max(walletCenterX - width / 2, minLeft),
@@ -120,41 +134,35 @@ export function PlanPopover({
 
       const dialogH = dialogEl?.offsetHeight || 310;
       const desiredBottom =
-        raisedVisualTop - PRICING_WALLET_CONFIG.popover.gapAboveWalletPx;
+        innerCardOpenTopY - PRICING_WALLET_CONFIG.popover.gapAboveWalletPx;
       const top = Math.max(12, desiredBottom - dialogH);
       const bottom = top + dialogH;
 
-      // Tail geometry: tip = (walletCenterX, walletVisualTop - 8px)
-      const tipX = walletCenterX;
-      const tipY = Math.max(
-        bottom + 14,
-        raisedVisualTop - PRICING_WALLET_CONFIG.popover.tailTipGapPx
+      const clampedAnchorX = Math.min(
+        Math.max(walletCenterX, left + PRICING_WALLET_CONFIG.connector.clampInsetPx),
+        left + width - PRICING_WALLET_CONFIG.connector.clampInsetPx
       );
-
-      const inset = PRICING_WALLET_CONFIG.popover.tailClampInsetPx;
-      const halfBase = PRICING_WALLET_CONFIG.popover.tailHalfBasePx;
-      const clampedBaseCenter = Math.min(
-        Math.max(tipX, left + inset),
-        left + width - inset
-      );
-
-      const baseLeftX = clampedBaseCenter - halfBase;
-      const baseRightX = clampedBaseCenter + halfBase;
-      const baseY = bottom - 3;
-      const originXPercent = ((clampedBaseCenter - left) / width) * 100;
+      const originXPercent = ((clampedAnchorX - left) / width) * 100;
 
       setMetrics({
-        stageW,
-        stageH,
         left,
         top,
         width,
-        tipX,
-        tipY,
-        baseLeftX,
-        baseRightX,
-        baseY,
         originXPercent,
+      });
+
+      onAnchorMetricsRef.current?.(plan.id, {
+        stageW,
+        stageH,
+        popupRect: {
+          left,
+          top,
+          right: left + width,
+          bottom,
+        },
+        walletCenterX,
+        innerCardOpenTopY,
+        textBox,
       });
     };
 
@@ -167,6 +175,7 @@ export function PlanPopover({
 
     if (stageRef.current) observer?.observe(stageRef.current);
     if (dialogRef.current) observer?.observe(dialogRef.current);
+    if (textColRef.current) observer?.observe(textColRef.current);
     const targetEl =
       walletEl ??
       (stageRef.current?.querySelector(
@@ -181,6 +190,7 @@ export function PlanPopover({
       observer?.disconnect();
       window.removeEventListener("resize", compute);
       window.removeEventListener("orientationchange", compute);
+      onAnchorMetricsRef.current?.(plan.id, null);
     };
   }, [plan.id, isBusiness, stageRef, textColRef, walletEl]);
 
@@ -223,9 +233,11 @@ export function PlanPopover({
   }, [onClose]);
 
   const titleId = `${popoverId}-title`;
+  const openDelaySec = shouldReduceMotion
+    ? 0
+    : PRICING_WALLET_CONFIG.jump.popoverOpenDelayMs / 1000;
 
   return (
-    /* Single motion root so AnimatePresence mode="wait" tracks enter/exit reliably */
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -238,35 +250,6 @@ export function PlanPopover({
       }}
       className="pointer-events-none absolute inset-0 z-50"
     >
-      {/* Geometric SVG pointer tail in stage coordinates */}
-      {metrics && (
-        <motion.svg
-          aria-hidden="true"
-          viewBox={`0 0 ${metrics.stageW} ${metrics.stageH}`}
-          fill="none"
-          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={
-            shouldReduceMotion
-              ? { duration: 0.12 }
-              : { duration: 0.2, delay: 0.16, ease: "easeOut" }
-          }
-          className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
-        >
-          <path
-            d={`M ${metrics.baseLeftX.toFixed(1)} ${metrics.baseY.toFixed(1)} L ${metrics.tipX.toFixed(1)} ${metrics.tipY.toFixed(1)} L ${metrics.baseRightX.toFixed(1)} ${metrics.baseY.toFixed(1)} Z`}
-            fill="#FFFFFF"
-          />
-          <path
-            d={`M ${metrics.baseLeftX.toFixed(1)} ${metrics.baseY.toFixed(1)} L ${metrics.tipX.toFixed(1)} ${metrics.tipY.toFixed(1)} L ${metrics.baseRightX.toFixed(1)} ${metrics.baseY.toFixed(1)}`}
-            stroke={meta.accentHex}
-            strokeWidth="2"
-            strokeLinejoin="round"
-            strokeLinecap="round"
-          />
-        </motion.svg>
-      )}
-
       {/* Non-modal anchored Popover */}
       <motion.div
         ref={dialogRef}
@@ -277,7 +260,7 @@ export function PlanPopover({
         initial={
           shouldReduceMotion
             ? { opacity: 0 }
-            : { opacity: 0, scale: 0.82, y: 16 }
+            : { opacity: 0, scale: 0.86, y: 14 }
         }
         animate={
           shouldReduceMotion
@@ -289,7 +272,7 @@ export function PlanPopover({
             ? { opacity: 0 }
             : {
                 opacity: 0,
-                scale: 0.92,
+                scale: 0.94,
                 transition: {
                   duration: PRICING_WALLET_CONFIG.popover.exitDurationSec,
                   ease: "easeIn",
@@ -298,8 +281,8 @@ export function PlanPopover({
         }
         transition={
           shouldReduceMotion
-            ? { duration: 0.15 }
-            : PRICING_WALLET_CONFIG.popover.spring
+            ? { duration: 0.12 }
+            : { ...PRICING_WALLET_CONFIG.popover.spring, delay: openDelaySec }
         }
         style={{
           position: "absolute",

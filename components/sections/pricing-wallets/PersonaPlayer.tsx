@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export type PersonaMode = "loop" | "once" | "hold" | "still";
+export type PersonaMode = "rest" | "once" | "hold";
 
 export interface PersonaManifest {
   id: string;
@@ -15,10 +15,19 @@ export interface PersonaManifest {
   visualTop: number;
   visualBottom: number;
   visualWidth: number;
+  visualBoundsPx?: {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+    width: number;
+    height: number;
+  };
 }
 
 interface SlotState {
   src: string;
+  mode: PersonaMode;
   instanceId: number;
 }
 
@@ -28,7 +37,6 @@ interface PersonaPlayerProps {
   mode: PersonaMode;
   restartToken: number;
   reducedMotion: boolean;
-  isInViewport: boolean;
   preload?: boolean;
   onOnceStart?: () => void;
   onOnceComplete?: () => void;
@@ -37,23 +45,27 @@ interface PersonaPlayerProps {
 
 const preloadedSrcs = new Set<string>();
 
-function preloadAndDecode(src: string): void {
-  if (typeof window === "undefined" || preloadedSrcs.has(src)) return;
-  preloadedSrcs.add(src);
-  const img = new window.Image();
-  img.decoding = "async";
-  img.src = src;
-  if (typeof img.decode === "function") {
-    img.decode().catch(() => {
-      // Ignore speculative preload decode rejections
-    });
+export function preloadPersonaMedia(basePath: string): void {
+  if (typeof window === "undefined") return;
+  for (const file of ["first.webp", "once.webp", "last.webp"]) {
+    const src = `${basePath}/${file}`;
+    if (preloadedSrcs.has(src)) continue;
+    preloadedSrcs.add(src);
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = src;
+    if (typeof img.decode === "function") {
+      img.decode().catch(() => {
+        preloadedSrcs.delete(src);
+      });
+    }
   }
 }
 
 /**
  * Double-buffered animated WebP persona player.
- * Renders two stacked <img> slots so mode changes and restarts only swap
- * visibility after the incoming image finishes decoding (zero blank frames).
+ * Static at rest (first.webp), plays once.webp on click, and holds last.webp
+ * while the plan dialog is open. Swaps visibility only after incoming decode.
  */
 export function PersonaPlayer({
   basePath,
@@ -61,33 +73,20 @@ export function PersonaPlayer({
   mode,
   restartToken,
   reducedMotion,
-  isInViewport,
   preload = false,
   onOnceStart,
   onOnceComplete,
   className,
 }: PersonaPlayerProps) {
-  const loopSrc = `${basePath}/loop.webp`;
+  const restSrc = `${basePath}/first.webp`;
   const onceSrc = `${basePath}/once.webp`;
-  const firstSrc = `${basePath}/first.webp`;
-  const lastSrc = `${basePath}/last.webp`;
+  const holdSrc = `${basePath}/last.webp`;
 
-  const [isTabVisible, setIsTabVisible] = useState<boolean>(() =>
-    typeof document === "undefined" ? true : document.visibilityState !== "hidden"
-  );
   const [mediaReducedMotion, setMediaReducedMotion] = useState<boolean>(() =>
     typeof window === "undefined"
       ? false
       : window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-
-  useEffect(() => {
-    const handleVisibility = () => {
-      setIsTabVisible(document.visibilityState !== "hidden");
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
 
   useEffect(() => {
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -99,54 +98,47 @@ export function PersonaPlayer({
     return () => mql.removeEventListener("change", handleChange);
   }, []);
 
-  // Preload once.webp and last.webp on mount and on wallet hover/focus
+  // Guard 7: preload & decode once.webp + last.webp on hover/focus/touchstart
   useEffect(() => {
-    preloadAndDecode(firstSrc);
-    preloadAndDecode(onceSrc);
-    preloadAndDecode(lastSrc);
-  }, [firstSrc, onceSrc, lastSrc]);
+    if (preload) {
+      preloadPersonaMedia(basePath);
+    }
+  }, [basePath, preload]);
 
-  useEffect(() => {
-    if (!preload) return;
-    preloadAndDecode(onceSrc);
-    preloadAndDecode(lastSrc);
-  }, [preload, onceSrc, lastSrc]);
-
+  // Guard 6: never start one-shot under prefers-reduced-motion
   const effectiveReducedMotion = reducedMotion || mediaReducedMotion;
-
-  // Effective playback mode accounting for reduced-motion, tab visibility, and viewport
-  const effectiveMode: PersonaMode = effectiveReducedMotion
-    ? "still"
-    : !isTabVisible || !isInViewport
-      ? "still"
-      : mode;
-
+  const targetMode: PersonaMode = effectiveReducedMotion ? "rest" : mode;
   const targetSrc =
-    effectiveMode === "still"
-      ? firstSrc
-      : effectiveMode === "hold"
-        ? lastSrc
-        : effectiveMode === "once"
-          ? onceSrc
-          : loopSrc;
+    targetMode === "once" ? onceSrc : targetMode === "hold" ? holdSrc : restSrc;
 
-  // Initialize slot 0 immediately so SSR and first paint show a valid image with zero CLS
+  // Initialize slot 0 immediately with rest still (first.webp) so SSR & first paint have zero CLS
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
   const [slots, setSlots] = useState<[SlotState | null, SlotState | null]>(() => [
-    { src: reducedMotion ? firstSrc : loopSrc, instanceId: 1 },
+    { src: restSrc, mode: "rest", instanceId: 1 },
     null,
   ]);
 
   const activeSlotRef = useRef<0 | 1>(activeSlot);
   activeSlotRef.current = activeSlot;
 
+  const displayedRef = useRef<{
+    mode: PersonaMode;
+    src: string;
+    restartToken: number;
+  }>({
+    mode: "rest",
+    src: restSrc,
+    restartToken: 0,
+  });
+
   const slotImgRefs = useRef<[HTMLImageElement | null, HTMLImageElement | null]>([
     null,
     null,
   ]);
-
+  const isMountedRef = useRef(true);
   const nextInstanceIdRef = useRef(2);
   const transitionIdRef = useRef(0);
+  const lastOnceStartAtRef = useRef<number>(-Infinity);
   const onceTimerRef = useRef<number | undefined>(undefined);
   const swapRafRef = useRef<number | undefined>(undefined);
   const unmountRafRef = useRef<number | undefined>(undefined);
@@ -156,15 +148,28 @@ export function PersonaPlayer({
   const onOnceCompleteRef = useRef(onOnceComplete);
   onOnceCompleteRef.current = onOnceComplete;
 
-  const lastCommittedRef = useRef<{
-    src: string;
-    mode: PersonaMode;
-    restartToken: number;
-  }>({
-    src: reducedMotion ? firstSrc : loopSrc,
-    mode: reducedMotion ? "still" : "loop",
-    restartToken: 0,
-  });
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  // Guard 10: settle gracefully if tab is hidden mid-play (never freeze mid-frame)
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (
+        document.visibilityState === "hidden" &&
+        onceTimerRef.current !== undefined
+      ) {
+        window.clearTimeout(onceTimerRef.current);
+        onceTimerRef.current = undefined;
+        onOnceCompleteRef.current?.();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
 
   useEffect(() => {
     const clearAsyncWork = () => {
@@ -182,19 +187,23 @@ export function PersonaPlayer({
       }
     };
 
-    const prev = lastCommittedRef.current;
+    const prev = displayedRef.current;
     const isRestartOnce =
-      effectiveMode === "once" && prev.restartToken !== restartToken;
+      targetMode === "once" && prev.restartToken !== restartToken;
 
-    if (prev.src === targetSrc && prev.mode === effectiveMode && !isRestartOnce) {
+    // Guard 9: mode changes are idempotent if target mode/src is already displayed
+    if (prev.mode === targetMode && prev.src === targetSrc && !isRestartOnce) {
       return;
     }
 
-    lastCommittedRef.current = {
-      src: targetSrc,
-      mode: effectiveMode,
-      restartToken,
-    };
+    // Guard 5: ignore repeat "once" triggers for the same plan within 250ms while already playing
+    if (
+      targetMode === "once" &&
+      prev.mode === "once" &&
+      performance.now() - lastOnceStartAtRef.current < 250
+    ) {
+      return;
+    }
 
     const myTransitionId = ++transitionIdRef.current;
     clearAsyncWork();
@@ -208,58 +217,110 @@ export function PersonaPlayer({
         SlotState | null,
         SlotState | null,
       ];
-      next[incomingSlot] = { src: targetSrc, instanceId: incomingInstanceId };
+      next[incomingSlot] = {
+        src: targetSrc,
+        mode: targetMode,
+        instanceId: incomingInstanceId,
+      };
       return next;
     });
 
     const waitAndSwap = async () => {
+      if (!isMountedRef.current || transitionIdRef.current !== myTransitionId) {
+        return;
+      }
+
       const img = slotImgRefs.current[incomingSlot];
       if (!img) {
         swapRafRef.current = window.requestAnimationFrame(() => {
-          if (transitionIdRef.current === myTransitionId) {
-            void waitAndSwap();
-          }
+          void waitAndSwap();
         });
         return;
       }
 
+      let loadFailed = false;
       try {
         if (!img.complete) {
-          await new Promise<void>((resolve) => {
-            const onDone = () => {
-              img.removeEventListener("load", onDone);
-              img.removeEventListener("error", onDone);
+          await new Promise<void>((resolve, reject) => {
+            const onLoad = () => {
+              cleanup();
               resolve();
             };
-            img.addEventListener("load", onDone, { once: true });
-            img.addEventListener("error", onDone, { once: true });
+            const onError = () => {
+              cleanup();
+              reject(new Error(`Failed to load persona asset: ${targetSrc}`));
+            };
+            const cleanup = () => {
+              img.removeEventListener("load", onLoad);
+              img.removeEventListener("error", onError);
+            };
+            img.addEventListener("load", onLoad, { once: true });
+            img.addEventListener("error", onError, { once: true });
           });
+        } else if (img.naturalWidth === 0) {
+          throw new Error(`Broken persona asset: ${targetSrc}`);
         }
+
         if (typeof img.decode === "function") {
           await img.decode();
         }
-      } catch {
-        // Fallback: proceed to swap even if decode rejects on cached/aborted frame
+      } catch (err) {
+        loadFailed = true;
+        if (process.env.NODE_ENV !== "production") {
+          console.warn(
+            `[PersonaPlayer] Staying in rest due to decode/load failure for ${targetSrc}:`,
+            err
+          );
+        }
       }
 
-      if (transitionIdRef.current !== myTransitionId) return;
+      if (!isMountedRef.current || transitionIdRef.current !== myTransitionId) {
+        return;
+      }
+
+      // Guard 7: if asset failed to load, abort swap, keep visible still, and stay in rest
+      if (loadFailed) {
+        setSlots((prevSlots) => {
+          const next: [SlotState | null, SlotState | null] = [...prevSlots] as [
+            SlotState | null,
+            SlotState | null,
+          ];
+          next[incomingSlot] = null;
+          return next;
+        });
+        return;
+      }
 
       swapRafRef.current = window.requestAnimationFrame(() => {
-        if (transitionIdRef.current !== myTransitionId) return;
+        if (!isMountedRef.current || transitionIdRef.current !== myTransitionId) {
+          return;
+        }
 
+        displayedRef.current = {
+          mode: targetMode,
+          src: targetSrc,
+          restartToken,
+        };
         setActiveSlot(incomingSlot);
 
-        if (effectiveMode === "once") {
+        // Guard 8: start end-of-play timer strictly when incoming layer becomes visible
+        if (targetMode === "once") {
+          lastOnceStartAtRef.current = performance.now();
           onOnceStartRef.current?.();
           onceTimerRef.current = window.setTimeout(() => {
-            if (transitionIdRef.current !== myTransitionId) return;
+            if (!isMountedRef.current || transitionIdRef.current !== myTransitionId) {
+              return;
+            }
+            onceTimerRef.current = undefined;
             onOnceCompleteRef.current?.();
           }, manifest.durationMs);
         }
 
         // Unmount the old slot on the following paint frame after the new slot is visible
         unmountRafRef.current = window.requestAnimationFrame(() => {
-          if (transitionIdRef.current !== myTransitionId) return;
+          if (!isMountedRef.current || transitionIdRef.current !== myTransitionId) {
+            return;
+          }
           setSlots((prevSlots) => {
             const next: [SlotState | null, SlotState | null] = [
               ...prevSlots,
@@ -281,7 +342,7 @@ export function PersonaPlayer({
       }
       clearAsyncWork();
     };
-  }, [effectiveMode, manifest.durationMs, restartToken, targetSrc]);
+  }, [manifest.durationMs, restartToken, targetMode, targetSrc]);
 
   return (
     <div className="relative h-full w-full">

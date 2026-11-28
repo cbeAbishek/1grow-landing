@@ -20,7 +20,11 @@ import {
 } from "lucide-react";
 import type { PricingPersona } from "@/data/pricing";
 import { cn } from "@/lib/utils";
-import { PersonaPlayer, type PersonaMode } from "./PersonaPlayer";
+import {
+  PersonaPlayer,
+  preloadPersonaMedia,
+  type PersonaMode,
+} from "./PersonaPlayer";
 import { SparkBurst } from "./SparkBurst";
 import {
   PRICING_WALLET_CONFIG,
@@ -31,19 +35,17 @@ import {
 interface WalletCardProps {
   plan: PricingPersona;
   index: number;
-  /** True while this wallet's inner card is jumped out / open */
+  /** Derived directly from openPlanId === plan.id */
   isActive: boolean;
-  /** True strictly while this plan's popup/sheet is open and visible */
-  isPopupOpen: boolean;
   popoverId: string;
   isInView: boolean;
-  isSectionVisible: boolean;
   shouldReduceMotion: boolean;
   onSelect: (planId: string) => void;
   mobileOrderClass: string;
 }
 
 type WalletAnimPhase = "idle" | "anticipation" | "jumping" | "out" | "impact";
+type LocalPersonaPhase = "rest" | "playing" | "done";
 
 const WALLET_SVG_PALETTE: Record<
   WalletPlanId,
@@ -104,10 +106,8 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       plan,
       index,
       isActive,
-      isPopupOpen,
       popoverId,
       isInView,
-      isSectionVisible,
       shouldReduceMotion,
       onSelect,
       mobileOrderClass,
@@ -123,15 +123,15 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const isSolo = key === "solo";
 
     const [isHovered, setIsHovered] = useState(false);
-    const [isFocused, setIsFocused] = useState(false);
+    const [shouldPreload, setShouldPreload] = useState(false);
     const [phase, setPhase] = useState<WalletAnimPhase>("idle");
     const [isBursting, setIsBursting] = useState(false);
     const [burstKey, setBurstKey] = useState(0);
     const [personaHop, setPersonaHop] = useState(false);
 
-    // Persona playback mode: loops continuously at idle, restarts & plays once on click,
-    // holds on last.webp while popup is open (if afterOnce="hold"), and resumes loop on close.
-    const [personaMode, setPersonaMode] = useState<PersonaMode>("loop");
+    // Local persona phase combined with openPlanId === plan.id (isActive):
+    // mode(plan) = !isActive ? "rest" : personaPhase === "playing" ? "once" : personaPhase === "done" ? "hold" : "rest"
+    const [personaPhase, setPersonaPhase] = useState<LocalPersonaPhase>("rest");
     const [restartToken, setRestartToken] = useState(0);
 
     const prevActiveRef = useRef(isActive);
@@ -157,10 +157,14 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       clearTimers();
 
       if (isActive) {
-        setPersonaMode("once");
-        setRestartToken((t) => t + 1);
+        // Guard 2 & 4: opening/re-opening starts one-shot from frame 0 (unless reduced motion)
+        setPersonaPhase(shouldReduceMotion ? "rest" : "playing");
+        if (!shouldReduceMotion) {
+          setRestartToken((t) => t + 1);
+        }
       } else {
-        setPersonaMode("loop");
+        // Guard 2 & 3: closing or switching plans returns immediately to rest still
+        setPersonaPhase("rest");
       }
 
       if (shouldReduceMotion) {
@@ -204,7 +208,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       setIsBursting(false);
     }, []);
 
-    // Synchronize the wrapper hop with the exact frame once.webp becomes visible
+    // Wrapper reaction hop synced strictly to one-shot start (none at rest, none under reduced-motion)
     const handlePersonaOnceStart = useCallback(() => {
       if (shouldReduceMotion) return;
       if (hopTimerRef.current !== undefined) {
@@ -218,10 +222,24 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     }, [shouldReduceMotion]);
 
     const handlePersonaOnceComplete = useCallback(() => {
-      setPersonaMode(
-        PRICING_WALLET_CONFIG.afterOnce === "loop" ? "loop" : "hold"
+      setPersonaPhase(
+        PRICING_WALLET_CONFIG.afterOnce === "rest" ? "rest" : "done"
       );
     }, []);
+
+    const triggerPreload = useCallback(() => {
+      setShouldPreload(true);
+      preloadPersonaMedia(meta.persona.basePath);
+    }, [meta.persona.basePath]);
+
+    // Single source of truth formula from B.2
+    const personaMode: PersonaMode = !isActive
+      ? "rest"
+      : personaPhase === "playing"
+        ? "once"
+        : personaPhase === "done"
+          ? "hold"
+          : "rest";
 
     const PillIcon = isBusiness
       ? Building2
@@ -296,10 +314,14 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 ease: "easeInOut" as const,
               };
 
-    // Derive responsive persona positioning classes & integer pixel vars from manifest
     const { placements, visualCenterShiftPx, visualTopShiftPx } = meta.persona;
     const businessSide = PRICING_WALLET_CONFIG.businessPersonaSide;
     const mobilePeekSide = PRICING_WALLET_CONFIG.mobilePeek[key];
+    const personaSide = isBusiness
+      ? businessSide
+      : isSolo
+        ? "left"
+        : "right";
 
     const personaCssVars = {
       "--p-w-mob": `${placements.mobile.width}px`,
@@ -322,15 +344,20 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
       "--p-top-xl": `${(placements.xl.topPx ?? 0) + visualTopShiftPx(placements.xl.height)}px`,
       "--p-edge-xl": `${placements.xl.edgeOffsetPx}px`,
 
-      "--p-w-2xl": `${placements.xlWide.width}px`,
-      "--p-h-2xl": `${placements.xlWide.height}px`,
-      "--p-top-2xl": `${(placements.xlWide.topPx ?? 0) + visualTopShiftPx(placements.xlWide.height)}px`,
-      "--p-edge-2xl": `${placements.xlWide.edgeOffsetPx}px`,
+      "--p-w-wide": `${placements.xlWide.width}px`,
+      "--p-h-wide": `${placements.xlWide.height}px`,
+      "--p-top-wide": `${(placements.xlWide.topPx ?? 0) + visualTopShiftPx(placements.xlWide.height)}px`,
+      "--p-edge-wide": `${placements.xlWide.edgeOffsetPx}px`,
+
+      "--p-w-2xl": `${placements.xxl.width}px`,
+      "--p-h-2xl": `${placements.xxl.height}px`,
+      "--p-top-2xl": `${(placements.xxl.topPx ?? 0) + visualTopShiftPx(placements.xxl.height)}px`,
+      "--p-edge-2xl": `${placements.xxl.edgeOffsetPx}px`,
     } as CSSProperties;
 
     const personaPlacementClasses = isBusiness
       ? cn(
-          "z-20",
+          "pricing-wallet-persona z-20",
           "w-[var(--p-w-mob)] h-[var(--p-h-mob)] top-[var(--p-top-mob)]",
           "md:w-[var(--p-w-md)] md:h-[var(--p-h-md)] md:top-[var(--p-top-md)]",
           "lg:w-[var(--p-w-lg)] lg:h-[var(--p-h-lg)] lg:top-[var(--p-top-lg)]",
@@ -341,9 +368,9 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
             : "left-[var(--p-edge-mob)] md:left-[var(--p-edge-md)] lg:left-[var(--p-edge-lg)] xl:left-[var(--p-edge-xl)] 2xl:left-[var(--p-edge-2xl)]"
         )
       : cn(
-          // < lg: top-edge peeker (z-20 behind z-30 wallet body)
+          // < lg: top-edge peeker inside wallet bounds (z-20 behind z-30 wallet body)
           // >= lg: standing outer persona (z-50 anchored at bottom-0)
-          "z-20 lg:z-50",
+          "pricing-wallet-persona z-20 lg:z-50",
           "w-[var(--p-w-mob)] h-[var(--p-h-mob)] top-[var(--p-top-mob)]",
           "md:w-[var(--p-w-md)] md:h-[var(--p-h-md)] md:top-[var(--p-top-md)]",
           "lg:top-auto lg:bottom-0 lg:w-[var(--p-w-lg)] lg:h-[var(--p-h-lg)]",
@@ -379,19 +406,20 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
           ref={ref}
           type="button"
           data-wallet-id={plan.id}
-          aria-expanded={isPopupOpen}
+          aria-expanded={isActive}
           aria-controls={popoverId}
           aria-haspopup="dialog"
           onClick={() => onSelect(plan.id)}
-          onMouseEnter={() => setIsHovered(true)}
+          onMouseEnter={() => {
+            setIsHovered(true);
+            triggerPreload();
+          }}
           onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
+          onFocus={triggerPreload}
+          onTouchStart={triggerPreload}
           className={cn(
             "group/wallet relative block w-full cursor-pointer rounded-[32px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-4",
-            isBusiness
-              ? "pt-[108px] md:pt-[96px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]"
-              : "pt-[96px] md:pt-[86px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]",
+            "pt-[96px] md:pt-[86px] lg:pt-[102px] xl:pt-[124px] 2xl:pt-[132px]",
             "[@media(hover:hover)_and_(pointer:fine)]:transition-transform [@media(hover:hover)_and_(pointer:fine)]:duration-200 [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-1.5"
           )}
         >
@@ -443,17 +471,14 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 </linearGradient>
               </defs>
 
-              {/* Back wallet arch matching side walls seamlessly */}
               <path
                 d="M 0 92 L 0 68 C 0 28, 85 4, 200 4 C 315 4, 400 28, 400 68 L 400 92 Z"
                 fill={`url(#rim-grad-${uid})`}
               />
-              {/* Subtle recessed cavity shading inside the opening */}
               <path
                 d="M 4 92 L 4 68 C 4 30, 88 7, 200 7 C 312 7, 396 30, 396 68 L 396 92 Z"
                 fill={`url(#rim-cavity-${uid})`}
               />
-              {/* Crisp rim edge highlight along the semi-elliptical arch */}
               <path
                 d="M 1 68 C 1 29, 86 4.5, 200 4.5 C 314 4.5, 399 29, 399 68"
                 stroke={svgPalette.rimStroke}
@@ -462,8 +487,11 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               />
             </svg>
 
-            {/* L2: Identical inner card geometry across Solo, Business, and Scale (z-20) */}
-            <div className="pointer-events-none absolute inset-x-0 -top-[84px] z-20 flex justify-center md:-top-[74px] lg:-top-[84px] xl:-top-[108px] 2xl:-top-[115px]">
+            {/* L2: Identical shrunk inner card geometry across Solo, Business, and Scale (z-20) */}
+            <div
+              style={{ top: "var(--wallet-card-top)" }}
+              className="pointer-events-none absolute inset-x-0 z-20 flex justify-center"
+            >
               <motion.div
                 initial={shouldReduceMotion ? { y: 0 } : { y: 70 }}
                 animate={isInView ? { y: 0 } : { y: 70 }}
@@ -472,6 +500,8 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   delay: shouldReduceMotion ? 0 : walletDelay + 0.22,
                   ease: PRICING_WALLET_CONFIG.entrance.ease,
                 }}
+                style={{ width: "var(--wallet-card-w)" }}
+                className="flex justify-center"
               >
                 <motion.div
                   animate={innerCardAnimate}
@@ -479,7 +509,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   style={{
                     willChange: isActiveMotion ? "transform" : "auto",
                   }}
-                  className="relative"
+                  className="relative w-full"
                 >
                   <SparkBurst
                     active={isBursting}
@@ -490,12 +520,14 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   />
 
                   <div
+                    data-wallet-inner-card
                     style={{
+                      height: "var(--wallet-card-h)",
                       background: meta.innerCardBg,
                       boxShadow:
                         "inset 0 1px 0 rgba(255,255,255,0.9), 0 14px 30px -10px rgba(15,23,42,0.16)",
                     }}
-                    className="flex h-[140px] w-[144px] min-[380px]:w-[164px] items-start justify-center rounded-3xl border border-white/85 pt-5 md:h-[108px] md:w-[112px] md:pt-4 lg:h-[136px] lg:w-[144px] lg:pt-5 xl:h-[180px] xl:w-[220px] xl:pt-6 2xl:h-[190px] 2xl:w-[240px] 2xl:pt-7"
+                    className="flex w-full items-start justify-center rounded-3xl border border-white/85 pt-5 md:pt-4 lg:pt-5 xl:pt-6 2xl:pt-7"
                   >
                     {isSolo ? (
                       <GraduationCap
@@ -523,7 +555,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
 
             {/* L3: Continuous curved front pocket body with overlapping lip (z-30) - zero CSS filter/backdrop-filter */}
             <div className="relative z-30 h-full w-full">
-              {/* Ambient shadow cast from a static layer behind the SVG pocket (avoids CSS filter over z-20 personas) */}
               <div
                 aria-hidden="true"
                 style={{
@@ -565,7 +596,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   </linearGradient>
                 </defs>
 
-                {/* Front pocket body with smooth curved top lip */}
                 <path
                   d="M 0 34 C 0 10, 14 2, 38 4 C 130 16, 270 16, 362 4 C 386 2, 400 10, 400 34 L 400 298 Q 400 330, 368 330 L 32 330 Q 0 330, 0 298 Z"
                   fill={`url(#pocket-grad-${uid})`}
@@ -574,13 +604,11 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Soft inner highlight band right below the curved front lip */}
                 <path
                   d="M 4 32 C 4 12, 16 5, 38 7 C 130 19, 270 19, 362 7 C 384 5, 396 12, 396 32 L 396 50 C 396 30, 384 23, 362 25 C 270 37, 130 37, 38 25 C 16 23, 4 30, 4 50 Z"
                   fill={`url(#lip-depth-${uid})`}
                 />
 
-                {/* Visible front overlapping lip highlight along the mouth curve */}
                 <path
                   d="M 10 15 C 18 6, 28 3.5, 38 4.5 C 130 16.5, 270 16.5, 362 4.5 C 372 3.5, 382 6, 390 15"
                   stroke={svgPalette.lipHighlight}
@@ -589,7 +617,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* 1.5px dashed stitching border inset 12px following the curved pocket */}
                 <path
                   d="M 12 36 C 12 20, 22 14, 40 16 C 132 28, 268 28, 360 16 C 378 14, 388 20, 388 36 L 388 296 Q 388 318, 366 318 L 34 318 Q 12 318, 12 296 Z"
                   stroke={meta.stitchColor}
@@ -600,10 +627,10 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 />
               </svg>
 
-              {/* L4: Wallet Content (z-40) with left clearance on Solo & right clearance on Scale at >= lg */}
+              {/* L4: Wallet Content (z-40) */}
               <div
                 className={cn(
-                  "relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-5 md:pt-7 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9",
+                  "relative z-40 flex h-full flex-col justify-between p-5 pt-7 md:p-4 md:pt-6 lg:p-6 lg:pt-8 xl:p-7 xl:pt-9",
                   isSolo && "lg:pl-9 xl:pl-10",
                   key === "complete" && "lg:pr-9 xl:pr-10"
                 )}
@@ -624,13 +651,12 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                     <span>{plan.planName}</span>
                   </span>
 
-                  {/* 44px circular arrow button: rotation driven strictly by isPopupOpen */}
                   <span
                     aria-hidden="true"
                     className={cn(
                       "grid size-10 shrink-0 place-items-center rounded-full shadow-sm transition-transform duration-200 lg:size-11",
                       isBusiness ? "bg-[#FF5A1F] text-white" : "bg-white",
-                      !isPopupOpen &&
+                      !isActive &&
                         "[@media(hover:hover)_and_(pointer:fine)]:group-hover/wallet:translate-x-[3px]"
                     )}
                     style={!isBusiness ? { color: meta.accentHex } : undefined}
@@ -638,7 +664,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                     <ArrowRight
                       className={cn(
                         "size-4 transition-transform duration-200 lg:size-5",
-                        isPopupOpen ? "-rotate-90" : "rotate-0"
+                        isActive ? "-rotate-90" : "rotate-0"
                       )}
                       strokeWidth={2.3}
                     />
@@ -655,7 +681,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                     </span>
                   </div>
 
-                  {/* Full 2-line description, never truncated */}
                   <p className="mt-2 text-[13.5px] font-medium leading-[1.35] text-[#0F172A]/85 md:text-[13px] lg:text-[14px] xl:text-[15px] 2xl:text-[16px]">
                     {meta.description}
                   </p>
@@ -663,16 +688,17 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
               </div>
             </div>
 
-            {/* Single responsive persona mount per wallet: CSS classes/vars switch < lg peeker vs >= lg standing */}
+            {/* Single responsive persona mount per wallet: CSS classes/vars switch < lg peeker vs >= lg placement */}
             <div
               aria-hidden="true"
+              data-side={personaSide}
               style={personaCssVars}
               className={cn(
                 "pointer-events-none absolute select-none",
                 personaPlacementClasses
               )}
             >
-              {/* Static soft radial ground shadow for desktop standing personas (no CSS filter) */}
+              {/* Static soft radial ground shadow for desktop standing outer personas (no CSS filter) */}
               {!isBusiness && (
                 <div
                   aria-hidden="true"
@@ -684,7 +710,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 />
               )}
 
-              {/* Isolated motion wrapper around PersonaPlayer (never transform <img> layers directly) */}
+              {/* Isolated motion wrapper around PersonaPlayer (reaction hop only on one-shot start, never at rest) */}
               <motion.div
                 initial={
                   shouldReduceMotion
@@ -720,8 +746,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   return `translate3d(0px, ${ty}px, 0px) scale(${s})`;
                 }}
                 style={{
-                  willChange:
-                    personaHop || !isInView ? "transform" : "auto",
+                  willChange: personaHop || !isInView ? "transform" : "auto",
                   contain: "layout paint",
                 }}
                 className="relative h-full w-full"
@@ -732,8 +757,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   mode={personaMode}
                   restartToken={restartToken}
                   reducedMotion={shouldReduceMotion}
-                  isInViewport={isSectionVisible}
-                  preload={isHovered || isFocused}
+                  preload={shouldPreload}
                   onOnceStart={handlePersonaOnceStart}
                   onOnceComplete={handlePersonaOnceComplete}
                   className={cn(

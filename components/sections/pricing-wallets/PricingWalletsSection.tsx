@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -18,15 +19,23 @@ import {
 import { ArrowRight, Tag } from "lucide-react";
 import { personaPlans } from "@/data/pricing";
 import { cn } from "@/lib/utils";
+import {
+  PlanConnector,
+  type ConnectorAnchorMetrics,
+} from "./PlanConnector";
 import { PlanPopover } from "./PlanPopover";
 import { PlanSheet } from "./PlanSheet";
+import { preloadPersonaMedia } from "./PersonaPlayer";
 import { WalletCard } from "./WalletCard";
 import {
   PRICING_WALLETS_COPY,
   PRICING_WALLETS_ROUTES,
   PRICING_WALLET_CONFIG,
+  WALLET_PLAN_META,
+  type WalletPlanId,
 } from "./pricingWalletConfig";
 import { usePlanSelection } from "./usePlanSelection";
+import "./pricing-wallets.css";
 
 interface PricingWalletsSectionProps {
   className?: string;
@@ -63,33 +72,58 @@ export function PricingWalletsSection({
   const stageRef = useRef<HTMLDivElement>(null);
   const textColRef = useRef<HTMLDivElement>(null);
   const walletRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pathname = usePathname();
 
   const shouldReduceMotion = Boolean(useReducedMotion());
   const isInView = useInView(stageRef, {
     once: true,
     amount: PRICING_WALLET_CONFIG.entrance.viewportAmount,
   });
-  const isSectionVisible = useInView(sectionRef, {
-    once: false,
-    amount: 0.05,
-  });
 
+  // Single source of truth for which plan is open/active
   const { openPlanId, open, close } = usePlanSelection(null);
-  const [jumpingPlanId, setJumpingPlanId] = useState<string | null>(null);
   const [openedByUser, setOpenedByUser] = useState(false);
+  const [connectorState, setConnectorState] = useState<{
+    planId: string;
+    metrics: ConnectorAnchorMetrics;
+  } | null>(null);
   const [viewportMode, setViewportMode] = useState<
     "mobile" | "tablet" | "desktop" | null
   >(null);
 
   const lastTriggerPlanRef = useRef<string | null>(null);
-  const actionTimersRef = useRef<number[]>([]);
+  const prevPathnameRef = useRef(pathname);
 
-  const clearActionTimers = useCallback(() => {
-    for (const id of actionTimersRef.current) window.clearTimeout(id);
-    actionTimersRef.current = [];
-  }, []);
+  const handleAnchorMetrics = useCallback(
+    (planId: string, metrics: ConnectorAnchorMetrics | null) => {
+      setConnectorState((prev) => {
+        if (!metrics) {
+          return prev?.planId === planId ? null : prev;
+        }
+        return { planId, metrics };
+      });
+    },
+    []
+  );
 
-  useEffect(() => clearActionTimers, [clearActionTimers]);
+  // Guard 3: close active plan & return persona to rest on route change
+  useEffect(() => {
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      close();
+      setConnectorState(null);
+    }
+  }, [close, pathname]);
+
+  // Guard 7: preload & decode once.webp + last.webp when section first enters viewport
+  useEffect(() => {
+    if (!isInView) return;
+    for (const plan of personaPlans) {
+      const key: WalletPlanId =
+        plan.id === "business" || plan.id === "complete" ? plan.id : "solo";
+      preloadPersonaMedia(WALLET_PLAN_META[key].persona.basePath);
+    }
+  }, [isInView]);
 
   // Measure viewport mode post-mount (zero SSR window access)
   useIsomorphicLayoutEffect(() => {
@@ -118,9 +152,8 @@ export function PricingWalletsSection({
 
   const handleClose = useCallback(
     (returnFocus = false) => {
-      clearActionTimers();
-      setJumpingPlanId(null);
       close();
+      setConnectorState(null);
 
       if (returnFocus && lastTriggerPlanRef.current) {
         const triggerEl = walletRefs.current[lastTriggerPlanRef.current];
@@ -129,54 +162,36 @@ export function PricingWalletsSection({
         });
       }
     },
-    [clearActionTimers, close]
+    [close]
   );
 
   const handleSelectWallet = useCallback(
     (planId: string) => {
-      clearActionTimers();
-
-      // Toggle off if this wallet's popup or jump is currently active
-      if (openPlanId === planId || jumpingPlanId === planId) {
-        setJumpingPlanId(null);
+      // Guard 3: clicking the already-open wallet closes it & returns persona to rest
+      if (openPlanId === planId) {
         close();
+        setConnectorState(null);
         return;
       }
 
+      // Guard 1 & 2: openPlanId transitions immediately to the new plan
       lastTriggerPlanRef.current = planId;
       setOpenedByUser(true);
-
-      if (shouldReduceMotion) {
-        setJumpingPlanId(planId);
-        open(planId);
-        return;
-      }
-
-      const startJumpAndOpen = () => {
-        setJumpingPlanId(planId);
-        const openTimer = window.setTimeout(() => {
-          open(planId);
-        }, PRICING_WALLET_CONFIG.jump.popoverOpenDelayMs);
-        actionTimersRef.current.push(openTimer);
-      };
-
-      if (openPlanId || jumpingPlanId) {
-        // Exit current popup while its inner card drops back, then jump the new one
-        close();
-        setJumpingPlanId(null);
-        const switchTimer = window.setTimeout(() => {
-          startJumpAndOpen();
-        }, PRICING_WALLET_CONFIG.jump.switchDelayMs);
-        actionTimersRef.current.push(switchTimer);
-      } else {
-        startJumpAndOpen();
-      }
+      open(planId);
     },
-    [clearActionTimers, close, jumpingPlanId, open, openPlanId, shouldReduceMotion]
+    [close, open, openPlanId]
   );
 
   const activePlan =
     personaPlans.find((plan) => plan.id === openPlanId) ?? null;
+  const activeKey: WalletPlanId | null = activePlan
+    ? activePlan.id === "business" || activePlan.id === "complete"
+      ? activePlan.id
+      : "solo"
+    : null;
+  const activeAccentHex = activeKey
+    ? WALLET_PLAN_META[activeKey].accentHex
+    : "#FF5A1F";
   const activePopoverId = activePlan
     ? `pricing-plan-dialog-${activePlan.id}`
     : "pricing-plan-dialog";
@@ -220,10 +235,24 @@ export function PricingWalletsSection({
       {/* Stage container (max-w ~1440px, side padding keeps outer personas inside viewport) */}
       <div
         ref={stageRef}
-        className="relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-14 lg:px-[100px] xl:px-[132px] 2xl:px-[140px]"
+        className="pricing-wallets-stage relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-6 lg:px-[100px] xl:px-[132px]"
       >
+        {/* Decorative dotted zigzag connector: z-10 (above background, below text/wallets/cards/personas z-20 & popup z-50) */}
+        {isDesktopOrTablet && (
+          <AnimatePresence>
+            {activePlan && connectorState?.planId === activePlan.id && (
+              <PlanConnector
+                key={`connector-${activePlan.id}`}
+                metrics={connectorState.metrics}
+                accentHex={activeAccentHex}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            )}
+          </AnimatePresence>
+        )}
+
         {/* TOP ZONE: Text column on the left + reserved popover area on the right */}
-        <div className="relative md:min-h-[340px] lg:min-h-[450px]">
+        <div className="relative z-20 md:min-h-[340px] lg:min-h-[504px]">
           <motion.div
             ref={textColRef}
             initial="hidden"
@@ -348,6 +377,7 @@ export function PricingWalletsSection({
                 walletEl={walletRefs.current[activePlan.id] ?? null}
                 openedByUser={openedByUser}
                 shouldReduceMotion={shouldReduceMotion}
+                onAnchorMetrics={handleAnchorMetrics}
                 onClose={handleClose}
               />
             )}
@@ -355,7 +385,7 @@ export function PricingWalletsSection({
         )}
 
         {/* BOTTOM ZONE: Three wallet cards (DOM order: Solo -> Business -> Scale) */}
-        <div className="mt-8 grid grid-cols-1 items-end gap-3 md:mt-0 md:grid-cols-3 md:gap-4 lg:gap-7">
+        <div className="relative z-20 mt-8 grid grid-cols-1 items-end gap-3 md:mt-0 md:grid-cols-3 md:gap-3 lg:gap-7">
           {personaPlans.map((plan, index) => {
             const mobileOrderClass =
               plan.id === "business"
@@ -364,8 +394,7 @@ export function PricingWalletsSection({
                   ? "order-2 md:order-none"
                   : "order-3 md:order-none";
 
-            const isPopupOpen = openPlanId === plan.id;
-            const isWalletActive = isPopupOpen || jumpingPlanId === plan.id;
+            const isWalletActive = openPlanId === plan.id;
 
             return (
               <WalletCard
@@ -376,10 +405,8 @@ export function PricingWalletsSection({
                 plan={plan}
                 index={index}
                 isActive={isWalletActive}
-                isPopupOpen={isPopupOpen}
                 popoverId={activePopoverId}
                 isInView={isInView}
-                isSectionVisible={isSectionVisible}
                 shouldReduceMotion={shouldReduceMotion}
                 onSelect={handleSelectWallet}
                 mobileOrderClass={mobileOrderClass}
@@ -389,7 +416,7 @@ export function PricingWalletsSection({
         </div>
       </div>
 
-      {/* Mobile (< md) Bottom Sheet */}
+      {/* Mobile (< md) Bottom Sheet (no connector on mobile) */}
       {viewportMode === "mobile" && (
         <AnimatePresence mode="wait">
           {activePlan && (

@@ -1,0 +1,64 @@
+/* Breakpoint variables for Pricing Wallets section (ensures 1400px+ cascade overrides xl cleanly) */
+.pricing-wallets-stage {
+  --wallet-card-w: 44%;
+  --wallet-card-h: 140px;
+  --wallet-card-top: -84px;
+}
+
+@media (min-width: 768px) {
+  .pricing-wallets-stage {
+    --wallet-card-w: 42%;
+    --wallet-card-h: 108px;
+    --wallet-card-top: -74px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pricing-wallets-stage {
+    --wallet-card-w: 50%;
+    --wallet-card-h: 136px;
+    --wallet-card-top: -84px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pricing-wallets-stage {
+    --wallet-card-w: 52%;
+    --wallet-card-h: 168px;
+    --wallet-card-top: -102px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .pricing-wallets-stage {
+    --wallet-card-w: 52%;
+    --wallet-card-h: 180px;
+    --wallet-card-top: -108px;
+    padding-left: 132px;
+    padding-right: 132px;
+  }
+
+  .pricing-wallet-persona {
+    width: var(--p-w-wide, var(--p-w-xl));
+    height: var(--p-h-wide, var(--p-h-xl));
+    top: var(--p-top-wide, var(--p-top-xl));
+  }
+
+  .pricing-wallet-persona[data-side="right"] {
+    right: var(--p-edge-wide, var(--p-edge-xl));
+  }
+
+  .pricing-wallet-persona[data-side="left"] {
+    left: var(--p-edge-wide, var(--p-edge-xl));
+  }
+}
+
+@media (min-width: 1536px) {
+  .pricing-wallets-stage {
+    --wallet-card-w: 52%;
+    --wallet-card-h: 188px;
+    --wallet-card-top: -115px;
+    padding-left: 140px;
+    padding-right: 140px;
+  }
+}

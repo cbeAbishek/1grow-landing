@@ -15,7 +15,7 @@ export type WalletPlanId = "solo" | "business" | "complete";
 export const PRICING_WALLET_CONFIG = {
   autoOpenBusinessOnView: false,
   showPriceInPopup: false,
-  afterOnce: "hold" as "hold" | "loop",
+  afterOnce: "hold" as "hold" | "rest",
   businessPersonaSide: "right" as "right" | "left",
   mobilePeek: {
     business: "right",
@@ -26,7 +26,8 @@ export const PRICING_WALLET_CONFIG = {
     md: 768,
     lg: 1024,
     xl: 1280,
-    xlWide: 1440,
+    xlWide: 1400,
+    xxl: 1536,
   },
   entrance: {
     textStaggerSec: 0.08,
@@ -47,8 +48,7 @@ export const PRICING_WALLET_CONFIG = {
   },
   jump: {
     anticipationMs: 100,
-    popoverOpenDelayMs: 350,
-    switchDelayMs: 160,
+    popoverOpenDelayMs: 260,
     squashScaleX: 1.01,
     squashScaleY: 0.97,
     impactSquashScaleX: 1.01,
@@ -80,17 +80,32 @@ export const PRICING_WALLET_CONFIG = {
     maxWidthPx: 472,
     mdMaxWidthPx: 452,
     edgePaddingPx: 16,
-    gapAboveWalletPx: 26,
-    tailTipGapPx: 8,
-    tailHalfBasePx: 14,
-    tailClampInsetPx: 32,
+    gapAboveWalletPx: 58,
     spring: {
       type: "spring" as const,
       stiffness: 300,
       damping: 24,
     },
-    exitDurationSec: 0.16,
+    exitDurationSec: 0.14,
     staggerStepSec: 0.045,
+  },
+  connector: {
+    clampInsetPx: 40,
+    endGapAboveCardPx: 10,
+    stagePaddingPx: 8,
+    stepPx: 36,
+    amplitudePx: 10,
+    minTeeth: 3,
+    dashArray: "0.1 8",
+    strokeWidth: 2.5,
+    strokeOpacity: 0.85,
+    nodeRadiusPx: 5,
+    nodeStrokePx: 2,
+    vertexDotRadiusPx: 2.5,
+    showVertexDots: false,
+    drawDelayAfterOpenMs: 250,
+    drawDurationMs: 450,
+    fadeOutDurationMs: 140,
   },
   walletSizes: {
     desktopMaxW: 410,
@@ -114,23 +129,26 @@ export interface BreakpointPlacement {
   height: number;
   /** Integer top offset relative to wallet body top edge (negative = rises above lip) */
   topPx?: number;
-  /** Integer edge offset relative to wallet left/right edge (negative = extends outward) */
+  /** Integer edge offset relative to wallet left/right edge (negative = extends outward, positive = inset inside wallet bounds) */
   edgeOffsetPx: number;
 }
 
 export interface PersonaPlacementConfig {
   basePath: string;
   manifest: PersonaManifest;
-  /** Visual-center horizontal alignment adjustment derived from manifest.visualCenterX */
+  /** Horizontal offset derived from manifest.visualCenterX */
   visualCenterShiftPx: (width: number) => number;
   /** Visual-top adjustment derived from manifest.visualTop */
   visualTopShiftPx: (height: number) => number;
+  /** Visual horizontal margin inside the image box (derived from manifest.visualBoundsPx) */
+  visualSideInsetPx: (width: number) => number;
   placements: {
     mobile: BreakpointPlacement;
     md: BreakpointPlacement;
     lg: BreakpointPlacement;
     xl: BreakpointPlacement;
     xlWide: BreakpointPlacement;
+    xxl: BreakpointPlacement;
   };
 }
 
@@ -157,6 +175,10 @@ function buildPersonaPlacement(
   manifest: PersonaManifest,
   placements: PersonaPlacementConfig["placements"]
 ): PersonaPlacementConfig {
+  const leftInsetRatio = manifest.visualBoundsPx
+    ? manifest.visualBoundsPx.left / manifest.width
+    : (1 - manifest.visualWidth) / 2;
+
   return {
     basePath,
     manifest,
@@ -164,6 +186,7 @@ function buildPersonaPlacement(
       Math.round((0.5 - manifest.visualCenterX) * width),
     visualTopShiftPx: (height: number) =>
       Math.round(-manifest.visualTop * height),
+    visualSideInsetPx: (width: number) => Math.round(leftInsetRatio * width),
     placements,
   };
 }
@@ -185,11 +208,12 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     description:
       "Perfect for small businesses getting started with one core module.",
     persona: buildPersonaPlacement("/personas/solo", soloManifest, {
-      mobile: { width: 96, height: 189, topPx: -84, edgeOffsetPx: -16 },
-      md: { width: 84, height: 165, topPx: -76, edgeOffsetPx: -46 },
+      mobile: { width: 74, height: 146, topPx: -72, edgeOffsetPx: 8 },
+      md: { width: 48, height: 95, topPx: -52, edgeOffsetPx: 8 },
       lg: { width: 108, height: 213, edgeOffsetPx: -94 },
       xl: { width: 144, height: 284, edgeOffsetPx: -124 },
-      xlWide: { width: 152, height: 300, edgeOffsetPx: -132 },
+      xlWide: { width: 144, height: 284, edgeOffsetPx: -124 },
+      xxl: { width: 152, height: 300, edgeOffsetPx: -132 },
     }),
     fallbackStats: [
       { icon: "layers", topLine: "1", bottomLine: "Module" },
@@ -212,12 +236,14 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     tileBg: "#FFF7F2",
     description:
       "Ideal for growing businesses that need multiple modules and more control.",
+    // Contained inside [wallet.left + 8px, wallet.right - 8px], lower ~28% tucked behind z-30 body lip
     persona: buildPersonaPlacement("/personas/business", businessManifest, {
-      mobile: { width: 96, height: 117, topPx: -99, edgeOffsetPx: -16 },
-      md: { width: 76, height: 92, topPx: -79, edgeOffsetPx: -40 },
-      lg: { width: 76, height: 92, topPx: -79, edgeOffsetPx: -41 },
-      xl: { width: 88, height: 107, topPx: -92, edgeOffsetPx: -42 },
-      xlWide: { width: 92, height: 112, topPx: -96, edgeOffsetPx: -44 },
+      mobile: { width: 74, height: 90, topPx: -64, edgeOffsetPx: 9 },
+      md: { width: 46, height: 56, topPx: -41, edgeOffsetPx: 8 },
+      lg: { width: 46, height: 56, topPx: -41, edgeOffsetPx: 8 },
+      xl: { width: 60, height: 73, topPx: -52, edgeOffsetPx: 8 },
+      xlWide: { width: 70, height: 85, topPx: -60, edgeOffsetPx: 8 },
+      xxl: { width: 68, height: 83, topPx: -58, edgeOffsetPx: 8 },
     }),
     fallbackStats: [
       { icon: "layers", topLine: "Any 2", bottomLine: "Modules" },
@@ -241,11 +267,12 @@ export const WALLET_PLAN_META: Record<WalletPlanId, WalletThemeMeta> = {
     description:
       "A complete solution for established businesses with advanced needs.",
     persona: buildPersonaPlacement("/personas/complete", completeManifest, {
-      mobile: { width: 76, height: 198, topPx: -84, edgeOffsetPx: -12 },
-      md: { width: 76, height: 198, topPx: -84, edgeOffsetPx: -44 },
+      mobile: { width: 56, height: 146, topPx: -72, edgeOffsetPx: 8 },
+      md: { width: 42, height: 109, topPx: -52, edgeOffsetPx: 8 },
       lg: { width: 96, height: 250, edgeOffsetPx: -82 },
       xl: { width: 120, height: 312, edgeOffsetPx: -104 },
-      xlWide: { width: 130, height: 339, edgeOffsetPx: -112 },
+      xlWide: { width: 120, height: 312, edgeOffsetPx: -104 },
+      xxl: { width: 130, height: 339, edgeOffsetPx: -112 },
     }),
     fallbackStats: [
       { icon: "layers", topLine: "All", bottomLine: "Modules" },
