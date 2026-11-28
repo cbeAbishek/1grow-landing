@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Menu,
@@ -94,6 +95,7 @@ const INDUSTRY_COLOR_CONFIG: Record<
 }
 
 export function SiteHeader() {
+  const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [hoveredLink, setHoveredLink] = useState<string | null>(null)
@@ -240,7 +242,11 @@ export function SiteHeader() {
             {navLinks.map((link) => {
               const isSolutions = link.label === 'Solutions'
               const isHovered = hoveredLink === link.href
+              const isUseCasesActive =
+                Boolean(pathname?.startsWith('/use-cases')) &&
+                link.href === '/use-cases'
               const isActive =
+                isUseCasesActive ||
                 (link.href.includes('pricing') && activeSection === 'pricing') ||
                 (link.href.includes('features') && activeSection === 'features')
 
@@ -370,12 +376,16 @@ export function SiteHeader() {
                 >
                   <Link
                     href={link.href}
+                    aria-current={isUseCasesActive ? 'page' : undefined}
                     className={cn(
                       'relative z-10 flex items-center h-11 px-4 text-[17px] font-semibold rounded-full transition-colors duration-150',
-                      isActive && 'text-[var(--accent-blue,#0176d3)]',
                       isHovered
                         ? 'text-[var(--accent-blue,#0176d3)]'
-                        : 'text-[var(--color-nav-text,#18181b)]'
+                        : isUseCasesActive
+                          ? 'text-[#FF5A1F]'
+                          : isActive
+                            ? 'text-[var(--accent-blue,#0176d3)]'
+                            : 'text-[var(--color-nav-text,#18181b)]'
                     )}
                   >
                     <span>{link.label}</span>
@@ -383,7 +393,14 @@ export function SiteHeader() {
 
                   {/* Persistent Active Capsule */}
                   {isActive && !isHovered && (
-                    <div className="absolute inset-0 z-0 rounded-full bg-[rgba(1,118,211,0.10)]" />
+                    <div
+                      className={cn(
+                        'absolute inset-0 z-0 rounded-full',
+                        isUseCasesActive
+                          ? 'bg-[#FFE9DC]'
+                          : 'bg-[rgba(1,118,211,0.10)]'
+                      )}
+                    />
                   )}
 
                   {/* Sliding Hover Capsule */}
@@ -483,17 +500,33 @@ export function SiteHeader() {
                 </div>
 
                 <nav className="mt-4 flex flex-col" aria-label="Mobile drawer links">
-                  {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex h-14 items-center justify-between border-b border-line text-[20px] font-semibold text-[var(--heading)] hover:text-[var(--accent-blue,#0176d3)] transition-colors"
-                    >
-                      <span>{link.label}</span>
-                      <ArrowRight className="size-4 text-[var(--ink-3)]" />
-                    </Link>
-                  ))}
+                  {navLinks.map((link) => {
+                    const isUseCasesActive =
+                      Boolean(pathname?.startsWith('/use-cases')) &&
+                      link.href === '/use-cases'
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={isUseCasesActive ? 'page' : undefined}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          'flex h-14 items-center justify-between border-b border-line text-[20px] font-semibold transition-colors',
+                          isUseCasesActive
+                            ? 'text-[#FF5A1F]'
+                            : 'text-[var(--heading)] hover:text-[var(--accent-blue,#0176d3)]'
+                        )}
+                      >
+                        <span>{link.label}</span>
+                        <ArrowRight
+                          className={cn(
+                            'size-4',
+                            isUseCasesActive ? 'text-[#FF5A1F]' : 'text-[var(--ink-3)]'
+                          )}
+                        />
+                      </Link>
+                    )
+                  })}
                 </nav>
 
                 {/* Mobile Solutions */}

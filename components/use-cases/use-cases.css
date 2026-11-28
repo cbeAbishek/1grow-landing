@@ -1,0 +1,37 @@
+/* Use Cases page CSS containers & micro-animations */
+.uc-hero-art-container,
+.uc-card-container {
+  container-type: inline-size;
+}
+
+/* Hide horizontal scrollbar on mobile filter rail while keeping keyboard/touch scroll */
+.uc-filter-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.uc-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Gentle sun glow pulse in hero viaduct scene */
+@keyframes uc-sun-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.92;
+  }
+}
+
+.uc-sun-glow {
+  transform-origin: center;
+  animation: uc-sun-pulse 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uc-sun-glow {
+    animation: none;
+  }
+}
