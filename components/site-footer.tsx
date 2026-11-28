@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   ArrowUp,
   CalendarDays,
   Globe,
   GraduationCap,
   Layers,
-  Mail,
-  MessageCircle,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { siteConfig } from "@/lib/seo-config";
@@ -22,7 +19,6 @@ import "./footer/site-footer.css";
 interface FooterLinkItem {
   label: string;
   href: string;
-  isPlaceholder?: boolean;
 }
 
 interface FooterColumn {
@@ -39,30 +35,25 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Features", href: "/features" },
       { label: "Solutions", href: "/solutions" },
       { label: "Pricing", href: "/pricing" },
-      { label: "For Institutions", href: "/solutions" },
-      { label: "Integrations", href: "#", isPlaceholder: true },
-    ],
-  },
-  {
-    title: "Company",
-    barToken: "var(--ft-bar-company)",
-    links: [
-      { label: "About 1Grow", href: "/about" },
-      { label: "Blog", href: "/blog" },
-      { label: "Customers", href: "#", isPlaceholder: true },
-      { label: "Careers", href: "#", isPlaceholder: true },
-      { label: "Contact", href: "/contact" },
+      { label: "Use Cases", href: "/use-cases" },
     ],
   },
   {
     title: "Resources",
     barToken: "var(--ft-bar-resources)",
     links: [
-      { label: "Documentation", href: "#", isPlaceholder: true },
+      { label: "Blog", href: "/blog" },
       { label: "Tutorials", href: "/tutorials" },
-      { label: "Help Center", href: "/contact" },
-      { label: "Community", href: "/community-guidelines" },
-      { label: "Status", href: "#", isPlaceholder: true },
+    ],
+  },
+  {
+    title: "Company",
+    barToken: "var(--ft-bar-company)",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Code of Conduct", href: "/code-of-conduct" },
+      { label: "Community Guidelines", href: "/community-guidelines" },
     ],
   },
   {
@@ -72,8 +63,8 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Terms & Conditions", href: "/terms-and-conditions" },
       { label: "Refund Policy", href: "/refund-policy" },
-      { label: "Security", href: "#", isPlaceholder: true },
-      { label: "Cookies", href: "/cookie-policy" },
+      { label: "Cookie Policy", href: "/cookie-policy" },
+      { label: "Accessibility", href: "/accessibility-statement" },
     ],
   },
 ];
@@ -105,54 +96,36 @@ const PANEL_TILES = [
   },
 ] as const;
 
-function XBrandIcon() {
+function InstagramBrandIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true">
-      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-    </svg>
-  );
-}
-
-function LinkedInBrandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true">
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z" />
-    </svg>
-  );
-}
-
-function YouTubeBrandIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className="size-6" aria-hidden="true">
-      <path d="M21.582 7.186a2.506 2.506 0 0 0-1.768-1.768C18.254 5 12 5 12 5s-6.254 0-7.814.418A2.506 2.506 0 0 0 2.418 7.186C2 8.746 2 12 2 12s0 3.254.418 4.814a2.506 2.506 0 0 0 1.768 1.768C5.746 19 12 19 12 19s6.254 0 7.814-.418a2.506 2.506 0 0 0 1.768-1.768C22 15.254 22 12 22 12s0-3.254-.418-4.814M10 15.464V8.536L16 12z" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-6"
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
     </svg>
   );
 }
 
 const SOCIAL_LINKS = [
-  { label: "Website", href: "/", icon: Globe, external: false },
   {
-    label: "Chat",
-    href: "https://wa.me/919566372450",
-    icon: MessageCircle,
+    label: "Instagram",
+    href: "https://www.instagram.com/1grow",
+    icon: InstagramBrandIcon,
     external: true,
   },
   {
-    label: "X",
-    href: siteConfig.social.twitter,
-    icon: XBrandIcon,
-    external: true,
-  },
-  {
-    label: "LinkedIn",
-    href: siteConfig.social.linkedin,
-    icon: LinkedInBrandIcon,
-    external: true,
-  },
-  {
-    label: "YouTube",
-    href: siteConfig.social.youtube,
-    icon: YouTubeBrandIcon,
+    label: "Official company website",
+    href: siteConfig.company.url,
+    icon: Globe,
     external: true,
   },
 ] as const;
@@ -164,26 +137,11 @@ const FOOTER_MASCOT_SPEC = {
   centerXCqw: 51,
 } as const;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/**
- * Controlled subscription stub used until a dedicated newsletter endpoint exists.
- */
-async function handleSubscribe(email: string): Promise<{ ok: true; email: string }> {
-  await new Promise((resolve) => window.setTimeout(resolve, 350));
-  return { ok: true, email };
-}
-
 export function SiteFooter() {
   const footerRef = useRef<HTMLElement>(null);
-  const emailInputId = useId();
 
   const [currentYear, setCurrentYear] = useState(2026);
   const [showTopBtn, setShowTopBtn] = useState(false);
-
-  const [email, setEmail] = useState("");
-  const [subState, setSubState] = useState<"idle" | "loading" | "success" | "error">("idle");
-  const [subMessage, setSubMessage] = useState("");
 
   const shouldReduceMotion = Boolean(useReducedMotion());
   const isInView = useInView(footerRef, { once: true, amount: 0.12 });
@@ -230,42 +188,26 @@ export function SiteFooter() {
     };
   }, [footerMascot]);
 
-  const onSubscribeSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const trimmed = email.trim();
-    if (!EMAIL_PATTERN.test(trimmed)) {
-      setSubState("error");
-      setSubMessage("Please enter a valid email address.");
-      return;
-    }
-
-    setSubState("loading");
-    setSubMessage("");
-    try {
-      await handleSubscribe(trimmed);
-      setSubState("success");
-      setSubMessage("Thanks! We'll keep you posted on 1Grow updates.");
-      setEmail("");
-    } catch {
-      setSubState("error");
-      setSubMessage("Could not subscribe right now. Please try again.");
-    }
-  };
-
   return (
     <footer
       ref={footerRef}
       id="site-footer"
       aria-labelledby="footer-heading"
-      className="relative isolate overflow-hidden bg-[var(--ft-bg)] px-4 pt-16 pb-24 text-[var(--ft-ink)] sm:px-6 sm:pb-28"
+      className="relative isolate overflow-hidden bg-[var(--ft-bg)] px-4 pt-10 pb-24 text-[var(--ft-ink)] sm:px-6 sm:pt-12 sm:pb-28"
     >
-      {/* Decorative soft lavender circles (clipped by footer overflow-hidden) */}
+      {/* Decorative soft radial blooms (no hard top clip line against section above) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
       >
-        <div className="absolute -left-[22vw] -top-[22vw] size-[44vw] rounded-full bg-[var(--ft-bg-deep)] opacity-60" />
-        <div className="absolute -bottom-[18vw] -right-[16vw] size-[48vw] rounded-full bg-[var(--ft-bg-deep)] opacity-55" />
+        <div
+          style={{
+            background:
+              "radial-gradient(circle, var(--ft-bg-deep) 0%, transparent 70%)",
+          }}
+          className="absolute -left-[18vw] top-4 size-[42vw] rounded-full opacity-75"
+        />
+        <div className="absolute -bottom-[18vw] -right-[16vw] size-[48vw] rounded-full bg-[var(--ft-bg-deep)] opacity-50" />
         <div className="absolute -bottom-[11vw] -right-[9vw] size-[34vw] rounded-full bg-[var(--ft-bg-blob-inner)]" />
       </div>
 
@@ -278,7 +220,7 @@ export function SiteFooter() {
           transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: "easeOut" }}
           className="rounded-[clamp(32px,3.9vw,56px)] border-[1.5px] border-[var(--ft-border)] bg-[var(--ft-bg)] p-[clamp(24px,3.05vw,44px)] shadow-[0_30px_80px_-40px_var(--ft-shadow)]"
         >
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.5px_1fr] lg:items-stretch lg:gap-x-8 lg:gap-y-9 xl:grid-cols-[minmax(0,24.5fr)_1.5px_minmax(0,26fr)_1.5px_minmax(0,49.5fr)] xl:gap-x-4 2xl:gap-x-5">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.5px_1fr] lg:items-stretch lg:gap-x-8 lg:gap-y-9 xl:grid-cols-[minmax(0,23.5fr)_1.5px_minmax(0,25.5fr)_1.5px_minmax(0,51fr)] xl:gap-x-3.5 2xl:gap-x-5">
             {/* 1) BRAND COLUMN */}
             <div className="self-start">
               <Link
@@ -322,69 +264,6 @@ export function SiteFooter() {
                 The intelligent cloud operating system built for Indian
                 businesses with support in Tamil, Hindi &amp; English.
               </p>
-
-              {/* Newsletter Email Form */}
-              <form
-                onSubmit={onSubscribeSubmit}
-                noValidate
-                className="mt-7"
-              >
-                <label htmlFor={emailInputId} className="sr-only">
-                  Email address for product updates
-                </label>
-                <div className="flex flex-col gap-[10px] min-[380px]:flex-row">
-                  <div className="flex h-[52px] flex-1 items-center gap-2.5 rounded-[18px] border border-transparent bg-[var(--ft-white)] px-3.5 shadow-[0_12px_30px_-14px_var(--ft-shadow)] transition-shadow focus-within:border-[var(--ft-border)] focus-within:ring-2 focus-within:ring-[var(--ft-orange)] 2xl:gap-3 2xl:px-[18px]">
-                    <Mail
-                      className="size-[20px] shrink-0 text-[var(--ft-orange)] 2xl:size-[22px]"
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                    <input
-                      id={emailInputId}
-                      type="email"
-                      autoComplete="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      disabled={subState === "loading"}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (subState !== "idle") {
-                          setSubState("idle");
-                          setSubMessage("");
-                        }
-                      }}
-                      className="w-full min-w-0 bg-transparent text-[15px] font-medium text-[var(--ft-ink)] placeholder:text-[var(--ft-ink-placeholder)] focus:outline-none disabled:opacity-60 2xl:text-[17px]"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={subState === "loading"}
-                    aria-label="Subscribe"
-                    className="group/sub grid h-[52px] w-full shrink-0 cursor-pointer place-items-center rounded-[14px] bg-[var(--ft-orange)] text-[var(--ft-white)] shadow-[0_14px_28px_-10px_var(--ft-orange-shadow)] transition-colors hover:bg-[var(--ft-orange-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ft-orange)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-65 min-[380px]:w-14 2xl:w-16"
-                  >
-                    <ArrowRight
-                      className="size-[26px] transition-transform duration-150 group-hover/sub:translate-x-[3px]"
-                      strokeWidth={2.2}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </div>
-
-                {subMessage && (
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className={
-                      subState === "error"
-                        ? "mt-2.5 text-sm font-semibold text-[var(--ft-orange-hover)]"
-                        : "mt-2.5 text-sm font-semibold text-[var(--ft-ink)]"
-                    }
-                  >
-                    {subMessage}
-                  </p>
-                )}
-              </form>
             </div>
 
             {/* Divider 1: horizontal below lg, vertical on lg+ */}
@@ -545,21 +424,12 @@ export function SiteFooter() {
                   <ul className="flex flex-col gap-5">
                     {col.links.map((item) => (
                       <li key={item.label}>
-                        {item.isPlaceholder ? (
-                          <a
-                            href={item.href}
-                            className="inline-block rounded-xs text-[16px] font-medium leading-6 text-[var(--ft-ink)] transition-all duration-150 hover:translate-x-0.5 hover:text-[var(--ft-orange)] focus-visible:text-[var(--ft-orange)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ft-orange)] focus-visible:ring-offset-[3px] lg:whitespace-nowrap xl:text-[15.5px] 2xl:text-[16.5px]"
-                          >
-                            {item.label}
-                          </a>
-                        ) : (
-                          <Link
-                            href={item.href}
-                            className="inline-block rounded-xs text-[16px] font-medium leading-6 text-[var(--ft-ink)] transition-all duration-150 hover:translate-x-0.5 hover:text-[var(--ft-orange)] focus-visible:text-[var(--ft-orange)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ft-orange)] focus-visible:ring-offset-[3px] lg:whitespace-nowrap xl:text-[15.5px] 2xl:text-[16.5px]"
-                          >
-                            {item.label}
-                          </Link>
-                        )}
+                        <Link
+                          href={item.href}
+                          className="inline-block rounded-xs text-[16px] font-medium leading-6 text-[var(--ft-ink)] transition-all duration-150 hover:translate-x-0.5 hover:text-[var(--ft-orange)] focus-visible:text-[var(--ft-orange)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ft-orange)] focus-visible:ring-offset-[3px] lg:whitespace-nowrap xl:text-[15.5px] 2xl:text-[16.5px]"
+                        >
+                          {item.label}
+                        </Link>
                       </li>
                     ))}
                   </ul>

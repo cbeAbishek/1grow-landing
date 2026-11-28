@@ -5,7 +5,6 @@ import { Heart, MessageSquare } from 'lucide-react'
 import { Container } from '@/components/layout/container'
 import { ActionButton } from '@/components/ui/action-button'
 import { Reveal } from '@/components/motion/reveal'
-import { ReferenceWave } from '@/components/layout/reference-wave'
 import { finalCtaData } from '@/content/landing'
 
 export function FinalCta() {
@@ -13,9 +12,9 @@ export function FinalCta() {
     <section
       id="contact"
       data-band="tint"
-      className="relative scroll-mt-24 pt-8 pb-52 sm:pt-10 sm:pb-60 lg:pt-12 lg:pb-72 text-center overflow-x-clip transition-colors duration-300"
+      className="relative scroll-mt-24 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-16 text-center overflow-x-clip transition-colors duration-300"
       style={{
-        backgroundColor: 'var(--faq-bg, #fff4ef)',
+        backgroundColor: '#FFF4EE',
       }}
     >
       {/* Background Decor: Soft Static Flat Blooms + Dot Grid */}
@@ -83,15 +82,6 @@ export function FinalCta() {
           </p>
         </Reveal>
       </Container>
-
-      {/* Reference 3-Layer Static Wave Transitioning into Footer (Sand) */}
-      <ReferenceWave
-        colors={[
-          'var(--wave-finalcta-end-1)',
-          'var(--wave-finalcta-end-2)',
-          'var(--wave-finalcta-end-3)',
-        ]}
-      />
     </section>
   )
 }

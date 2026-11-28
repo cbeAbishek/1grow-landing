@@ -1,6 +1,6 @@
 /* Footer design tokens & container rules */
 #site-footer {
-  --ft-bg: #F1EEFC;
+  --ft-bg: #FFF4EE;
   --ft-bg-deep: #E5DDFA;
   --ft-bg-blob-inner: rgba(247, 244, 255, 0.4);
   --ft-border: #CBBBF2;
