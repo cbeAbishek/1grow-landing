@@ -64,10 +64,10 @@ export const PRICING_WALLET_CONFIG = {
     sparkDurationMs: 400,
   },
   popover: {
-    maxWidthPx: 440,
-    mdMaxWidthPx: 440,
+    maxWidthPx: 472,
+    mdMaxWidthPx: 452,
     edgePaddingPx: 16,
-    gapAboveWalletPx: 28,
+    gapAboveWalletPx: 26,
     tailTipGapPx: 8,
     tailHalfBasePx: 14,
     tailClampInsetPx: 32,
@@ -77,7 +77,7 @@ export const PRICING_WALLET_CONFIG = {
       damping: 24,
     },
     exitDurationSec: 0.16,
-    staggerStepSec: 0.05,
+    staggerStepSec: 0.045,
   },
   walletSizes: {
     desktopMaxW: 410,

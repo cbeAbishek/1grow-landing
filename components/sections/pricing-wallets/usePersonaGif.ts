@@ -32,7 +32,7 @@ export function parseGifDurationMs(buffer: ArrayBuffer): number | null {
 
   let pos = 10;
   const gctPacked = bytes[10];
-  pos += 3; // packed field + bg color index + pixel aspect ratio
+  pos += 3;
 
   if (gctPacked & 0x80) {
     const gctSize = 3 * (1 << ((gctPacked & 0x07) + 1));
@@ -46,31 +46,26 @@ export function parseGifDurationMs(buffer: ArrayBuffer): number | null {
     const blockId = bytes[pos++];
 
     if (blockId === 0x3b) {
-      // Trailer
       break;
     }
 
     if (blockId === 0x21) {
-      // Extension introducer
       if (pos >= bytes.length) break;
       const label = bytes[pos++];
 
       if (label === 0xf9 && pos + 5 < bytes.length && bytes[pos] === 0x04) {
-        // Graphic Control Extension: [0]=blockSize(4), [1]=packed, [2..3]=delay(1/100s), [4]=transIdx, [5]=0x00
         const delayCs = bytes[pos + 2] | (bytes[pos + 3] << 8);
         const normalizedCs = delayCs <= 1 ? 10 : delayCs;
         totalMs += normalizedCs * 10;
         frameCount++;
       }
 
-      // Skip extension sub-blocks
       while (pos < bytes.length) {
         const subLen = bytes[pos++];
         if (subLen === 0) break;
         pos += subLen;
       }
     } else if (blockId === 0x2c) {
-      // Image Descriptor
       if (pos + 9 > bytes.length) break;
       const lctPacked = bytes[pos + 8];
       pos += 9;
@@ -80,11 +75,9 @@ export function parseGifDurationMs(buffer: ArrayBuffer): number | null {
         pos += lctSize;
       }
 
-      // LZW minimum code size
       if (pos >= bytes.length) break;
       pos++;
 
-      // Skip image data sub-blocks
       while (pos < bytes.length) {
         const subLen = bytes[pos++];
         if (subLen === 0) break;
@@ -119,9 +112,6 @@ function loadGifOnce(src: string): Promise<CachedGifData> {
   return promise;
 }
 
-/**
- * Captures the currently displayed frame of a same-origin <img> onto a canvas.
- */
 export function captureImageFrame(imgEl: HTMLImageElement | null): string | null {
   if (!imgEl || !imgEl.complete || imgEl.naturalWidth === 0) return null;
   try {
@@ -149,11 +139,13 @@ export interface UsePersonaGifOptions {
 }
 
 export interface UsePersonaGifResult {
-  imgSrc: string;
-  imgKey: string;
-  isHolding: boolean;
-  handleImgRef: (el: HTMLImageElement | null) => void;
-  handleImgLoad: () => void;
+  stillImageSrc: string;
+  activeGifSrc: string | null;
+  gifKey: string;
+  showGifLayer: boolean;
+  gifDecoded: boolean;
+  handleGifRef: (el: HTMLImageElement | null) => void;
+  handleGifLoad: () => void;
 }
 
 export function usePersonaGif({
@@ -170,22 +162,36 @@ export function usePersonaGif({
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [capturedHoldUrl, setCapturedHoldUrl] = useState<string | null>(null);
   const [holdReached, setHoldReached] = useState(mode === "hold");
+  const [gifDecoded, setGifDecoded] = useState(false);
 
-  const imgRef = useRef<HTMLImageElement | null>(null);
+  const gifImgRef = useRef<HTMLImageElement | null>(null);
   const activeUrlRef = useRef<string | null>(null);
   const staleUrlRef = useRef<string | null>(null);
   const runIdRef = useRef(0);
+  const timerRef = useRef<number | undefined>(undefined);
+  const captureTimerRef = useRef<number | undefined>(undefined);
   const onOnceCompleteRef = useRef(onOnceComplete);
   onOnceCompleteRef.current = onOnceComplete;
 
-  // Preload static PNG if available so the hold swap is flicker-free
+  const clearPlaybackTimers = useCallback(() => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+    if (captureTimerRef.current !== undefined) {
+      window.clearTimeout(captureTimerRef.current);
+      captureTimerRef.current = undefined;
+    }
+  }, []);
+
+  // Preload static PNG so base layer is immediately available
   useEffect(() => {
     if (!stillSrc || typeof window === "undefined") return;
     const pre = new window.Image();
     pre.src = stillSrc;
   }, [stillSrc]);
 
-  // Fetch and parse GIF bytes once per source
+  // Fetch & parse GIF bytes once per source (kept cached in memory for instant click playback)
   useEffect(() => {
     let cancelled = false;
     loadGifOnce(src)
@@ -193,26 +199,26 @@ export function usePersonaGif({
         if (!cancelled) setBlobData(data);
       })
       .catch(() => {
-        // Fallback smoothly to raw src if fetch fails
+        // Fallback to raw src if fetch fails
       });
     return () => {
       cancelled = true;
     };
   }, [src]);
 
-  // Manage fresh object URL creation on restart/mode transitions & one-shot timer
+  // Manage fresh Blob object URLs only when actively playing ("once" or "loop")
   useEffect(() => {
     const runId = ++runIdRef.current;
+    clearPlaybackTimers();
 
     if (reducedMotion || mode === "hold") {
       setHoldReached(true);
+      setGifDecoded(false);
       return;
     }
 
     setHoldReached(false);
-
-    let timerId: number | undefined;
-    let captureTimerId: number | undefined;
+    setGifDecoded(false);
 
     if (blobData) {
       const nextUrl = URL.createObjectURL(blobData.blob);
@@ -223,34 +229,17 @@ export function usePersonaGif({
       setObjectUrl(nextUrl);
     }
 
+    // Fallback safety timer in case onLoad never fires
     if (mode === "once") {
       const duration = blobData?.durationMs ?? fallbackDurationMs;
-
-      // If no static PNG exists, capture live GIF frame just before the loop wraps
-      if (!stillSrc) {
-        captureTimerId = window.setTimeout(
-          () => {
-            if (runIdRef.current !== runId) return;
-            const dataUrl = captureImageFrame(imgRef.current);
-            if (dataUrl) setCapturedHoldUrl(dataUrl);
-          },
-          Math.max(40, duration - 40)
-        );
-      }
-
-      timerId = window.setTimeout(() => {
+      timerRef.current = window.setTimeout(() => {
         if (runIdRef.current !== runId) return;
-        if (afterOnce === "hold") {
-          setHoldReached(true);
-        }
+        if (afterOnce === "hold") setHoldReached(true);
         onOnceCompleteRef.current?.();
-      }, duration);
+      }, duration + 250);
     }
 
-    return () => {
-      if (timerId !== undefined) window.clearTimeout(timerId);
-      if (captureTimerId !== undefined) window.clearTimeout(captureTimerId);
-    };
+    return clearPlaybackTimers;
   }, [
     blobData,
     mode,
@@ -258,13 +247,14 @@ export function usePersonaGif({
     fallbackDurationMs,
     restartToken,
     reducedMotion,
-    stillSrc,
+    clearPlaybackTimers,
   ]);
 
-  // Cleanup all object URLs on unmount
+  // Cleanup all object URLs & timers on unmount
   useEffect(() => {
     return () => {
       runIdRef.current++;
+      clearPlaybackTimers();
       if (staleUrlRef.current) {
         URL.revokeObjectURL(staleUrlRef.current);
         staleUrlRef.current = null;
@@ -274,32 +264,67 @@ export function usePersonaGif({
         activeUrlRef.current = null;
       }
     };
+  }, [clearPlaybackTimers]);
+
+  const handleGifRef = useCallback((el: HTMLImageElement | null) => {
+    gifImgRef.current = el;
   }, []);
 
-  const handleImgRef = useCallback((el: HTMLImageElement | null) => {
-    imgRef.current = el;
-  }, []);
-
-  const handleImgLoad = useCallback(() => {
+  // Reveal GIF layer only after frame 0 is decoded & start exact one-shot timer from decode
+  const handleGifLoad = useCallback(() => {
     if (staleUrlRef.current) {
       URL.revokeObjectURL(staleUrlRef.current);
       staleUrlRef.current = null;
     }
-  }, []);
+
+    setGifDecoded(true);
+
+    if (mode !== "once" || reducedMotion) return;
+
+    const runId = runIdRef.current;
+    clearPlaybackTimers();
+    const duration = blobData?.durationMs ?? fallbackDurationMs;
+
+    if (!stillSrc) {
+      captureTimerRef.current = window.setTimeout(
+        () => {
+          if (runIdRef.current !== runId) return;
+          const dataUrl = captureImageFrame(gifImgRef.current);
+          if (dataUrl) setCapturedHoldUrl(dataUrl);
+        },
+        Math.max(40, duration - 40)
+      );
+    }
+
+    timerRef.current = window.setTimeout(() => {
+      if (runIdRef.current !== runId) return;
+      if (afterOnce === "hold") {
+        setHoldReached(true);
+      }
+      onOnceCompleteRef.current?.();
+    }, duration);
+  }, [
+    afterOnce,
+    blobData,
+    clearPlaybackTimers,
+    fallbackDurationMs,
+    mode,
+    reducedMotion,
+    stillSrc,
+  ]);
 
   const isHolding = reducedMotion || mode === "hold" || holdReached;
-  const resolvedHoldSrc = stillSrc || capturedHoldUrl || src;
-  const activeGifSrc = objectUrl || src;
-  const imgSrc = isHolding ? resolvedHoldSrc : activeGifSrc;
-  const imgKey = isHolding
-    ? `hold-${resolvedHoldSrc}`
-    : `${mode}-${restartToken}-${objectUrl ?? "raw"}`;
+  const stillImageSrc = stillSrc || capturedHoldUrl || src;
+  const activeGifSrc = isHolding ? null : objectUrl || src;
+  const gifKey = `${mode}-${restartToken}-${objectUrl ?? "raw"}`;
 
   return {
-    imgSrc,
-    imgKey,
-    isHolding,
-    handleImgRef,
-    handleImgLoad,
+    stillImageSrc,
+    activeGifSrc,
+    gifKey,
+    showGifLayer: !isHolding,
+    gifDecoded,
+    handleGifRef,
+    handleGifLoad,
   };
 }

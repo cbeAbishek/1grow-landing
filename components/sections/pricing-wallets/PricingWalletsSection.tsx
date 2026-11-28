@@ -219,7 +219,7 @@ export function PricingWalletsSection({
         className="relative mx-auto max-w-[1440px] px-4 sm:px-6 md:px-14 lg:px-[76px] xl:px-[104px]"
       >
         {/* TOP ZONE: Text column on the left + reserved popover area on the right */}
-        <div className="relative md:min-h-[340px] lg:min-h-[420px]">
+        <div className="relative md:min-h-[340px] lg:min-h-[450px]">
           <motion.div
             ref={textColRef}
             initial="hidden"
@@ -327,13 +327,13 @@ export function PricingWalletsSection({
           {/* Reserve vertical clearance on md tablet above the wallet row for popover */}
           <div
             aria-hidden="true"
-            className="hidden md:block md:h-[300px] lg:hidden"
+            className="hidden md:block md:h-[340px] lg:hidden"
           />
         </div>
 
         {/* Desktop / Tablet Anchored Popover (renders only on click) */}
         {isDesktopOrTablet && (
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             {activePlan && (
               <PlanPopover
                 key={activePlan.id}

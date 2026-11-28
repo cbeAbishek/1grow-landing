@@ -69,7 +69,12 @@ export function PlanPopover({
     const compute = () => {
       const stageEl = stageRef.current;
       const dialogEl = dialogRef.current;
-      if (!stageEl || !walletEl) return;
+      const targetWalletEl =
+        walletEl ??
+        (stageEl?.querySelector(
+          `[data-wallet-id="${plan.id}"]`
+        ) as HTMLButtonElement | null);
+      if (!stageEl || !targetWalletEl) return;
 
       const stageRect = stageEl.getBoundingClientRect();
       const stageW = stageEl.offsetWidth;
@@ -84,8 +89,8 @@ export function PlanPopover({
       const width = Math.min(maxPopW, stageW - edgePad * 2);
 
       // Measure wallet body (first child inside <button>)
-      const walletBodyEl = walletEl.firstElementChild as HTMLElement | null;
-      const walletRect = (walletBodyEl ?? walletEl).getBoundingClientRect();
+      const walletBodyEl = targetWalletEl.firstElementChild as HTMLElement | null;
+      const walletRect = (walletBodyEl ?? targetWalletEl).getBoundingClientRect();
 
       const walletCenterX =
         walletRect.left - stageRect.left + walletRect.width / 2;
@@ -113,7 +118,7 @@ export function PlanPopover({
         maxLeft
       );
 
-      const dialogH = dialogEl?.offsetHeight || 240;
+      const dialogH = dialogEl?.offsetHeight || 310;
       const desiredBottom =
         raisedVisualTop - PRICING_WALLET_CONFIG.popover.gapAboveWalletPx;
       const top = Math.max(12, desiredBottom - dialogH);
@@ -135,7 +140,7 @@ export function PlanPopover({
 
       const baseLeftX = clampedBaseCenter - halfBase;
       const baseRightX = clampedBaseCenter + halfBase;
-      const baseY = bottom - 2;
+      const baseY = bottom - 3;
       const originXPercent = ((clampedBaseCenter - left) / width) * 100;
 
       setMetrics({
@@ -162,7 +167,12 @@ export function PlanPopover({
 
     if (stageRef.current) observer?.observe(stageRef.current);
     if (dialogRef.current) observer?.observe(dialogRef.current);
-    if (walletEl) observer?.observe(walletEl);
+    const targetEl =
+      walletEl ??
+      (stageRef.current?.querySelector(
+        `[data-wallet-id="${plan.id}"]`
+      ) as HTMLElement | null);
+    if (targetEl) observer?.observe(targetEl);
 
     window.addEventListener("resize", compute);
     window.addEventListener("orientationchange", compute);
@@ -215,7 +225,19 @@ export function PlanPopover({
   const titleId = `${popoverId}-title`;
 
   return (
-    <>
+    /* Single motion root so AnimatePresence mode="wait" tracks enter/exit reliably */
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{
+        opacity: 0,
+        transition: {
+          duration: PRICING_WALLET_CONFIG.popover.exitDurationSec,
+          ease: "easeIn",
+        },
+      }}
+      className="pointer-events-none absolute inset-0 z-50"
+    >
       {/* Geometric SVG pointer tail in stage coordinates */}
       {metrics && (
         <motion.svg
@@ -224,13 +246,12 @@ export function PlanPopover({
           fill="none"
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
           transition={
             shouldReduceMotion
               ? { duration: 0.12 }
               : { duration: 0.2, delay: 0.16, ease: "easeOut" }
           }
-          className="pointer-events-none absolute inset-0 z-40 h-full w-full overflow-visible"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-visible"
         >
           <path
             d={`M ${metrics.baseLeftX.toFixed(1)} ${metrics.baseY.toFixed(1)} L ${metrics.tipX.toFixed(1)} ${metrics.tipY.toFixed(1)} L ${metrics.baseRightX.toFixed(1)} ${metrics.baseY.toFixed(1)} Z`}
@@ -285,22 +306,31 @@ export function PlanPopover({
           left: metrics ? metrics.left : "auto",
           right: metrics ? undefined : 16,
           top: metrics ? metrics.top : 16,
-          width: metrics ? metrics.width : "min(440px, calc(100% - 16px))",
+          width: metrics ? metrics.width : "min(472px, calc(100% - 16px))",
           transformOrigin: metrics
             ? `${metrics.originXPercent.toFixed(1)}% 100%`
             : "50% 100%",
-          boxShadow: meta.popoverGlow,
+          boxShadow: `${meta.popoverGlow}, 0 18px 40px -12px rgba(15, 23, 42, 0.12)`,
           backgroundImage: meta.popoverBorderGradient,
         }}
-        className="z-40 rounded-[28px] p-[2px] focus:outline-none"
+        className="pointer-events-auto z-20 rounded-[28px] p-[2px] focus:outline-none"
       >
-        <div className="relative rounded-[26px] bg-white/95 p-6 backdrop-blur-md">
+        <div className="relative overflow-hidden rounded-[26px] bg-white/95 p-5 backdrop-blur-md sm:p-6">
+          {/* Subtle top accent glow wash */}
+          <div
+            aria-hidden="true"
+            style={{
+              background: `linear-gradient(180deg, ${meta.pillBg} 0%, rgba(255,255,255,0) 100%)`,
+            }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-65"
+          />
+
           <button
             ref={closeBtnRef}
             type="button"
             aria-label="Close plan details"
             onClick={() => onClose(true)}
-            className="absolute right-4 top-4 grid size-9 cursor-pointer place-items-center rounded-full text-[#64748B] transition-colors hover:bg-[#FFF1EA] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2"
+            className="absolute right-4 top-4 z-10 grid size-9 cursor-pointer place-items-center rounded-full border border-slate-200/70 bg-white/90 text-[#64748B] shadow-xs transition-colors hover:bg-[#FFF1EA] hover:text-[#0F172A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A1F] focus-visible:ring-offset-2"
           >
             <X className="size-4.5" strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -312,6 +342,6 @@ export function PlanPopover({
           />
         </div>
       </motion.div>
-    </>
+    </motion.div>
   );
 }

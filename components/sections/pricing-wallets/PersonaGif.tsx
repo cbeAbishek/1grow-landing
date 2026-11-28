@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import {
   usePersonaGif,
   type AfterOnceBehavior,
@@ -21,8 +22,8 @@ interface PersonaGifProps {
 }
 
 /**
- * Plain <img> persona GIF player supporting true Blob-backed restarts, GCE-parsed
- * one-shot playback, flicker-free static frame hold, and visual center alignment.
+ * Zero-flicker dual-layer persona player: keeps the static PNG mounted as the
+ * base layer at all times and overlays a fresh Blob-backed GIF only while playing.
  */
 export function PersonaGif({
   src,
@@ -37,7 +38,15 @@ export function PersonaGif({
   onOnceComplete,
   className,
 }: PersonaGifProps) {
-  const { imgSrc, imgKey, handleImgRef, handleImgLoad } = usePersonaGif({
+  const {
+    stillImageSrc,
+    activeGifSrc,
+    gifKey,
+    showGifLayer,
+    gifDecoded,
+    handleGifRef,
+    handleGifLoad,
+  } = usePersonaGif({
     src,
     stillSrc,
     mode,
@@ -48,19 +57,44 @@ export function PersonaGif({
     onOnceComplete,
   });
 
+  const alignStyle = {
+    transform: `translate(${visualCenterOffsetX}%, ${visualTopOffset})`,
+  };
+
   return (
-    <img
-      key={imgKey}
-      ref={handleImgRef}
-      src={imgSrc}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      onLoad={handleImgLoad}
-      style={{
-        transform: `translate(${visualCenterOffsetX}%, ${visualTopOffset})`,
-      }}
-      className={className}
-    />
+    <div className="relative h-full w-full">
+      {/* Static base layer: always mounted and visible beneath/between plays to prevent flicker */}
+      <img
+        src={stillImageSrc}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        style={alignStyle}
+        className={cn(
+          className,
+          "absolute inset-0 transition-opacity duration-75",
+          showGifLayer && gifDecoded ? "opacity-0" : "opacity-100"
+        )}
+      />
+
+      {/* Active one-shot/loop GIF layer: revealed only once decoded */}
+      {showGifLayer && activeGifSrc && (
+        <img
+          key={gifKey}
+          ref={handleGifRef}
+          src={activeGifSrc}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          onLoad={handleGifLoad}
+          style={alignStyle}
+          className={cn(
+            className,
+            "absolute inset-0 transition-opacity duration-75",
+            gifDecoded ? "opacity-100" : "opacity-0"
+          )}
+        />
+      )}
+    </div>
   );
 }

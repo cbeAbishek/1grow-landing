@@ -148,8 +148,8 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const [burstKey, setBurstKey] = useState(0);
     const [personaHop, setPersonaHop] = useState(false);
 
-    // GIF playback state: loops at idle, plays once & holds on click, restarts loop on close
-    const [gifMode, setGifMode] = useState<"loop" | "once">("loop");
+    // GIF playback state: static at rest ("hold"), plays exactly once on click, then returns to static
+    const [gifMode, setGifMode] = useState<"hold" | "once">("hold");
     const [gifRestartToken, setGifRestartToken] = useState(0);
 
     const prevActiveRef = useRef(isActive);
@@ -173,8 +173,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
         setGifMode("once");
         setGifRestartToken((t) => t + 1);
       } else {
-        setGifMode("loop");
-        setGifRestartToken((t) => t + 1);
+        setGifMode("hold");
       }
 
       if (shouldReduceMotion) {
@@ -201,7 +200,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
         const t3 = window.setTimeout(() => {
           setPhase("out");
           setPersonaHop(false);
-        }, 640);
+        }, 460);
 
         timersRef.current.push(t1, t2, t3);
       } else {
@@ -218,6 +217,10 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
 
     const handleBurstComplete = useCallback(() => {
       setIsBursting(false);
+    }, []);
+
+    const handleGifOnceComplete = useCallback(() => {
+      setGifMode("hold");
     }, []);
 
     const PillIcon = isBusiness ? Building2 : key === "complete" ? TrendingUp : User;
@@ -247,13 +250,9 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
         }
       : phase === "jumping"
         ? {
-            y: [
-              0,
-              PRICING_WALLET_CONFIG.jump.peakY,
-              PRICING_WALLET_CONFIG.jump.restOutY,
-            ],
-            rotate: [0, -6, 3, 0],
-            scale: [1, PRICING_WALLET_CONFIG.jump.peakScale, 1.02],
+            y: PRICING_WALLET_CONFIG.jump.peakY,
+            rotate: -4,
+            scale: PRICING_WALLET_CONFIG.jump.peakScale,
           }
         : phase === "out"
           ? {
@@ -271,7 +270,6 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                 y: [
                   -PRICING_WALLET_CONFIG.idle.bobYPx,
                   PRICING_WALLET_CONFIG.idle.bobYPx,
-                  -PRICING_WALLET_CONFIG.idle.bobYPx,
                 ],
                 rotate: 0,
                 scale: 1,
@@ -280,19 +278,17 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
     const innerCardTransition = shouldReduceMotion
       ? { duration: 0.15 }
       : phase === "jumping"
-        ? {
-            duration: 0.54,
-            times: [0, 0.45, 1],
-            ease: PRICING_WALLET_CONFIG.entrance.ease,
-          }
+        ? PRICING_WALLET_CONFIG.jump.spring
         : phase === "out" || phase === "impact" || phase === "anticipation"
           ? PRICING_WALLET_CONFIG.jump.dropSpring
           : isHovered
-            ? { duration: 0.22, ease: "easeOut" as const }
+            ? { type: "tween" as const, duration: 0.22, ease: "easeOut" as const }
             : {
-                duration: PRICING_WALLET_CONFIG.idle.durationSec,
+                type: "tween" as const,
+                duration: PRICING_WALLET_CONFIG.idle.durationSec / 2,
                 delay: index * 0.6,
                 repeat: Infinity,
+                repeatType: "reverse" as const,
                 ease: "easeInOut" as const,
               };
 
@@ -320,6 +316,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
         <button
           ref={ref}
           type="button"
+          data-wallet-id={plan.id}
           aria-expanded={isPopupOpen}
           aria-controls={popoverId}
           aria-haspopup="dialog"
@@ -460,6 +457,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                           reducedMotion={shouldReduceMotion}
                           visualCenterOffsetX={meta.persona.visualCenterOffsetX}
                           visualTopOffset={meta.persona.visualTopOffset}
+                          onOnceComplete={handleGifOnceComplete}
                           className="pointer-events-none h-full w-full select-none object-contain object-top drop-shadow-lg"
                         />
                       </div>
@@ -675,6 +673,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   reducedMotion={shouldReduceMotion}
                   visualCenterOffsetX={0}
                   visualTopOffset={meta.persona.visualTopOffset}
+                  onOnceComplete={handleGifOnceComplete}
                   className="pointer-events-none h-full w-full select-none object-contain object-bottom drop-shadow-xl"
                 />
               </motion.div>
@@ -699,6 +698,7 @@ export const WalletCard = forwardRef<HTMLButtonElement, WalletCardProps>(
                   reducedMotion={shouldReduceMotion}
                   visualCenterOffsetX={0}
                   visualTopOffset={meta.persona.visualTopOffset}
+                  onOnceComplete={handleGifOnceComplete}
                   className="pointer-events-none h-full w-full select-none object-contain object-bottom drop-shadow-lg"
                 />
               </div>
