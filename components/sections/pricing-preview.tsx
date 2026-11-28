@@ -7,7 +7,7 @@ export function PricingPreview() {
   return (
     <div
       className="relative overflow-x-clip"
-      style={{ backgroundColor: "#FFF1EC" }}
+      style={{ backgroundColor: "var(--pricing-bg, #fff4ee)" }}
     >
       <PricingWalletsSection className="pb-44 sm:pb-52 lg:pb-64" />
       <ReferenceWave

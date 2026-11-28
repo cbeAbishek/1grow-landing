@@ -61,31 +61,13 @@ export function PricingWalletsSection({
       id="pricing"
       aria-labelledby="pricing-wallets-heading"
       style={{
-        background: "linear-gradient(180deg, #FFF1EC 0%, #FFFFFF 100%)",
+        backgroundColor: "var(--pricing-bg, #fff4ee)",
       }}
       className={cn(
         "relative isolate scroll-mt-28 overflow-hidden pt-20 pb-20 lg:pt-24 lg:pb-28",
         className
       )}
     >
-      {/* Decorative soft blobs & bottom-left wave */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -right-24 -top-24 size-[420px] rounded-full bg-[#E4D9FF]/50 blur-3xl sm:size-[520px]" />
-        <div className="absolute -right-20 bottom-10 size-[400px] rounded-full bg-[#FFD9C7]/50 blur-3xl sm:size-[480px]" />
-        <svg
-          viewBox="0 0 640 320"
-          fill="none"
-          className="absolute -bottom-8 -left-20 h-[220px] w-[460px] opacity-60 sm:h-[280px] sm:w-[600px]"
-        >
-          <path
-            d="M-40 180C70 90 180 60 310 120C440 180 540 150 620 260L620 340L-40 340Z"
-            fill="#FFE4D6"
-          />
-        </svg>
-      </div>
 
       {/* Stage container (max-w-1280px, full-width 3 wallet columns on desktop) */}
       <div
