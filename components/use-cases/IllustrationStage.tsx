@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import illustrationsManifest from "@/data/illustrations.manifest.json";
 import type { UseCaseCategory } from "@/data/useCases";
@@ -69,13 +70,13 @@ export function IllustrationStage({
         {/* z-2: Visible artwork filling the stage box */}
         {illustration ? (
           <div className="relative z-[2] h-full w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={illustration}
               alt=""
               aria-hidden="true"
               width={imgW}
               height={imgH}
+              sizes="(min-width: 1280px) 240px, 240px"
               className="pointer-events-none absolute max-w-none select-none"
               style={{
                 width: `${(imgW / bbox.w) * 100}%`,

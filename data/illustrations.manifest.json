@@ -1,22 +1,26 @@
 {
   "training": {
-    "width": 1030,
-    "height": 1000,
-    "bbox": { "x": 0, "y": 0, "w": 1030, "h": 1000 }
+    "src": "/assert/training-usecase.png",
+    "width": 1536,
+    "height": 1024,
+    "bbox": { "x": 221, "y": 37, "w": 1026, "h": 964 }
   },
   "rental": {
-    "width": 1550,
-    "height": 1000,
-    "bbox": { "x": 0, "y": 0, "w": 1550, "h": 1000 }
+    "src": "/assert/event-usecase.png",
+    "width": 1536,
+    "height": 1024,
+    "bbox": { "x": 221, "y": 35, "w": 1045, "h": 970 }
   },
   "event": {
-    "width": 1260,
-    "height": 1000,
-    "bbox": { "x": 0, "y": 0, "w": 1260, "h": 1000 }
+    "src": "/assert/calender-usecase.png",
+    "width": 1536,
+    "height": 1024,
+    "bbox": { "x": 278, "y": 41, "w": 973, "h": 883 }
   },
   "common": {
-    "width": 1100,
-    "height": 1000,
-    "bbox": { "x": 0, "y": 0, "w": 1100, "h": 1000 }
+    "src": "/assert/common-usecase.png",
+    "width": 1536,
+    "height": 1024,
+    "bbox": { "x": 177, "y": 97, "w": 1187, "h": 846 }
   }
 }

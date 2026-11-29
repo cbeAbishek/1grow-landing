@@ -89,12 +89,12 @@ export const USE_CASES_ASSETS = {
       visibleBottomCqw: 39.37,
     },
   },
-  /** Placeholder null until bespoke category illustrations are added to /public */
+  /** Real category illustration assets (visually matched by subject; measured in illustrations.manifest.json) */
   illustrations: {
-    training: null as string | null,
-    rental: null as string | null,
-    event: null as string | null,
-    common: null as string | null,
+    training: "/assert/training-usecase.png" as string | null,
+    rental: "/assert/event-usecase.png" as string | null,
+    event: "/assert/calender-usecase.png" as string | null,
+    common: "/assert/common-usecase.png" as string | null,
   },
 } as const;
 
