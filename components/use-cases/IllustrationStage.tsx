@@ -13,8 +13,8 @@ interface IllustrationStageProps {
 
 /**
  * Unified illustration zone anchored to `data-left-col` (container-type: inline-size).
- * Layering: blob (z-0) -> ground blob (z-1) -> artwork stage (z-2).
- * Scales and crops artwork by its measured visible bbox from `illustrations.manifest.json`.
+ * Isolated stacking context (`isolate`) ensures decorative blobs stay strictly behind
+ * the artwork (`z-0` / `z-[1]` -> `z-[2]`) and never cover headings or text on mobile.
  */
 export function IllustrationStage({
   category,
@@ -42,22 +42,22 @@ export function IllustrationStage({
           "--uc-ill-wide-w": `${wideWidthCqw}cqw`,
         } as React.CSSProperties
       }
-      className="relative mx-auto mt-8 mb-7 w-[55cqw] max-w-[196px] md:mx-0 md:mt-8 md:mb-4 md:w-[60cqw] md:max-w-[230px] xl:absolute xl:bottom-[1cqw] xl:right-[1cqw] xl:my-0 xl:w-[var(--uc-ill-wide-w)] xl:max-w-none"
+      className="relative isolate z-0 mx-auto mt-5 mb-7 w-[50cqw] min-w-[140px] max-w-[184px] md:mx-0 md:mt-7 md:mb-5 md:w-[58cqw] md:max-w-[216px] xl:absolute xl:bottom-[1cqw] xl:right-[1cqw] xl:my-0 xl:w-[var(--uc-ill-wide-w)] xl:min-w-0 xl:max-w-none"
     >
       {/* Artwork stage whose aspect-ratio equals the visible bbox (w / h) */}
       <div
         data-ill-stage
-        className="relative w-full"
+        className="relative isolate w-full"
         style={{ aspectRatio: `${bbox.w} / ${bbox.h}` }}
       >
-        {/* z-0: Soft circle blob — diameter 0.9 × stageW, centered horizontally, centre 7% below stage top */}
+        {/* z-0: Soft circle blob — contained behind artwork on mobile/tablet; peeks upper-center on wide */}
         <div
           data-ill-blob
-          className="pointer-events-none absolute left-1/2 top-[7%] z-0 aspect-square w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300"
+          className="pointer-events-none absolute left-1/2 top-[48%] z-0 aspect-square w-[86%] -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-300 xl:top-[7%] xl:w-[90%]"
           style={{ backgroundColor: "var(--uc-blob)" }}
         />
 
-        {/* z-1: Ground ellipse — centered on stacked mobile/compact layouts; offset -32% on wide right-anchored layout */}
+        {/* z-1: Ground ellipse — centered beneath stacked mobile/tablet art; offset -32% on wide */}
         <div
           data-ill-ground
           className="pointer-events-none absolute bottom-[2%] left-1/2 z-[1] w-[70%] -translate-x-1/2 translate-y-1/2 rounded-full opacity-70 transition-colors duration-300 xl:left-[-32%]"
@@ -76,7 +76,7 @@ export function IllustrationStage({
               aria-hidden="true"
               width={imgW}
               height={imgH}
-              sizes="(min-width: 1280px) 240px, 240px"
+              sizes="(min-width: 1280px) 240px, 216px"
               className="pointer-events-none absolute max-w-none select-none"
               style={{
                 width: `${(imgW / bbox.w) * 100}%`,

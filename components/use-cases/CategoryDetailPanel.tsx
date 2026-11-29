@@ -110,7 +110,7 @@ export function CategoryDetailPanel({
 
         {/* Subtle ambient blob in panel top-right */}
         <div
-          className="absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-45 transition-colors duration-300"
+          className="absolute -right-14 -top-14 h-44 w-44 rounded-full opacity-45 transition-colors duration-300 sm:-right-20 sm:-top-20 sm:h-60 sm:w-60 md:-right-24 md:-top-24 md:h-72 md:w-72"
           style={{ backgroundColor: "var(--uc-blob)" }}
         />
       </div>
@@ -131,38 +131,40 @@ export function CategoryDetailPanel({
             }}
             className="flex flex-col md:grid md:grid-cols-[38%_minmax(0,1fr)] md:items-start md:gap-x-[28px] xl:grid-cols-[31%_1px_minmax(0,1fr)] xl:items-stretch xl:gap-x-[36px]"
           >
-            {/* LEFT COLUMN: container-type: inline-size + position: relative */}
+            {/* LEFT COLUMN: isolated cqw container so text z-10 always sits above z-0 illustration */}
             <div
               data-left-col
-              className="uc-panel-left relative flex flex-col xl:min-h-[304px] xl:justify-start"
+              className="uc-panel-left relative isolate flex flex-col xl:min-h-[304px] xl:justify-start"
             >
-              <span
-                className="inline-flex h-[24px] w-fit items-center gap-1.5 rounded-full px-[12px] text-[12.5px] font-extrabold uppercase tracking-[0.02em] transition-colors duration-300"
-                style={{
-                  backgroundColor: "var(--uc-tag-bg)",
-                  color: "var(--uc-tag-text)",
-                }}
-              >
-                <CategoryIcon
-                  data-tag-icon
-                  className="h-[14px] w-[14px] shrink-0"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-                <span>{category.panel.tag}</span>
-              </span>
+              <div className="relative z-10">
+                <span
+                  className="inline-flex min-h-[24px] w-fit items-center gap-1.5 rounded-full px-[12px] py-0.5 text-[11.5px] font-extrabold uppercase tracking-[0.02em] transition-colors duration-300 sm:text-[12.5px]"
+                  style={{
+                    backgroundColor: "var(--uc-tag-bg)",
+                    color: "var(--uc-tag-text)",
+                  }}
+                >
+                  <CategoryIcon
+                    data-tag-icon
+                    className="h-[14px] w-[14px] shrink-0"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  <span>{category.panel.tag}</span>
+                </span>
 
-              <h2 className="mt-4 font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#15183A] sm:mt-[18px] sm:text-[28px] md:text-[clamp(24px,9.2cqw,32px)] xl:text-[max(28px,7.8cqw)]">
-                {category.panel.headingLines.map((line) => (
-                  <span key={line} className="block xl:whitespace-nowrap">
-                    {line}
-                  </span>
-                ))}
-              </h2>
+                <h2 className="mt-4 font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#15183A] sm:mt-[18px] sm:text-[28px] md:text-[clamp(24px,9.2cqw,32px)] xl:text-[max(28px,7.8cqw)]">
+                  {category.panel.headingLines.map((line) => (
+                    <span key={line} className="block xl:whitespace-nowrap">
+                      {line}
+                    </span>
+                  ))}
+                </h2>
 
-              <p className="mt-3 text-[15px] font-medium leading-[1.45] text-[#3A3F58] sm:mt-[14px] md:text-[max(15px,3.7cqw)] xl:max-w-[57cqw]">
-                {category.panel.description}
-              </p>
+                <p className="mt-3 text-[15px] font-medium leading-[1.5] text-[#3A3F58] sm:mt-[14px] md:text-[max(15px,3.7cqw)] xl:max-w-[57cqw] xl:leading-[1.45]">
+                  {category.panel.description}
+                </p>
+              </div>
 
               <IllustrationStage
                 category={category}
@@ -178,7 +180,7 @@ export function CategoryDetailPanel({
             />
 
             {/* RIGHT COLUMN */}
-            <div className="mt-2 flex min-w-0 flex-col md:mt-0">
+            <div className="relative z-10 mt-2 flex min-w-0 flex-col md:mt-0">
               <span
                 className="inline-flex h-[28px] w-fit items-center gap-2 rounded-full px-[14px] text-[15px] font-extrabold text-[#15183A] transition-colors duration-300"
                 style={{ backgroundColor: "var(--uc-pill-bg)" }}
@@ -218,7 +220,7 @@ export function CategoryDetailPanel({
                         } as React.CSSProperties
                       }
                       className={cn(
-                        "uc-item-card uc-hover-lift group relative flex min-h-[92px] items-center gap-[clamp(10px,3cqw,18px)] rounded-[20px] border border-[#F3E6DE] bg-white py-3 pl-3 pr-3.5 shadow-[0_10px_24px_-16px_rgba(120,80,55,0.22)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--uc-accent)] focus-within:ring-offset-2 focus-within:ring-offset-white sm:min-h-[107px] sm:rounded-[22px] sm:py-3.5 sm:pl-[clamp(12px,3cqw,16px)] sm:pr-[clamp(14px,4cqw,20px)]",
+                        "uc-item-card uc-hover-lift group relative flex min-h-[88px] items-center gap-[clamp(10px,3cqw,18px)] rounded-[20px] border border-[#F3E6DE] bg-white p-3 pr-3.5 shadow-[0_10px_24px_-16px_rgba(120,80,55,0.22)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--uc-accent)] focus-within:ring-offset-2 focus-within:ring-offset-white sm:min-h-[104px] sm:rounded-[22px] sm:py-3.5 sm:pl-[clamp(12px,3cqw,16px)] sm:pr-[clamp(14px,4cqw,20px)]",
                         isOddLast && "xl:col-span-2"
                       )}
                     >
@@ -247,7 +249,7 @@ export function CategoryDetailPanel({
                             {item.title}
                           </Link>
                         </h3>
-                        <p className="mt-1 line-clamp-3 text-[clamp(13px,3.25cqw,14.5px)] font-medium leading-[1.4] text-[#4B5068]">
+                        <p className="mt-1 text-[clamp(13px,3.25cqw,14.5px)] font-medium leading-[1.45] text-[#4B5068] md:line-clamp-3">
                           {item.description}
                         </p>
                       </div>

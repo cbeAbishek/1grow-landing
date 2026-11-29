@@ -37,7 +37,7 @@ export function UseCasesMascotArt() {
   return (
     <div
       aria-hidden="true"
-      className="uc-hero-art-container relative w-full aspect-[2.54/1] select-none pointer-events-none"
+      className="uc-hero-art-container relative isolate w-full aspect-[2.54/1] select-none pointer-events-none"
     >
       {/* Floating app window cards fallback when the mascot asset does not embed them */}
       {!mascot.includesWindowCards && (

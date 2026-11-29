@@ -176,7 +176,7 @@ export function UseCasesExperience() {
       onTouchEnd={() => {
         isPausedRef.current = false;
       }}
-      className="relative flex-1 overflow-x-clip bg-[#FFF4EE]"
+      className="relative isolate flex-1 overflow-x-clip bg-[#FFF4EE]"
     >
       {/* Decorative soft peach waves (aria-hidden, clipped) */}
       <div
