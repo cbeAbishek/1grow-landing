@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2, X } from "lucide-react";
@@ -18,7 +19,8 @@ interface UseCaseDetailModalProps {
 
 /**
  * Accessible, mobile-friendly detail popup shown when clicking a use-case card.
- * Displays operational overview, key capabilities, expected outcome, and CTAs.
+ * Portaled to `document.body` at `z-[9999]` with full-viewport backdrop, iOS-safe
+ * scroll lock, and `#site-footer` hiding so background/footer never expose behind it.
  */
 export function UseCaseDetailModal({
   item,
@@ -28,6 +30,11 @@ export function UseCaseDetailModal({
   const reducedMotion = Boolean(useReducedMotion());
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!item) return;
@@ -37,8 +44,40 @@ export function UseCaseDetailModal({
         ? document.activeElement
         : null;
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const scrollY = window.scrollY;
+    const htmlEl = document.documentElement;
+    const bodyEl = document.body;
+    const footerEl = document.getElementById("site-footer");
+
+    const prevHtmlOverflow = htmlEl.style.overflow;
+    const prevHtmlOverscroll = htmlEl.style.overscrollBehavior;
+    const prevHtmlScrollBehavior = htmlEl.style.scrollBehavior;
+    const prevBodyOverflow = bodyEl.style.overflow;
+    const prevBodyPosition = bodyEl.style.position;
+    const prevBodyTop = bodyEl.style.top;
+    const prevBodyLeft = bodyEl.style.left;
+    const prevBodyRight = bodyEl.style.right;
+    const prevBodyWidth = bodyEl.style.width;
+    const prevBodyOverscroll = bodyEl.style.overscrollBehavior;
+    const prevFooterVisibility = footerEl?.style.visibility ?? "";
+    const prevFooterAriaHidden = footerEl?.getAttribute("aria-hidden") ?? null;
+
+    // Lock viewport & prevent background scroll on desktop and mobile browsers
+    htmlEl.style.overflow = "hidden";
+    htmlEl.style.overscrollBehavior = "none";
+    bodyEl.style.overflow = "hidden";
+    bodyEl.style.overscrollBehavior = "none";
+    bodyEl.style.position = "fixed";
+    bodyEl.style.top = `-${scrollY}px`;
+    bodyEl.style.left = "0";
+    bodyEl.style.right = "0";
+    bodyEl.style.width = "100%";
+
+    // Ensure footer stays hidden until the popup is closed
+    if (footerEl) {
+      footerEl.style.visibility = "hidden";
+      footerEl.setAttribute("aria-hidden", "true");
+    }
 
     const focusTimer = window.setTimeout(() => {
       closeBtnRef.current?.focus();
@@ -56,26 +95,53 @@ export function UseCaseDetailModal({
     return () => {
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-      previousFocusRef.current?.focus();
+
+      htmlEl.style.overflow = prevHtmlOverflow;
+      htmlEl.style.overscrollBehavior = prevHtmlOverscroll;
+      bodyEl.style.overflow = prevBodyOverflow;
+      bodyEl.style.overscrollBehavior = prevBodyOverscroll;
+      bodyEl.style.position = prevBodyPosition;
+      bodyEl.style.top = prevBodyTop;
+      bodyEl.style.left = prevBodyLeft;
+      bodyEl.style.right = prevBodyRight;
+      bodyEl.style.width = prevBodyWidth;
+
+      if (footerEl) {
+        footerEl.style.visibility = prevFooterVisibility;
+        if (prevFooterAriaHidden === null) {
+          footerEl.removeAttribute("aria-hidden");
+        } else {
+          footerEl.setAttribute("aria-hidden", prevFooterAriaHidden);
+        }
+      }
+
+      // Restore exact scroll offset instantaneously without smooth-scroll jump
+      htmlEl.style.scrollBehavior = "auto";
+      window.scrollTo(0, scrollY);
+      htmlEl.style.scrollBehavior = prevHtmlScrollBehavior;
+
+      previousFocusRef.current?.focus({ preventScroll: true });
     };
   }, [item, onClose]);
 
   const ItemIcon = item ? USE_CASE_ITEM_ICONS[item.icon] : null;
   const { theme } = category;
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <AnimatePresence>
       {item && ItemIcon && (
         <div
-          className="fixed inset-0 z-80 flex items-end justify-center sm:items-center sm:p-6"
+          className="fixed inset-0 z-[9999] flex h-dvh w-screen items-end justify-center overflow-hidden overscroll-none sm:items-center sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-labelledby="uc-modal-title"
           aria-describedby="uc-modal-desc"
           data-uc-modal={item.id}
+          style={{ "--uc-accent": theme.accent } as React.CSSProperties}
         >
-          {/* Backdrop */}
+          {/* Full-viewport backdrop */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -83,7 +149,7 @@ export function UseCaseDetailModal({
             transition={{ duration: reducedMotion ? 0 : 0.2 }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-[#15183A]/45 backdrop-blur-[4px]"
+            className="fixed inset-0 h-dvh w-screen bg-[#15183A]/55 backdrop-blur-[6px]"
           />
 
           {/* Modal panel */}
@@ -166,7 +232,7 @@ export function UseCaseDetailModal({
             </div>
 
             {/* Scrollable body */}
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 sm:py-6">
               <div>
                 <h3 className="text-[12px] font-extrabold uppercase tracking-[0.06em] text-[#7A665C]">
                   How 1Grow Helps
@@ -244,6 +310,7 @@ export function UseCaseDetailModal({
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
