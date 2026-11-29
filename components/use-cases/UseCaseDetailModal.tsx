@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Sparkles, X } from "lucide-react";
+import { ArrowRight, CheckCircle2, X } from "lucide-react";
 import type {
   UseCaseCategory,
   UseCaseCategoryItem,
@@ -197,19 +197,14 @@ export function UseCaseDetailModal({
                 </ul>
               </div>
 
-              {/* Outcome callout */}
+              {/* Outcome callout (text only, no icon) */}
               <div
-                className="mt-5 flex items-start gap-2.5 rounded-[18px] border px-4 py-3"
+                className="mt-5 rounded-[18px] border px-4 py-3"
                 style={{
                   backgroundColor: theme.panelBgFrom,
                   borderColor: theme.tagBg,
                 }}
               >
-                <Sparkles
-                  className="mt-0.5 h-4.5 w-4.5 shrink-0"
-                  style={{ color: theme.accent }}
-                  aria-hidden="true"
-                />
                 <p
                   className="text-[13.5px] font-bold leading-[1.45] sm:text-[14px]"
                   style={{ color: theme.tagText }}
