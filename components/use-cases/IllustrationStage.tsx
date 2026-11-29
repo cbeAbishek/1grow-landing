@@ -42,7 +42,7 @@ export function IllustrationStage({
           "--uc-ill-wide-w": `${wideWidthCqw}cqw`,
         } as React.CSSProperties
       }
-      className="relative mx-auto mt-8 mb-5 w-[55cqw] max-w-[196px] md:mx-0 md:mt-8 md:mb-2 md:w-[60cqw] md:max-w-[230px] xl:absolute xl:bottom-[1cqw] xl:right-[1cqw] xl:my-0 xl:w-[var(--uc-ill-wide-w)] xl:max-w-none"
+      className="relative mx-auto mt-8 mb-7 w-[55cqw] max-w-[196px] md:mx-0 md:mt-8 md:mb-4 md:w-[60cqw] md:max-w-[230px] xl:absolute xl:bottom-[1cqw] xl:right-[1cqw] xl:my-0 xl:w-[var(--uc-ill-wide-w)] xl:max-w-none"
     >
       {/* Artwork stage whose aspect-ratio equals the visible bbox (w / h) */}
       <div

@@ -63,7 +63,7 @@ export function UseCasesHero() {
         </div>
 
         {/* Right mascot artwork (centered below copy on mobile <768px) */}
-        <div className="mx-auto mt-8 w-full max-w-[420px] shrink-0 md:mx-0 md:mt-0 md:w-[42vw] md:max-w-none lg:w-[44vw] xl:w-[min(37vw,620px)] xl:mr-[clamp(16px,5.2vw,84px)]">
+        <div className="mx-auto mt-8 w-full max-w-[420px] shrink-0 md:mx-0 md:mt-0 md:w-[40vw] md:max-w-none lg:w-[44vw] xl:w-[min(37vw,620px)] xl:mr-[clamp(16px,5.2vw,84px)]">
           <UseCasesMascotArt />
         </div>
       </div>

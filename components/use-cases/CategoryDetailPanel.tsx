@@ -63,7 +63,7 @@ export function CategoryDetailPanel({
   const viewAllButton = (
     <Link
       href={category.panel.viewAllHref}
-      className="uc-hover-lift inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] px-4 py-2.5 text-center text-[15px] font-extrabold leading-snug transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EE] sm:text-[16px] md:h-[48px] md:w-auto md:min-w-[318px] md:px-6 md:py-0 md:text-[17px]"
+      className="uc-hover-lift inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] px-4 py-2.5 text-center text-[15px] font-extrabold leading-snug transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EE] sm:text-[16px] md:w-auto md:min-w-[280px] md:px-5 md:text-[15px] lg:min-w-[318px] lg:px-6 lg:text-[17px] xl:h-[48px] xl:py-0"
       style={{
         borderColor: "var(--uc-view-all-border)",
         backgroundColor: "var(--uc-view-all-fill)",
@@ -152,7 +152,7 @@ export function CategoryDetailPanel({
                 <span>{category.panel.tag}</span>
               </span>
 
-              <h2 className="mt-4 font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#15183A] sm:mt-[18px] sm:text-[28px] md:text-[max(28px,7.8cqw)]">
+              <h2 className="mt-4 font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#15183A] sm:mt-[18px] sm:text-[28px] md:text-[clamp(24px,9.2cqw,32px)] xl:text-[max(28px,7.8cqw)]">
                 {category.panel.headingLines.map((line) => (
                   <span key={line} className="block xl:whitespace-nowrap">
                     {line}
