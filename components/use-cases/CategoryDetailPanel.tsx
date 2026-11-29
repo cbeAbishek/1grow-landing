@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
-import { ArrowRight, ChevronRight, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   UseCaseCategory,
@@ -41,7 +41,7 @@ const slideVariants = {
 
 /**
  * Tabpanel displaying the active category's editorial header, illustration stage,
- * use-case items grid, and View All CTA with crossfading background theme.
+ * and use-case items grid with crossfading background theme.
  */
 export function CategoryDetailPanel({
   category,
@@ -65,21 +65,6 @@ export function CategoryDetailPanel({
     }
   };
 
-  const viewAllButton = (
-    <Link
-      href={category.panel.viewAllHref}
-      className="uc-hover-lift inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] px-4 py-2.5 text-center text-[15px] font-extrabold leading-snug transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EE] sm:text-[16px] md:w-auto md:min-w-[280px] md:px-5 md:text-[15px] lg:min-w-[318px] lg:px-6 lg:text-[17px] xl:h-[48px] xl:py-0"
-      style={{
-        borderColor: "var(--uc-view-all-border)",
-        backgroundColor: "var(--uc-view-all-fill)",
-        color: "var(--uc-view-all-text)",
-      }}
-    >
-      <span>{category.panel.viewAllLabel}</span>
-      <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-    </Link>
-  );
-
   return (
     <motion.div
       id="uc-detail-panel"
@@ -92,7 +77,7 @@ export function CategoryDetailPanel({
       dragElastic={0.16}
       onDragEnd={handleDragEnd}
       style={{ touchAction: isMobile ? "pan-y" : undefined }}
-      className="uc-detail-panel relative mt-5 rounded-[clamp(24px,3.3vw,48px)] border border-white p-4 shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)] sm:p-[22px] md:mt-[28px] md:min-h-[640px] md:p-[28px] xl:min-h-[464px] xl:p-[36px]"
+      className="uc-detail-panel relative mt-5 rounded-[clamp(24px,3.3vw,48px)] border border-white p-4 shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)] sm:p-[22px] md:mt-[28px] md:min-h-[572px] md:p-[28px] xl:min-h-[388px] xl:p-[36px]"
     >
       {/* Clipped background-blob wrapper matching the panel's rounded corners */}
       <div
@@ -284,16 +269,6 @@ export function CategoryDetailPanel({
                   );
                 })}
               </div>
-
-              {/* Compact & Mobile VIEW ALL button inside right column */}
-              <div className="mt-5 flex justify-center xl:hidden">
-                {viewAllButton}
-              </div>
-            </div>
-
-            {/* Wide VIEW ALL button centered across both columns */}
-            <div className="hidden xl:col-span-3 xl:mt-[24px] xl:flex xl:justify-center">
-              {viewAllButton}
             </div>
           </motion.div>
         </AnimatePresence>
