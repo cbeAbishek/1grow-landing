@@ -1,61 +1,72 @@
 "use client";
 
-import { UseCasesHeroArt } from "./UseCasesHeroArt";
+import { motion, useReducedMotion } from "framer-motion";
+import { OrangeSquiggleUnderline } from "./OrangeSquiggleUnderline";
+import { UseCasesMascotArt } from "./UseCasesMascotArt";
 
 /**
- * Hero section for the Use Cases page with aligned left editorial copy and a
- * layered viaduct + glossy sign illustration anchored behind the top edge.
+ * Use Cases hero: badge, 2-line H1 with orange "Business Operation" + hand-drawn
+ * underline under "Operation", 2-line summary, and mascot + app-window artwork.
  */
 export function UseCasesHero() {
-  return (
-    <section className="relative overflow-x-clip bg-transparent">
-      <div className="relative mx-auto max-w-[1440px] px-6 pt-[92px] pb-6 sm:pb-8 lg:min-h-[396px] lg:pt-[104px] lg:pb-12">
-        {/* Left column (~40% width on desktop) */}
-        <div className="relative z-20 max-w-xl lg:max-w-[39%]">
-          <span className="inline-flex items-center rounded-full bg-[#FFE3B8] px-3.5 py-1.5 text-[12px] font-bold uppercase tracking-[0.08em] text-[#B23B00]">
-            Use Cases
-          </span>
+  const reducedMotion = Boolean(useReducedMotion());
 
-          <h1 className="mt-4 text-[clamp(2.125rem,3.6vw,3.35rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#1E2338]">
-            <span className="block">Real Use Cases</span>
+  const textEntrance = (delaySec: number) =>
+    reducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: {
+            duration: 0.42,
+            delay: delaySec,
+            ease: [0.22, 1, 0.36, 1] as const,
+          },
+        };
+
+  return (
+    <div className="relative z-10 pt-[92px] pb-4 md:pt-[104px] lg:pt-[108px] xl:min-h-[324px] xl:pb-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between md:gap-4 xl:gap-8">
+        {/* Left editorial copy */}
+        <div className="min-w-0 flex-1 md:max-w-[54%] xl:max-w-[49%]">
+          <motion.span
+            {...textEntrance(0)}
+            className="inline-flex h-[30px] items-center rounded-full bg-[#FFE3B8] px-[14px] text-[12.5px] font-extrabold uppercase tracking-[0.04em] text-[#E8590C]"
+          >
+            USE CASES
+          </motion.span>
+
+          <motion.h1
+            {...textEntrance(0.08)}
+            className="uc-hero-h1 mt-[28px] font-display font-extrabold tracking-[-0.025em] text-[#15183A]"
+          >
+            <span className="block">Explore Use Cases</span>
             <span className="block">
-              for Every{" "}
-              <span className="relative inline-block text-[#FF5A1F]">
-                Operation
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 220 18"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none absolute left-0 -bottom-2 h-[12px] w-full"
-                >
-                  <path
-                    d="M3 10.5C34 4.2 66 14 100 8.2C134 2.6 170 13.5 217 6.5"
-                    stroke="#FF5A1F"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              by{" "}
+              <span className="text-[#FF5A1F]">
+                Business{" "}
+                <span className="relative inline-block pb-2">
+                  Operation
+                  <OrangeSquiggleUnderline />
+                </span>
               </span>
             </span>
-          </h1>
+          </motion.h1>
 
-          <p className="mt-5 max-w-[430px] text-[16px] leading-[1.6] text-[#4B5068] sm:text-[17px]">
-            See how training academies, rental businesses, and event organizers
-            automate daily operations without juggling spreadsheets.
-          </p>
+          <motion.p
+            {...textEntrance(0.16)}
+            className="mt-[24px] max-w-[34rem] text-[clamp(17px,1.4vw,20px)] font-medium leading-[1.35] text-[#4B5068]"
+          >
+            Choose a business type to see its key use cases and how 1Grow solves
+            real operational needs.
+          </motion.p>
         </div>
 
-        {/* Tablet & Mobile hero illustration (placed below text < 1024px) */}
-        <div className="mt-6 w-full aspect-[1.25/1] sm:aspect-[3/1] lg:hidden">
-          <UseCasesHeroArt />
+        {/* Right mascot artwork (centered below copy on mobile <768px) */}
+        <div className="mx-auto mt-7 w-[90%] max-w-[420px] shrink-0 md:mx-0 md:mt-0 md:w-[42vw] md:max-w-none lg:w-[44vw] xl:w-[min(37vw,620px)] xl:mr-[clamp(16px,5.2vw,84px)]">
+          <UseCasesMascotArt />
         </div>
       </div>
-
-      {/* Desktop hero illustration bleeding smoothly to the right edge below the floating navbar */}
-      <div className="hidden lg:block pointer-events-none absolute right-0 top-[62px] xl:top-[52px] w-[min(65vw,1140px)] aspect-[3.35/1]">
-        <UseCasesHeroArt />
-      </div>
-    </section>
+    </div>
   );
 }

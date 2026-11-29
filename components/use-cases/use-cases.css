@@ -1,37 +1,82 @@
-/* Use Cases page CSS containers & micro-animations */
+/* Use Cases interactive category explorer: CSS containers, fluid typography & pointer-safe hover */
+
 .uc-hero-art-container,
-.uc-card-container {
+.uc-selector-card,
+.uc-panel-left,
+.uc-item-card {
   container-type: inline-size;
 }
 
-/* Hide horizontal scrollbar on mobile filter rail while keeping keyboard/touch scroll */
-.uc-filter-scroll {
+.uc-hero-h1 {
+  font-size: clamp(1.9rem, 7.2vw, 2.2rem);
+  line-height: 1.1;
+}
+
+@media (min-width: 768px) {
+  .uc-hero-h1 {
+    font-size: clamp(2rem, 4.2vw, 2.6rem);
+  }
+}
+
+@media (min-width: 1280px) {
+  .uc-hero-h1 {
+    font-size: clamp(2.25rem, 3.3vw, 3.2rem);
+  }
+}
+
+/* Mobile horizontal scroll-snap selector rail */
+.uc-selector-scroll {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
-.uc-filter-scroll::-webkit-scrollbar {
+
+.uc-selector-scroll::-webkit-scrollbar {
   display: none;
 }
 
-/* Gentle sun glow pulse in hero viaduct scene */
-@keyframes uc-sun-pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.72;
-  }
-  50% {
-    transform: scale(1.06);
-    opacity: 0.92;
+@media (max-width: 767px) {
+  .uc-mobile-edge-fade {
+    mask-image: linear-gradient(
+      90deg,
+      transparent 0px,
+      #000000 18px,
+      #000000 calc(100% - 18px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent 0px,
+      #000000 18px,
+      #000000 calc(100% - 18px),
+      transparent 100%
+    );
   }
 }
 
-.uc-sun-glow {
-  transform-origin: center;
-  animation: uc-sun-pulse 6s ease-in-out infinite;
+/* Item card arrow circle defaults */
+.uc-item-arrow-circle {
+  border-color: var(--uc-item-border);
+  color: var(--uc-item-accent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .uc-sun-glow {
-    animation: none;
+/* Hover interactions strictly on fine-pointer hover devices */
+@media (hover: hover) and (pointer: fine) {
+  .uc-hover-lift:hover {
+    transform: translateY(-3px);
+  }
+
+  .uc-hover-lift:hover .uc-arrow-nudge,
+  .group:hover .uc-arrow-nudge {
+    transform: translateX(2px);
+  }
+
+  .uc-item-card:hover {
+    box-shadow: 0 16px 34px -16px rgba(120, 80, 55, 0.34);
+  }
+
+  .uc-item-card:hover .uc-item-arrow-circle {
+    background-color: var(--uc-item-accent);
+    border-color: var(--uc-item-accent);
+    color: #ffffff;
   }
 }
