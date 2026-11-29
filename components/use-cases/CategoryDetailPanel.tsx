@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ArrowRight, ChevronRight, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { UseCaseCategory } from "@/data/useCases";
+import { IllustrationStage } from "./IllustrationStage";
 import { CATEGORY_ICONS, USE_CASE_ITEM_ICONS } from "./useCaseIcons";
 
 interface CategoryDetailPanelProps {
@@ -13,81 +13,6 @@ interface CategoryDetailPanelProps {
   direction: number;
   isMobile: boolean;
   onSwipe: (dir: "prev" | "next") => void;
-}
-
-/**
- * Category illustration: renders the real raster/SVG illustration when provided,
- * otherwise renders the glossy placeholder tile + soft theme blob + ground ellipse.
- */
-function CategoryIllustration({
-  category,
-  reducedMotion,
-}: {
-  category: UseCaseCategory;
-  reducedMotion: boolean;
-}) {
-  const CategoryIcon = CATEGORY_ICONS[category.icon];
-  const { illustration } = category.panel;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      initial={reducedMotion ? false : { opacity: 0, scale: 0.92 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={
-        reducedMotion
-          ? { duration: 0 }
-          : { type: "spring", stiffness: 320, damping: 24, delay: 0.08 }
-      }
-      className="relative mx-auto my-4 w-[55cqw] max-w-[200px] md:mx-0 md:mt-6 md:mb-0 md:w-[60%] md:max-w-[210px] xl:absolute xl:bottom-0 xl:right-[5cqw] xl:my-0 xl:w-[38cqw] xl:max-w-none"
-    >
-      {/* Soft theme blob circle behind upper-right of illustration */}
-      <div
-        className="pointer-events-none absolute -right-[8%] -top-[16%] h-[92%] w-[92%] rounded-full transition-colors duration-300 xl:h-[35cqw] xl:w-[35cqw]"
-        style={{ backgroundColor: "var(--uc-blob)" }}
-      />
-
-      {illustration ? (
-        <div className="relative z-10 flex items-center justify-center">
-          <Image
-            src={illustration}
-            alt=""
-            aria-hidden="true"
-            width={240}
-            height={240}
-            className="h-auto w-full object-contain"
-          />
-        </div>
-      ) : (
-        /* PLACEHOLDER: Rounded glossy tile fallback until bespoke category illustrations exist */
-        <div
-          data-placeholder-illustration="true"
-          className="relative z-10 flex flex-col items-center justify-end"
-        >
-          <div
-            className="flex aspect-square w-[64%] items-center justify-center rounded-[26%] border border-white/85 xl:h-[22cqw] xl:w-[22cqw] xl:rounded-[6cqw]"
-            style={{
-              background:
-                "linear-gradient(145deg, color-mix(in srgb, var(--uc-accent) 62%, #FFFFFF) 0%, var(--uc-accent) 100%)",
-              boxShadow:
-                "inset 0 1.5px 0 rgba(255,255,255,0.75), 0 18px 34px -16px color-mix(in srgb, var(--uc-accent) 55%, transparent)",
-            }}
-          >
-            <CategoryIcon
-              className="h-[52%] w-[52%] text-white drop-shadow-xs"
-              strokeWidth={1.8}
-            />
-          </div>
-
-          {/* Soft ellipse ground shadow in theme blob colour (no CSS filter) */}
-          <div
-            className="mt-2 h-[10px] w-[58%] rounded-full transition-colors duration-300 xl:mt-[1.4cqw] xl:h-[2.4cqw] xl:w-[20cqw]"
-            style={{ backgroundColor: "var(--uc-blob)" }}
-          />
-        </div>
-      )}
-    </motion.div>
-  );
 }
 
 const slideVariants = {
@@ -98,15 +23,20 @@ const slideVariants = {
   center: {
     opacity: 1,
     x: 0,
+    position: "relative" as const,
   },
   exit: (direction: number) => ({
     opacity: 0,
     x: direction >= 0 ? -24 : 24,
+    position: "absolute" as const,
+    top: 0,
+    left: 0,
+    right: 0,
   }),
 };
 
 /**
- * Tabpanel displaying the active category's editorial header, illustration,
+ * Tabpanel displaying the active category's editorial header, illustration stage,
  * use-case items grid, and View All CTA with crossfading background theme.
  */
 export function CategoryDetailPanel({
@@ -149,38 +79,42 @@ export function CategoryDetailPanel({
     <motion.div
       id="uc-detail-panel"
       role="tabpanel"
+      data-cat={category.id}
       aria-labelledby={`uc-tab-${category.id}`}
       drag={isMobile && !reducedMotion ? "x" : false}
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.16}
       onDragEnd={handleDragEnd}
       style={{ touchAction: isMobile ? "pan-y" : undefined }}
-      className="uc-detail-panel relative mt-[28px] min-h-[1040px] sm:min-h-[960px] md:min-h-[660px] xl:min-h-[464px] overflow-hidden rounded-[clamp(28px,3.3vw,48px)] border border-white p-[20px] md:p-[28px] xl:p-[36px] shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)]"
+      className="uc-detail-panel relative mt-[28px] min-h-[1040px] sm:min-h-[960px] md:min-h-[660px] xl:min-h-[464px] rounded-[clamp(28px,3.3vw,48px)] border border-white p-[20px] md:p-[28px] xl:p-[36px] shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)]"
     >
-      {/* Crossfading panel background gradient layer (~300ms) */}
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={`bg-${category.id}`}
-          aria-hidden="true"
-          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            background: `linear-gradient(135deg, ${category.theme.panelBgFrom} 0%, ${category.theme.panelBgTo} 100%)`,
-          }}
-        />
-      </AnimatePresence>
-
-      {/* Subtle ambient blob in panel top-right */}
+      {/* Clipped background-blob wrapper matching the panel's rounded corners */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 z-0 h-72 w-72 rounded-full opacity-45 transition-colors duration-300"
-        style={{ backgroundColor: "var(--uc-blob)" }}
-      />
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[inherit]"
+      >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={`bg-${category.id}`}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reducedMotion ? 0 : 0.3, ease: "easeOut" }}
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(135deg, ${category.theme.panelBgFrom} 0%, ${category.theme.panelBgTo} 100%)`,
+            }}
+          />
+        </AnimatePresence>
 
-      {/* Direction-aware crossfading panel content */}
+        {/* Subtle ambient blob in panel top-right */}
+        <div
+          className="absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-45 transition-colors duration-300"
+          style={{ backgroundColor: "var(--uc-blob)" }}
+        />
+      </div>
+
+      {/* Direction-aware crossfading panel content (no overflow-hidden here) */}
       <div className="relative z-10">
         <AnimatePresence mode="wait" custom={direction} initial={false}>
           <motion.div
@@ -196,8 +130,11 @@ export function CategoryDetailPanel({
             }}
             className="flex flex-col md:grid md:grid-cols-[38%_minmax(0,1fr)] md:items-start md:gap-x-[28px] xl:grid-cols-[31%_1px_minmax(0,1fr)] xl:items-stretch xl:gap-x-[36px]"
           >
-            {/* LEFT COLUMN */}
-            <div className="uc-panel-left relative flex flex-col xl:justify-center xl:min-h-[304px]">
+            {/* LEFT COLUMN: container-type: inline-size + position: relative */}
+            <div
+              data-left-col
+              className="uc-panel-left relative flex flex-col xl:min-h-[304px] xl:justify-start"
+            >
               <span
                 className="inline-flex h-[24px] w-fit items-center gap-1.5 rounded-full px-[12px] text-[12.5px] font-extrabold uppercase tracking-[0.02em] transition-colors duration-300"
                 style={{
@@ -205,7 +142,12 @@ export function CategoryDetailPanel({
                   color: "var(--uc-tag-text)",
                 }}
               >
-                <CategoryIcon className="h-[14px] w-[14px] shrink-0" strokeWidth={2} aria-hidden="true" />
+                <CategoryIcon
+                  data-tag-icon
+                  className="h-[14px] w-[14px] shrink-0"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
                 <span>{category.panel.tag}</span>
               </span>
 
@@ -217,11 +159,11 @@ export function CategoryDetailPanel({
                 ))}
               </h2>
 
-              <p className="mt-[14px] text-[max(15px,3.7cqw)] font-medium leading-[1.45] text-[#3A3F58] xl:max-w-[55cqw]">
+              <p className="mt-[14px] text-[max(15px,3.7cqw)] font-medium leading-[1.45] text-[#3A3F58] xl:max-w-[57cqw]">
                 {category.panel.description}
               </p>
 
-              <CategoryIllustration
+              <IllustrationStage
                 category={category}
                 reducedMotion={reducedMotion}
               />
@@ -229,6 +171,7 @@ export function CategoryDetailPanel({
 
             {/* VERTICAL DIVIDER (wide >= 1280px) */}
             <div
+              data-divider
               aria-hidden="true"
               className="hidden w-px self-stretch bg-[#EADFD8] xl:block"
             />
@@ -280,11 +223,13 @@ export function CategoryDetailPanel({
                     >
                       {/* Icon plate */}
                       <span
+                        data-item-plate
                         aria-hidden="true"
                         className="flex h-[clamp(58px,18.8cqw,84px)] w-[clamp(58px,18.8cqw,84px)] shrink-0 items-center justify-center rounded-[clamp(14px,4.5cqw,20px)]"
                         style={{ backgroundColor: item.plate }}
                       >
                         <ItemIcon
+                          data-item-icon
                           className="h-[clamp(28px,10cqw,42px)] w-[clamp(28px,10cqw,42px)]"
                           style={{ color: item.iconColor ?? item.accent }}
                           strokeWidth={1.8}
