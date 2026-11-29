@@ -42,7 +42,7 @@ export function IllustrationStage({
           "--uc-ill-wide-w": `${wideWidthCqw}cqw`,
         } as React.CSSProperties
       }
-      className="relative mx-auto my-4 w-[55cqw] max-w-[220px] md:mx-0 md:mt-6 md:mb-0 md:w-[60cqw] md:max-w-[240px] xl:absolute xl:bottom-[1cqw] xl:right-[1cqw] xl:my-0 xl:w-[var(--uc-ill-wide-w)] xl:max-w-none"
+      className="relative mx-auto mt-8 mb-5 w-[55cqw] max-w-[196px] md:mx-0 md:mt-8 md:mb-2 md:w-[60cqw] md:max-w-[230px] xl:absolute xl:bottom-[1cqw] xl:right-[1cqw] xl:my-0 xl:w-[var(--uc-ill-wide-w)] xl:max-w-none"
     >
       {/* Artwork stage whose aspect-ratio equals the visible bbox (w / h) */}
       <div
@@ -57,10 +57,10 @@ export function IllustrationStage({
           style={{ backgroundColor: "var(--uc-blob)" }}
         />
 
-        {/* z-1: Ground ellipse — 0.7 × stageW × 0.26 × stageW, centre x = stageLeft - 0.32 × stageW, centre y = 2% above bottom */}
+        {/* z-1: Ground ellipse — centered on stacked mobile/compact layouts; offset -32% on wide right-anchored layout */}
         <div
           data-ill-ground
-          className="pointer-events-none absolute bottom-[2%] left-[-32%] z-[1] w-[70%] -translate-x-1/2 translate-y-1/2 rounded-full opacity-70 transition-colors duration-300"
+          className="pointer-events-none absolute bottom-[2%] left-1/2 z-[1] w-[70%] -translate-x-1/2 translate-y-1/2 rounded-full opacity-70 transition-colors duration-300 xl:left-[-32%]"
           style={{
             aspectRatio: "0.7 / 0.26",
             backgroundColor: "var(--uc-blob)",

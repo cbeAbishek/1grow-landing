@@ -22,7 +22,7 @@ export function CategoryPaginationDots({
 }: CategoryPaginationDotsProps) {
   return (
     <div
-      className="mt-[28px] flex items-center justify-center"
+      className="mt-5 flex items-center justify-center md:mt-[28px]"
       role="group"
       aria-label="Category pagination"
     >

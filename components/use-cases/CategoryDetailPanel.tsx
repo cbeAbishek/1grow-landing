@@ -63,7 +63,7 @@ export function CategoryDetailPanel({
   const viewAllButton = (
     <Link
       href={category.panel.viewAllHref}
-      className="uc-hover-lift inline-flex h-[48px] w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] px-6 text-[17px] font-extrabold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EE] md:w-auto md:min-w-[318px]"
+      className="uc-hover-lift inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border-[1.5px] px-4 py-2.5 text-center text-[15px] font-extrabold leading-snug transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4EE] sm:text-[16px] md:h-[48px] md:w-auto md:min-w-[318px] md:px-6 md:py-0 md:text-[17px]"
       style={{
         borderColor: "var(--uc-view-all-border)",
         backgroundColor: "var(--uc-view-all-fill)",
@@ -82,11 +82,12 @@ export function CategoryDetailPanel({
       data-cat={category.id}
       aria-labelledby={`uc-tab-${category.id}`}
       drag={isMobile && !reducedMotion ? "x" : false}
+      dragDirectionLock
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.16}
       onDragEnd={handleDragEnd}
       style={{ touchAction: isMobile ? "pan-y" : undefined }}
-      className="uc-detail-panel relative mt-[28px] min-h-[1040px] sm:min-h-[960px] md:min-h-[660px] xl:min-h-[464px] rounded-[clamp(28px,3.3vw,48px)] border border-white p-[20px] md:p-[28px] xl:p-[36px] shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)]"
+      className="uc-detail-panel relative mt-5 rounded-[clamp(24px,3.3vw,48px)] border border-white p-4 shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)] sm:p-[22px] md:mt-[28px] md:min-h-[640px] md:p-[28px] xl:min-h-[464px] xl:p-[36px]"
     >
       {/* Clipped background-blob wrapper matching the panel's rounded corners */}
       <div
@@ -151,7 +152,7 @@ export function CategoryDetailPanel({
                 <span>{category.panel.tag}</span>
               </span>
 
-              <h2 className="mt-[18px] font-display text-[28px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#15183A] md:text-[max(28px,7.8cqw)]">
+              <h2 className="mt-4 font-display text-[26px] font-extrabold leading-[1.1] tracking-[-0.02em] text-[#15183A] sm:mt-[18px] sm:text-[28px] md:text-[max(28px,7.8cqw)]">
                 {category.panel.headingLines.map((line) => (
                   <span key={line} className="block xl:whitespace-nowrap">
                     {line}
@@ -159,7 +160,7 @@ export function CategoryDetailPanel({
                 ))}
               </h2>
 
-              <p className="mt-[14px] text-[max(15px,3.7cqw)] font-medium leading-[1.45] text-[#3A3F58] xl:max-w-[57cqw]">
+              <p className="mt-3 text-[15px] font-medium leading-[1.45] text-[#3A3F58] sm:mt-[14px] md:text-[max(15px,3.7cqw)] xl:max-w-[57cqw]">
                 {category.panel.description}
               </p>
 
@@ -217,7 +218,7 @@ export function CategoryDetailPanel({
                         } as React.CSSProperties
                       }
                       className={cn(
-                        "uc-item-card uc-hover-lift group relative flex min-h-[107px] items-center gap-[clamp(12px,3.2cqw,18px)] rounded-[22px] border border-[#F3E6DE] bg-white py-3.5 pl-[clamp(12px,3cqw,16px)] pr-[clamp(14px,4cqw,20px)] shadow-[0_10px_24px_-16px_rgba(120,80,55,0.22)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--uc-accent)] focus-within:ring-offset-2 focus-within:ring-offset-white",
+                        "uc-item-card uc-hover-lift group relative flex min-h-[92px] items-center gap-[clamp(10px,3cqw,18px)] rounded-[20px] border border-[#F3E6DE] bg-white py-3 pl-3 pr-3.5 shadow-[0_10px_24px_-16px_rgba(120,80,55,0.22)] transition-all duration-200 focus-within:ring-2 focus-within:ring-[var(--uc-accent)] focus-within:ring-offset-2 focus-within:ring-offset-white sm:min-h-[107px] sm:rounded-[22px] sm:py-3.5 sm:pl-[clamp(12px,3cqw,16px)] sm:pr-[clamp(14px,4cqw,20px)]",
                         isOddLast && "xl:col-span-2"
                       )}
                     >
@@ -225,12 +226,12 @@ export function CategoryDetailPanel({
                       <span
                         data-item-plate
                         aria-hidden="true"
-                        className="flex h-[clamp(58px,18.8cqw,84px)] w-[clamp(58px,18.8cqw,84px)] shrink-0 items-center justify-center rounded-[clamp(14px,4.5cqw,20px)]"
+                        className="flex h-[clamp(48px,17cqw,84px)] w-[clamp(48px,17cqw,84px)] shrink-0 items-center justify-center rounded-[clamp(12px,4.5cqw,20px)]"
                         style={{ backgroundColor: item.plate }}
                       >
                         <ItemIcon
                           data-item-icon
-                          className="h-[clamp(28px,10cqw,42px)] w-[clamp(28px,10cqw,42px)]"
+                          className="h-[clamp(24px,9cqw,42px)] w-[clamp(24px,9cqw,42px)]"
                           style={{ color: item.iconColor ?? item.accent }}
                           strokeWidth={1.8}
                         />
@@ -246,7 +247,7 @@ export function CategoryDetailPanel({
                             {item.title}
                           </Link>
                         </h3>
-                        <p className="mt-1 line-clamp-2 text-[clamp(13px,3.25cqw,14.5px)] font-medium leading-[1.4] text-[#4B5068] sm:line-clamp-3">
+                        <p className="mt-1 line-clamp-3 text-[clamp(13px,3.25cqw,14.5px)] font-medium leading-[1.4] text-[#4B5068]">
                           {item.description}
                         </p>
                       </div>

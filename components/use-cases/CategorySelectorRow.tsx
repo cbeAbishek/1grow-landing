@@ -78,15 +78,15 @@ export function CategorySelectorRow({
   };
 
   return (
-    <div className="mt-[28px]">
+    <div className="mt-6 md:mt-[28px]">
       <div
         ref={scrollContainerRef}
-        className="uc-selector-scroll uc-mobile-edge-fade -mx-5 overflow-x-auto px-5 pb-4 pt-1 md:mx-0 md:overflow-visible md:px-0"
+        className="uc-selector-scroll uc-mobile-edge-fade -mx-4 overflow-x-auto scroll-pl-4 px-4 pb-3 pt-1 sm:-mx-8 sm:scroll-pl-8 sm:px-8 md:mx-0 md:overflow-visible md:px-0 md:pb-4"
       >
         <div
           role="tablist"
           aria-label="Business operation categories"
-          className="flex w-max gap-3 md:grid md:w-full md:grid-cols-4 md:gap-2 lg:gap-3 xl:gap-[clamp(14px,1.2%,20px)]"
+          className="flex w-max gap-2.5 sm:gap-3 md:grid md:w-full md:grid-cols-4 md:gap-2 lg:gap-3 xl:gap-[clamp(14px,1.2%,20px)]"
         >
           {categories.map((cat, index) => {
             const isSelected = cat.id === activeId;
@@ -102,7 +102,7 @@ export function CategorySelectorRow({
                   delay: reducedMotion ? 0 : 0.18 + index * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="relative shrink-0 snap-center md:shrink"
+                className="relative shrink-0 snap-start md:shrink"
               >
                 <button
                   ref={(el) => {
@@ -117,7 +117,7 @@ export function CategorySelectorRow({
                   onClick={() => onSelect(cat.id)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   className={cn(
-                    "uc-selector-card uc-hover-lift group relative flex w-[240px] min-h-[68px] cursor-pointer items-center overflow-visible rounded-[22px] border border-white bg-[#FFFAF7] text-left shadow-[0_12px_30px_-18px_rgba(150,100,70,0.35)] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#FFF4EE] md:w-full md:min-h-[70px] md:rounded-[24px] xl:min-h-[112px] xl:rounded-[7.9cqw]",
+                    "uc-selector-card uc-hover-lift group relative flex w-[224px] min-h-[64px] cursor-pointer items-center overflow-visible rounded-[20px] border border-white bg-[#FFFAF7] text-left shadow-[0_12px_30px_-18px_rgba(150,100,70,0.35)] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#FFF4EE] sm:w-[240px] sm:min-h-[68px] md:w-full md:min-h-[70px] md:rounded-[24px] xl:min-h-[112px] xl:rounded-[7.9cqw]",
                     isSelected && "z-10"
                   )}
                 >
