@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type {
   UseCaseCategory,
@@ -86,7 +85,7 @@ export function CategorySelectorRow({
         <div
           role="tablist"
           aria-label="Business operation categories"
-          className="flex w-max gap-2.5 sm:gap-3 md:grid md:w-full md:grid-cols-4 md:gap-2 lg:gap-3 xl:gap-[clamp(14px,1.2%,20px)]"
+          className="flex w-max items-stretch gap-2.5 sm:gap-3 md:grid md:w-full md:auto-rows-fr md:grid-cols-4 md:gap-2 lg:gap-3 xl:gap-[clamp(14px,1.2%,20px)]"
         >
           {categories.map((cat, index) => {
             const isSelected = cat.id === activeId;
@@ -102,7 +101,7 @@ export function CategorySelectorRow({
                   delay: reducedMotion ? 0 : 0.18 + index * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="relative shrink-0 snap-start md:shrink"
+                className="relative flex h-full shrink-0 snap-start md:shrink"
               >
                 <button
                   ref={(el) => {
@@ -117,7 +116,7 @@ export function CategorySelectorRow({
                   onClick={() => onSelect(cat.id)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   className={cn(
-                    "uc-selector-card uc-hover-lift group relative flex w-[224px] min-h-[64px] cursor-pointer items-center overflow-visible rounded-[20px] border border-white bg-[#FFFAF7] text-left shadow-[0_12px_30px_-18px_rgba(150,100,70,0.35)] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#FFF4EE] sm:w-[240px] sm:min-h-[68px] md:w-full md:min-h-[70px] md:rounded-[24px] xl:min-h-[112px] xl:rounded-[7.9cqw]",
+                    "uc-selector-card uc-hover-lift group relative flex h-full w-[224px] min-h-[64px] cursor-pointer items-center overflow-visible rounded-[20px] border border-white bg-[#FFFAF7] text-left shadow-[0_12px_30px_-18px_rgba(150,100,70,0.35)] transition-transform duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--uc-accent)] focus-visible:ring-offset-[3px] focus-visible:ring-offset-[#FFF4EE] sm:w-[240px] sm:min-h-[68px] md:w-full md:min-h-[70px] md:rounded-[24px] xl:min-h-[112px] xl:rounded-[7.9cqw]",
                     isSelected && "z-10"
                   )}
                 >
@@ -168,7 +167,7 @@ export function CategorySelectorRow({
                   )}
 
                   {/* Single responsive card body (cqw positioning on xl, compact flex < xl) */}
-                  <div className="relative z-10 flex w-full items-center gap-2 px-2.5 py-2.5 lg:gap-2.5 lg:px-3.5 xl:block xl:py-[4.5cqw] xl:pl-[27.5cqw] xl:pr-[19.5cqw]">
+                  <div className="relative z-10 flex h-full w-full items-center gap-2.5 px-3 py-2.5 lg:px-3.5 xl:py-[4.2cqw] xl:pl-[26.5cqw] xl:pr-[7.5cqw]">
                     {/* Category icon box */}
                     <span
                       aria-hidden="true"
@@ -189,30 +188,13 @@ export function CategorySelectorRow({
 
                     {/* Title + wide-only shortDescription */}
                     <div className="min-w-0 flex-1">
-                      <span className="block text-[12.5px] font-extrabold leading-[1.15] text-[#15183A] sm:text-[13px] lg:text-[14.5px] xl:text-[max(16px,5.4cqw)] xl:tracking-[-0.015em]">
+                      <span className="block text-[13px] font-extrabold leading-[1.15] text-[#15183A] sm:text-[13.5px] lg:text-[14.5px] xl:text-[max(16px,5.2cqw)] xl:tracking-[-0.015em]">
                         {cat.label}
                       </span>
-                      <span className="hidden xl:mt-[1.4cqw] xl:line-clamp-2 xl:block xl:text-[max(12.5px,4cqw)] xl:font-medium xl:leading-[1.3] xl:text-[#4B5068]">
+                      <span className="hidden xl:mt-[1.4cqw] xl:line-clamp-2 xl:block xl:text-[max(12.5px,3.9cqw)] xl:font-medium xl:leading-[1.32] xl:text-[#4B5068]">
                         {cat.shortDescription}
                       </span>
                     </div>
-
-                    {/* Arrow circle */}
-                    <span
-                      aria-hidden="true"
-                      className="flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full border bg-white transition-all duration-200 lg:h-[30px] lg:w-[30px] xl:absolute xl:right-[6.8cqw] xl:top-1/2 xl:h-[max(32px,9.6cqw)] xl:w-[max(32px,9.6cqw)] xl:-translate-y-1/2"
-                      style={{
-                        borderColor: isSelected
-                          ? "var(--uc-accent)"
-                          : "#EADFD8",
-                        color: isSelected ? "var(--uc-accent)" : "#15183A",
-                      }}
-                    >
-                      <ArrowRight
-                        className="uc-arrow-nudge h-3 w-3 transition-transform duration-200 lg:h-3.5 lg:w-3.5 xl:h-[17px] xl:w-[17px]"
-                        strokeWidth={2.2}
-                      />
-                    </span>
                   </div>
                 </button>
               </motion.div>
