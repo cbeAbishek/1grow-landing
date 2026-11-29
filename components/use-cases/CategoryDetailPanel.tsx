@@ -4,7 +4,10 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ArrowRight, ChevronRight, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { UseCaseCategory } from "@/data/useCases";
+import type {
+  UseCaseCategory,
+  UseCaseCategoryItem,
+} from "@/data/useCases";
 import { IllustrationStage } from "./IllustrationStage";
 import { CATEGORY_ICONS, USE_CASE_ITEM_ICONS } from "./useCaseIcons";
 
@@ -13,6 +16,7 @@ interface CategoryDetailPanelProps {
   direction: number;
   isMobile: boolean;
   onSwipe: (dir: "prev" | "next") => void;
+  onSelectItem: (item: UseCaseCategoryItem) => void;
 }
 
 const slideVariants = {
@@ -44,6 +48,7 @@ export function CategoryDetailPanel({
   direction,
   isMobile,
   onSwipe,
+  onSelectItem,
 }: CategoryDetailPanelProps) {
   const reducedMotion = Boolean(useReducedMotion());
   const CategoryIcon = CATEGORY_ICONS[category.icon];
@@ -239,15 +244,26 @@ export function CategoryDetailPanel({
                         />
                       </span>
 
-                      {/* Title + description (stretched link on title) */}
+                      {/* Title + description (stretched button opens detail popup; Link when real route exists) */}
                       <div className="min-w-0 flex-1">
                         <h3 className="text-[clamp(16px,4.5cqw,20px)] font-extrabold leading-[1.2] tracking-[-0.015em] text-[#15183A]">
-                          <Link
-                            href={item.href}
-                            className="after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none"
-                          >
-                            {item.title}
-                          </Link>
+                          {item.href === "#" ? (
+                            <button
+                              type="button"
+                              onClick={() => onSelectItem(item)}
+                              aria-haspopup="dialog"
+                              className="cursor-pointer text-left after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none"
+                            >
+                              {item.title}
+                            </button>
+                          ) : (
+                            <Link
+                              href={item.href}
+                              className="after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:outline-none"
+                            >
+                              {item.title}
+                            </Link>
+                          )}
                         </h3>
                         <p className="mt-1 text-[clamp(13px,3.25cqw,14.5px)] font-medium leading-[1.45] text-[#4B5068] md:line-clamp-3">
                           {item.description}

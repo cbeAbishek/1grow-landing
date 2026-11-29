@@ -5,11 +5,13 @@ import {
   useCaseCategories,
   USE_CASES_CONFIG,
   type UseCaseCategoryId,
+  type UseCaseCategoryItem,
 } from "@/data/useCases";
 import { UseCasesHero } from "./UseCasesHero";
 import { CategorySelectorRow } from "./CategorySelectorRow";
 import { CategoryDetailPanel } from "./CategoryDetailPanel";
 import { CategoryPaginationDots } from "./CategoryPaginationDots";
+import { UseCaseDetailModal } from "./UseCaseDetailModal";
 import "./use-cases.css";
 
 const VALID_IDS = new Set<UseCaseCategoryId>(
@@ -35,6 +37,8 @@ export function UseCasesExperience() {
   );
   const [direction, setDirection] = useState<number>(1);
   const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [selectedItem, setSelectedItem] =
+    useState<UseCaseCategoryItem | null>(null);
   const isPausedRef = useRef(false);
 
   const activeIndex = useMemo(
@@ -84,6 +88,7 @@ export function UseCasesExperience() {
       const nextIdx = useCaseCategories.findIndex((c) => c.id === nextId);
       setDirection(nextIdx >= activeIndex ? 1 : -1);
       setActiveId(nextId);
+      setSelectedItem(null);
 
       if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
@@ -109,6 +114,7 @@ export function UseCasesExperience() {
       if (!nextCat) return;
       setDirection(step === "next" ? 1 : -1);
       setActiveId(nextCat.id);
+      setSelectedItem(null);
 
       if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
@@ -245,6 +251,7 @@ export function UseCasesExperience() {
           direction={direction}
           isMobile={isMobile}
           onSwipe={handleStep}
+          onSelectItem={setSelectedItem}
         />
 
         <CategoryPaginationDots
@@ -253,6 +260,12 @@ export function UseCasesExperience() {
           onSelect={selectCategory}
         />
       </section>
+
+      <UseCaseDetailModal
+        item={selectedItem}
+        category={activeCategory}
+        onClose={() => setSelectedItem(null)}
+      />
     </main>
   );
 }

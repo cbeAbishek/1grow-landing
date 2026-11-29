@@ -32,6 +32,13 @@ export interface UseCaseCategoryTheme {
   dotInactive: string;
 }
 
+export interface UseCaseItemDetails {
+  overview: string;
+  highlights: string[];
+  outcome: string;
+  featureHref?: string;
+}
+
 export interface UseCaseCategoryItem {
   id: string;
   title: string;
@@ -42,6 +49,7 @@ export interface UseCaseCategoryItem {
   plate: string;
   accent: string;
   href: string;
+  details: UseCaseItemDetails;
 }
 
 export interface UseCaseCategoryPanel {
@@ -146,6 +154,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#FFF1D0",
         accent: "#F26A2E",
         href: "#",
+        details: {
+          overview:
+            "Replace manual fee registers and awkward follow-ups with scheduled payment links, instant digital receipts, and clear dues tracking across every batch.",
+          highlights: [
+            "Automated WhatsApp & SMS payment reminders before and after due dates",
+            "Support for UPI, cards, net banking, installment plans, and partial payments",
+            "Instant GST-ready receipts with live pending and collected revenue reports",
+          ],
+          outcome:
+            "Reduce pending fees and finish monthly fee cycles in minutes instead of days.",
+          featureHref: "/features/fee-collection",
+        },
       },
       {
         id: "student-management",
@@ -157,6 +177,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#F1E6FF",
         accent: "#EF4A2A",
         href: "#",
+        details: {
+          overview:
+            "Keep a unified 360-degree profile for every student from initial enquiry and trial class to enrollment, batch transfers, and course completion.",
+          highlights: [
+            "Capture enquiries from WhatsApp, walk-ins, and web forms in one pipeline",
+            "Manage batch assignments, skill levels, sibling links, and guardian contacts",
+            "Store student documents, fee history, and progress notes per branch",
+          ],
+          outcome:
+            "Zero scattered spreadsheets—every trainer and front-desk staff sees up-to-date records.",
+          featureHref: "/features/student-management",
+        },
       },
       {
         id: "attendance",
@@ -168,6 +200,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#E3F0FF",
         accent: "#3B6EF5",
         href: "#",
+        details: {
+          overview:
+            "Mark batch attendance in seconds from mobile or via QR self check-in while keeping parents automatically informed in real time.",
+          highlights: [
+            "One-tap staff roll call and dynamic QR code check-in at class entry",
+            "Instant WhatsApp check-in and absence alerts sent to parents",
+            "Batch-wise punctuality, dropout risk, and monthly attendance reports",
+          ],
+          outcome:
+            "Save 15+ minutes per class and improve student retention with proactive follow-ups.",
+          featureHref: "/features/student-attendance",
+        },
       },
       {
         id: "certificate-generation",
@@ -179,6 +223,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#E0F6E6",
         accent: "#EF4A2A",
         href: "#",
+        details: {
+          overview:
+            "Generate branded course completion, belt-promotion, and workshop certificates automatically using verified student and batch records.",
+          highlights: [
+            "Reusable certificate templates customized with your academy logo and signature",
+            "Auto-populated student names, course levels, dates, and serial numbers",
+            "Export print-ready PDFs or share digital copies directly with parents",
+          ],
+          outcome:
+            "Eliminate manual design edits and issue hundreds of accurate certificates in one click.",
+          featureHref: "/features/reports",
+        },
       },
     ],
   },
@@ -222,6 +278,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#FFF1C9",
         accent: "#F97316",
         href: "#",
+        details: {
+          overview:
+            "See real-time stock availability across branches so equipment, costumes, gear, or venues are never double-booked or lost between dispatches.",
+          highlights: [
+            "Visual availability calendar showing booked, dispatched, and returning items",
+            "Dispatch checklists, security deposit tracking, and damage inspections on return",
+            "Automated GST invoicing and maintenance logs per asset",
+          ],
+          outcome:
+            "Higher asset utilization and zero double-bookings across warehouses and locations.",
+          featureHref: "/features/rental-booking",
+        },
       },
       {
         id: "inquiries-crm",
@@ -233,6 +301,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#FFF1C9",
         accent: "#F97316",
         href: "#",
+        details: {
+          overview:
+            "Track every rental enquiry from WhatsApp, calls, or website forms and turn quotes into confirmed rental orders without losing follow-ups.",
+          highlights: [
+            "Central lead inbox with required dates, item lists, and customer history",
+            "One-click quotation sharing and instant conversion into reserved bookings",
+            "Follow-up reminders for your sales team until deposit confirmation",
+          ],
+          outcome:
+            "Convert more enquiries into paid bookings with faster quote turnaround.",
+          featureHref: "/features/rental-booking",
+        },
       },
     ],
   },
@@ -276,6 +356,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#F1E8FF",
         accent: "#8B5CF6",
         href: "#",
+        details: {
+          overview:
+            "Coordinate timelines, vendor deliverables, team rosters, and client budgets for weddings, corporate galas, and cultural programs in one workspace.",
+          highlights: [
+            "Live event timeline with milestone checklists and crew assignments",
+            "Client quotations, advance schedules, and real-time expense vs budget tracking",
+            "Vendor coordination and post-event profitability closure reports",
+          ],
+          outcome:
+            "Deliver on-time events with clear margins and zero last-minute checklist misses.",
+          featureHref: "/features/event-planning",
+        },
       },
       {
         id: "event-enquiries",
@@ -287,6 +379,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#F1E8FF",
         accent: "#8B5CF6",
         href: "#",
+        details: {
+          overview:
+            "Organize incoming event briefs—dates, venue preferences, guest counts, and budget ranges—and track every proposal from initial call to confirmation.",
+          highlights: [
+            "Structured requirement capture for weddings, stage shows, and corporate events",
+            "Stage-by-stage pipeline visibility from enquiry to proposal and confirmed booking",
+            "Automated follow-up tasks assigned to coordinators",
+          ],
+          outcome:
+            "Keep your event sales pipeline organized and respond to clients before competitors.",
+          featureHref: "/features/event-planning",
+        },
       },
     ],
   },
@@ -329,6 +433,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#E4EFFF",
         accent: "#3B82F6",
         href: "#",
+        details: {
+          overview:
+            "Send personalized WhatsApp updates automatically for fee dues, class attendance, rental returns, and upcoming event schedules.",
+          highlights: [
+            "Automated triggers for fee reminders, attendance alerts, and schedule changes",
+            "Dynamic personalization with customer names, batch timings, and payment links",
+            "Delivery and read-receipt tracking in Tamil, Hindi, and English",
+          ],
+          outcome:
+            "Reach customers where they already respond—without manual copy-pasting.",
+          featureHref: "/features/whatsapp-notifications",
+        },
       },
       {
         id: "common-certificate-generation",
@@ -340,6 +456,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#E4EFFF",
         accent: "#3B82F6",
         href: "#",
+        details: {
+          overview:
+            "Produce verified completion documents, achievement certificates, and branded PDFs across your branches in seconds.",
+          highlights: [
+            "Pre-designed templates linked directly to student and event completion data",
+            "Bulk generation for entire batches or workshop cohorts in one click",
+            "Instant PDF download and WhatsApp sharing ready",
+          ],
+          outcome:
+            "Save hours of administrative formatting after every batch or workshop.",
+          featureHref: "/features/reports",
+        },
       },
       {
         id: "staff-management",
@@ -351,6 +479,18 @@ export const useCaseCategories: UseCaseCategory[] = [
         plate: "#E4EFFF",
         accent: "#3B82F6",
         href: "#",
+        details: {
+          overview:
+            "Coordinate trainers, warehouse staff, coordinators, and branch managers with secure role-based access and conflict-free scheduling.",
+          highlights: [
+            "Granular role permissions for owners, branch managers, trainers, and front desk",
+            "Cross-branch trainer and crew availability scheduling without overlaps",
+            "Full activity audit trails and branch-wise operational visibility",
+          ],
+          outcome:
+            "Give every team member the exact access they need while keeping data isolated and secure.",
+          featureHref: "/features/role-based-access",
+        },
       },
     ],
   },
