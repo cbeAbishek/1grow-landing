@@ -1,0 +1,621 @@
+{
+  "routeName": "home",
+  "url": "http://localhost:5000/",
+  "title": "1Grow - One Platform for Academies, Rentals &amp; Events",
+  "canonical": "<link rel=\"canonical\" href=\"https://1grow.in\"/>",
+  "metas": [
+    "<meta charSet=\"utf-8\"/>",
+    "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\"/>",
+    "<meta name=\"apple-mobile-web-app-title\" content=\"1Grow\"/>",
+    "<meta name=\"article:modified_time\" content=\"2026-11-28\"/>",
+    "<meta name=\"article:published_time\" content=\"2025-06-01\"/>",
+    "<meta name=\"category\" content=\"business\"/>",
+    "<meta name=\"classification\" content=\"Business Software\"/>",
+    "<meta name=\"color-scheme\" content=\"light dark\"/>",
+    "<meta name=\"description\" content=\"1Grow is a cloud ERP for Training Institutes, Rental Businesses, and Event Companies. Track leads, manage teams, collect payments, and view reports from one dashboard. Start your free trial today.\"/>",
+    "<meta name=\"googlebot\" content=\"index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1\"/>",
+    "<meta name=\"keywords\" content=\"ERP software India,SaaS ERP,training institute management software,rental business management software,event management software,academy management system,multi-tenant ERP,business operating system,student management system,inventory management software,Indian SaaS,branch management software,WhatsApp business integration,fee collection software,attendance tracking system\"/>",
+    "<meta name=\"mobile-web-app-capable\" content=\"yes\"/>",
+    "<meta name=\"next-size-adjust\" content=\"\"/>",
+    "<meta name=\"robots\" content=\"index, follow\"/>",
+    "<meta name=\"theme-color\" content=\"#15131f\" media=\"(prefers-color-scheme: dark)\"/>",
+    "<meta name=\"theme-color\" content=\"#ffffff\" media=\"(prefers-color-scheme: light)\"/>",
+    "<meta name=\"twitter:card\" content=\"summary_large_image\"/>",
+    "<meta name=\"twitter:description\" content=\"1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.\"/>",
+    "<meta name=\"twitter:image\" content=\"https://1grow.in/meta.jpg\"/>",
+    "<meta name=\"twitter:image:alt\" content=\"1Grow - Intelligent Business Operating System for Training Institutes, Rentals, and Event Companies\"/>",
+    "<meta name=\"twitter:site\" content=\"@1Grow\"/>",
+    "<meta name=\"twitter:title\" content=\"1Grow - One Platform for Academies, Rentals &amp; Events\"/>",
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>",
+    "<meta property=\"og:description\" content=\"Replace WhatsApp, Excel, and paper registers with one smart platform for academies, rentals, and events.\"/>",
+    "<meta property=\"og:title\" content=\"1Grow - One Platform for Academies, Rentals &amp; Events\"/>",
+    "<meta property=\"og:type\" content=\"website\"/>",
+    "<meta property=\"og:url\" content=\"https://1grow.in\"/>"
+  ],
+  "links": [
+    "<link rel=\"apple-touch-icon\" href=\"/logo.png\" sizes=\"180x180\" type=\"image/png\"/>",
+    "<link rel=\"canonical\" href=\"https://1grow.in\"/>",
+    "<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\"/>",
+    "<link rel=\"icon\" href=\"/favicon.ico?favicon.04z27gw5v~iq-.ico\" sizes=\"256x256\" type=\"image/x-icon\"/>",
+    "<link rel=\"icon\" href=\"/logo.png\" sizes=\"192x192\" type=\"image/png\"/>",
+    "<link rel=\"icon\" href=\"/logo.png\" type=\"image/svg+xml\"/>",
+    "<link rel=\"manifest\" href=\"/manifest.json\"/>",
+    "<link rel=\"preconnect\" href=\"https://vercel.live\"/>",
+    "<link rel=\"preload\" as=\"image\" imageSrcSet=\"/_next/image?url=%2Flogo.png&amp;w=48&amp;q=75 1x, /_next/image?url=%2Flogo.png&amp;w=96&amp;q=75 2x\"/>",
+    "<link rel=\"preload\" href=\"/dashboard-preview.svg\" as=\"image\"/>",
+    "<link rel=\"preload\" href=\"/dashboard-preview.svg\" as=\"image\"/>"
+  ],
+  "jsonLd": [
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": "https://1grow.in/#organization",
+          "name": "1Grow",
+          "legalName": "NexGenAds Technologies Private Limited",
+          "url": "https://1grow.in",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://1grow.in/logo.png",
+            "width": 512,
+            "height": 512
+          },
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "foundingDate": "2024-06",
+          "email": "support@1grow.in",
+          "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "IN",
+            "addressLocality": "Chennai",
+            "addressRegion": "Tamil Nadu"
+          },
+          "areaServed": [
+            {
+              "@type": "Country",
+              "name": "IN"
+            },
+            {
+              "@type": "Country",
+              "name": "India"
+            }
+          ],
+          "knowsAbout": [
+            "ERP Software",
+            "Business Management Software",
+            "SaaS",
+            "Training Institute Management",
+            "Rental Business Management",
+            "Event Management Software"
+          ],
+          "sameAs": [
+            "https://x.com/1Grow",
+            "https://linkedin.com/company/1Grow",
+            "https://youtube.com/@1Grow"
+          ],
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "contactType": "customer service",
+              "email": "support@1grow.in",
+              "availableLanguage": [
+                "English",
+                "Tamil",
+                "Hindi"
+              ]
+            }
+          ],
+          "numberOfEmployees": {
+            "@type": "QuantitativeValue",
+            "minValue": 2,
+            "maxValue": 10
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "@id": "https://1grow.in/#website",
+          "url": "https://1grow.in",
+          "name": "1Grow",
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "publisher": {
+            "@id": "https://1grow.in/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://1grow.in/search?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          },
+          "inLanguage": "en_IN"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          "@id": "https://1grow.in/#localbusiness",
+          "name": "1Grow",
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "url": "https://1grow.in",
+          "priceRange": "₹999-₹2,499",
+          "email": "support@1grow.in",
+          "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "IN"
+          },
+          "sameAs": [
+            "https://x.com/1Grow",
+            "https://linkedin.com/company/1Grow",
+            "https://youtube.com/@1Grow"
+          ]
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "@id": "https://1grow.in#webpage",
+          "url": "https://1grow.in",
+          "name": "1Grow - One Platform for Academies, Rentals & Events",
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "isPartOf": {
+            "@id": "https://1grow.in/#website"
+          },
+          "about": {
+            "@id": "https://1grow.in/#organization"
+          },
+          "datePublished": "2026-11-28",
+          "dateModified": "2026-11-28",
+          "breadcrumb": {
+            "@id": "https://1grow.in#breadcrumb"
+          },
+          "inLanguage": "en_IN",
+          "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": [
+              "h1",
+              "h2",
+              ".article-summary"
+            ]
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "@id": "https://1grow.in#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://1grow.in"
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "@id": "https://1grow.in/#faq",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can I use only one module?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. You can start with just Training, Rental, or Event management. Pay only for what you use. Add more modules anytime as your business grows.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is there a free trial?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Every plan comes with a 20-day free trial. You get full access to all modules. No credit card needed. No risk.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I manage multiple branches?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Multi-branch support is built in. Manage locations, staff, and inventory across all branches from one dashboard. Owners see the full picture at a glance.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do you support mobile devices?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "1Grow works on any device. Your team can manage attendance, bookings, payments, and tasks from phones, tablets, or desktops. The full app is mobile-friendly.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is my data secure?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Your data is safe with role-based access, audit logs, and encryption at rest and in transit. Each business stays fully separate with true multi-tenant isolation.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What is an ERP and why do I need one?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "ERP stands for Enterprise Resource Planning. It is software that connects all parts of your business - students, inventory, billing, and reports - in one place. Instead of jumping between WhatsApp, Excel, and registers, you manage everything from one dashboard.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How is 1Grow different from using WhatsApp and Excel?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "WhatsApp and Excel are not built for business operations. With 1Grow, you get auto fee reminders, real-time inventory, attendance tracking, and live reports. No manual data entry. No lost messages. Everything is in one place.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What industries does 1Grow serve?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "1Grow is built for three key industries: Training Institutes (music schools, dance studios, tuition centers, coaching classes), Rental Businesses (equipment, vehicles, venues, party supplies), and Event Companies (wedding planners, corporate events, cultural programs). Each industry gets tailored workflows and features.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How much does 1Grow cost?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "1Grow offers transparent pricing starting at ₹999/month for the Starter plan. The Business plan at ₹1,899/month includes all modules and priority support. Enterprise plans with custom features are available on request. All plans include a 20-day free trial.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I migrate from my existing software?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. 1Grow supports data import from Excel/CSV files and can integrate with your existing tools. Our onboarding team provides free data migration assistance to ensure a smooth transition with zero data loss.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Does 1Grow support multiple languages?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. 1Grow supports English, Tamil, and Hindi. Your team and customers can use the platform in their preferred language. Additional languages are planned for future releases.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I try 1Grow before paying?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Start with a 20-day free trial. You get full access to every feature. Invite your team. Import your data. If it works for you, choose a plan. If not, no charge.",
+                "upvoteCount": 0
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How does fee collection work?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The platform automates fee collection with WhatsApp payment links, email reminders, and SMS notifications. Students and parents receive payment requests automatically, and receipts are generated instantly upon payment confirmation.",
+                "upvoteCount": 0
+              }
+            }
+          ],
+          "inLanguage": "en_IN",
+          "about": {
+            "@id": "https://1grow.in/#organization"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          "name": "Get started with 1Grow",
+          "description": "Follow these steps to set up your business on 1Grow and start managing operations from one platform.",
+          "totalTime": "PT30M",
+          "step": [
+            {
+              "@type": "HowToStep",
+              "position": 1,
+              "name": "Create Account",
+              "text": "Sign up in seconds with a 20-day free trial. No credit card required and no commitment."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 2,
+              "name": "Set Up Your Business",
+              "text": "Add your branches, staff members, and customize branding to match your business identity."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 3,
+              "name": "Import Your Data",
+              "text": "Add customers, students, inventory items, events, or migrate your existing records seamlessly."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 4,
+              "name": "Manage Daily Operations",
+              "text": "Track attendance, collect fees, send notifications, and manage teams - all automated."
+            },
+            {
+              "@type": "HowToStep",
+              "position": 5,
+              "name": "Grow Your Business",
+              "text": "Leverage analytics dashboards, revenue reports, and smart insights to drive growth."
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "1Grow",
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "operatingSystem": "Web, Android, iOS",
+          "applicationCategory": "BusinessApplication",
+          "image": "https://1grow.in/meta.jpg",
+          "brand": {
+            "@type": "Brand",
+            "name": "1Grow"
+          },
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": 4.8,
+            "bestRating": 5,
+            "worstRating": 1,
+            "reviewCount": 120
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "999",
+            "priceCurrency": "INR",
+            "priceValidUntil": "2027-11-28",
+            "validFrom": "2026-11-28",
+            "availability": "https://schema.org/PreOrder",
+            "url": "https://1grow.in/pricing",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {
+              "@type": "Organization",
+              "name": "NexGenAds Technologies Pvt Ltd"
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 30,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/FreeReturn"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "INR"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": "1Grow Business Plan",
+          "description": "Multi-module SaaS ERP for training institutes, rental businesses, and event companies.",
+          "category": "BusinessApplication",
+          "image": "https://1grow.in/meta.jpg",
+          "brand": {
+            "@type": "Brand",
+            "name": "1Grow"
+          },
+          "sku": "1GROW-BUSINESS",
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": 4.8,
+            "bestRating": 5,
+            "worstRating": 1,
+            "reviewCount": 120
+          },
+          "review": {
+            "@type": "Review",
+            "author": {
+              "@type": "Person",
+              "name": "Verified User"
+            },
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": 4.8,
+              "bestRating": 5,
+              "worstRating": 1
+            },
+            "reviewBody": "1Grow Business Plan is an excellent SaaS ERP for Indian businesses."
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1899,
+            "priceCurrency": "INR",
+            "availability": "https://schema.org/PreOrder",
+            "url": "https://1grow.in/pricing",
+            "priceValidUntil": "2027-11-28",
+            "validFrom": "2026-11-28",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {
+              "@type": "Organization",
+              "name": "NexGenAds Technologies Pvt Ltd"
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 30,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/FreeReturn"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "INR"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "hrefCount": 94,
+  "hrefs": [
+    "/dashboard-preview.svg",
+    "https://vercel.live",
+    "/dashboard-preview.svg",
+    "/manifest.json",
+    "https://1grow.in",
+    "/logo.png",
+    "/logo.png",
+    "/logo.png",
+    "/",
+    "/solutions",
+    "/features",
+    "/use-cases",
+    "/tutorials",
+    "/pricing",
+    "/blog",
+    "/wishlist",
+    "/",
+    "/wishlist",
+    "#how-it-works",
+    "#platform",
+    "#platform-training",
+    "#platform-rental",
+    "#platform-event",
+    "#platform-billing",
+    "#platform-inventory",
+    "#platform-analytics",
+    "/solutions#dance-academy",
+    "/solutions#rental-business",
+    "/solutions#event-company",
+    "/features/fee-collection",
+    "/features",
+    "/features",
+    "#mobile-card-training",
+    "#mobile-card-rental",
+    "#mobile-card-event",
+    "#mobile-card-billing",
+    "#mobile-card-inventory",
+    "#mobile-card-analytics",
+    "/solutions#dance-academy",
+    "/solutions#rental-business",
+    "/solutions#event-company",
+    "/features/fee-collection",
+    "/features",
+    "/features",
+    "/solutions#dance-academy",
+    "/solutions#music-school",
+    "/solutions#swimming-academy",
+    "/solutions#martial-arts",
+    "/solutions#yoga-studio",
+    "/solutions#tuition-centre",
+    "/solutions#rental-business",
+    "/solutions#event-company",
+    "/solutions#wedding-planner",
+    "/solutions#photography-studio",
+    "#df-shadow",
+    "/wishlist",
+    "/wishlist",
+    "/wishlist",
+    "/wishlist",
+    "/blog/replacing-spreadsheets-with-saas-erp",
+    "/blog/multi-branch-rental-business-management",
+    "/blog/event-management-budget-tracking",
+    "/blog",
+    "https://wa.me/919566372450",
+    "/features",
+    "/pricing",
+    "/features/mobile-app",
+    "/features/multi-tenant-architecture",
+    "/blog/save-10-hours-weekly-single-erp",
+    "/solutions",
+    "/pricing",
+    "/tutorials",
+    "/features/fee-collection",
+    "/wishlist",
+    "https://wa.me/919566372450",
+    "/",
+    "/about",
+    "/use-cases",
+    "/blog",
+    "/demo",
+    "/features",
+    "/solutions",
+    "/pricing",
+    "/solutions",
+    "/blog",
+    "/tutorials",
+    "/contact",
+    "/terms-and-conditions",
+    "/",
+    "https://wa.me/919566372450",
+    "#",
+    "/privacy-policy",
+    "/terms-and-conditions",
+    "/refund-policy"
+  ],
+  "textLength": 19045,
+  "textSample": "1Grow - One Platform for Academies, Rentals &amp; Events 1 Grow Solutions Features Use Cases Tutorials Pricing Blog Join Wishlist 1 Grow 1Grow - One Platform for Academies, Rentals and Events 1Grow is a cloud ERP that helps training institutes, rental businesses, and event companies manage leads, operations, teams, payments, and analytics from one dashboard. Replace WhatsApp, Excel, and paper registers with automation. Get a 20-day free trial. No credit card required. Training Management Manage "
+}

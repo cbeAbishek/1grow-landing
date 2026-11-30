@@ -1,0 +1,315 @@
+[
+  {
+    "href": "/",
+    "targetRoute": "/",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "components/site-header.tsx"
+    ]
+  },
+  {
+    "href": "/about",
+    "targetRoute": "/about",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/accessibility-statement",
+    "targetRoute": "/accessibility-statement",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/blog",
+    "targetRoute": "/blog",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/blog/multi-branch-rental-business-management",
+    "targetRoute": "/blog/multi-branch-rental-business-management",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/blog/replacing-spreadsheets-with-saas-erp",
+    "targetRoute": "/blog/replacing-spreadsheets-with-saas-erp",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/blog/save-10-hours-weekly-single-erp",
+    "targetRoute": "/blog/save-10-hours-weekly-single-erp",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/code-of-conduct",
+    "targetRoute": "/code-of-conduct",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/community-guidelines",
+    "targetRoute": "/community-guidelines",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/contact",
+    "targetRoute": "/contact",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/cookie-policy",
+    "targetRoute": "/cookie-policy",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/demo",
+    "targetRoute": "/demo",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx"
+    ]
+  },
+  {
+    "href": "/features",
+    "targetRoute": "/features",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/features/fee-collection",
+    "targetRoute": "/features/fee-collection",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/features/mobile-app",
+    "targetRoute": "/features/mobile-app",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/features/multi-tenant-architecture",
+    "targetRoute": "/features/multi-tenant-architecture",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/pricing",
+    "targetRoute": "/pricing",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/privacy-policy",
+    "targetRoute": "/privacy-policy",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/refund-policy",
+    "targetRoute": "/refund-policy",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions",
+    "targetRoute": "/solutions",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "components/site-header.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#dance-academy",
+    "targetRoute": "/solutions",
+    "anchor": "#dance-academy",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#event-company",
+    "targetRoute": "/solutions",
+    "anchor": "#event-company",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#martial-arts",
+    "targetRoute": "/solutions",
+    "anchor": "#martial-arts",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#music-school",
+    "targetRoute": "/solutions",
+    "anchor": "#music-school",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#photography-studio",
+    "targetRoute": "/solutions",
+    "anchor": "#photography-studio",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#rental-business",
+    "targetRoute": "/solutions",
+    "anchor": "#rental-business",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#swimming-academy",
+    "targetRoute": "/solutions",
+    "anchor": "#swimming-academy",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#tuition-centre",
+    "targetRoute": "/solutions",
+    "anchor": "#tuition-centre",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#wedding-planner",
+    "targetRoute": "/solutions",
+    "anchor": "#wedding-planner",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/solutions#yoga-studio",
+    "targetRoute": "/solutions",
+    "anchor": "#yoga-studio",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/terms-and-conditions",
+    "targetRoute": "/terms-and-conditions",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/tutorials",
+    "targetRoute": "/tutorials",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/tutorials/getting-started-with-1Grow",
+    "targetRoute": "/tutorials/getting-started-with-1Grow",
+    "anchor": "—",
+    "sources": [
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/use-cases",
+    "targetRoute": "/use-cases",
+    "anchor": "—",
+    "sources": [
+      "components/site-footer.tsx",
+      "content/landing.ts"
+    ]
+  },
+  {
+    "href": "/wishlist",
+    "targetRoute": "/wishlist",
+    "anchor": "—",
+    "sources": [
+      "components/landing/hero/HeroHeadline.tsx",
+      "components/sections/final-cta.tsx",
+      "components/sections/modules.tsx",
+      "components/sections/pricing.tsx",
+      "components/site-header.tsx"
+    ]
+  },
+  {
+    "href": "#",
+    "targetRoute": "/",
+    "anchor": "#",
+    "sources": [
+      "components/site-footer.tsx"
+    ]
+  },
+  {
+    "href": "#how-it-works",
+    "targetRoute": "/",
+    "anchor": "#how-it-works",
+    "sources": [
+      "components/landing/hero/HeroHeadline.tsx"
+    ]
+  }
+]

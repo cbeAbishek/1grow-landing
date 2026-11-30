@@ -1,28 +1,35 @@
-import Image from 'next/image'
-import { cn } from '@/lib/utils'
+import React from 'react'
+import { AnimatedLogo, AnimatedLogoProps } from './animated-logo'
+import { LogoMark, LogoAnimationMode, LogoMarkProps } from './logo-mark'
+
+export interface LogoProps extends AnimatedLogoProps {}
 
 export function Logo({
   className,
+  markClassName,
+  size = 40,
   showWordmark = true,
-}: {
-  className?: string
-  showWordmark?: boolean
-}) {
+  animated = true,
+  mode = 'loop',
+  repeat = true,
+  tagline,
+  label = '1Grow',
+}: LogoProps) {
   return (
-    <span className={cn('flex items-center gap-3', className)}>
-      <Image
-        src="/logo.png"
-        alt="1Grow"
-        className="h-10 w-10 rounded-xl object-contain"
-        width={40}
-        height={40}
-        priority
-      />
-      {showWordmark && (
-        <span className="font-heading text-xl font-bold tracking-tight">
-          1<span className="text-gradient">Grow</span>
-        </span>
-      )}
-    </span>
+    <AnimatedLogo
+      className={className}
+      markClassName={markClassName}
+      size={size}
+      showWordmark={showWordmark}
+      animated={animated}
+      mode={mode}
+      repeat={repeat}
+      tagline={tagline}
+      label={label}
+    />
   )
 }
+
+export { AnimatedLogo, LogoMark }
+export type { LogoAnimationMode, LogoMarkProps, AnimatedLogoProps }
+export default Logo

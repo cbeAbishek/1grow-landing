@@ -1,0 +1,302 @@
+{
+  "createdAt": "2026-11-28T08:25:34.053Z",
+  "fileCount": 74,
+  "files": {
+    "app/globals.css": {
+      "sha1": "5626eac196ac0f31e807c7cc30e7c8d5829470f9",
+      "exists": true
+    },
+    "app/hero-platform.css": {
+      "sha1": "3157b77f767bc0a39dc84920f8fd638c17b6b922",
+      "exists": true
+    },
+    "app/layout.tsx": {
+      "sha1": "7d55d42df58f5900db304b99d228de2b14772618",
+      "exists": true
+    },
+    "app/not-found.tsx": {
+      "sha1": "ea827cc336356a872cebed6a3abb0b54e7c8d838",
+      "exists": true
+    },
+    "app/page.tsx": {
+      "sha1": "a0f441a6ab48247460f9d481fbbb15f0de6cc6cb",
+      "exists": true
+    },
+    "app/pricing/page.tsx": {
+      "sha1": "df9bb1ad8b84fb181730e3d7a995a91c2f2fe02b",
+      "exists": true
+    },
+    "app/robots.ts": {
+      "sha1": "ed53c689fea80b2e9cb61f52851bf4dc3d3e6250",
+      "exists": true
+    },
+    "app/sitemap.ts": {
+      "sha1": "f6559c98a5355160f42c237137e354d00368b335",
+      "exists": true
+    },
+    "app/tokens.css": {
+      "sha1": "28a06d6292a7a3f481170670167ff69bc194b42a",
+      "exists": true
+    },
+    "components/landing/hero/FloatingSymbols.tsx": {
+      "sha1": "bb18cc845295b3dfbd5edf3ab70ff5b09efade1a",
+      "exists": true
+    },
+    "components/landing/hero/HeroHeadline.tsx": {
+      "sha1": "b504841fe457a2c67321792945c27c24a78277ed",
+      "exists": true
+    },
+    "components/landing/hero/HeroShell.tsx": {
+      "sha1": "b12b37103e8b7530950a69b89ff692eff779cc9b",
+      "exists": true
+    },
+    "components/landing/hero/ModuleMarquee.tsx": {
+      "sha1": "ef3c3710b24391ab60756a447e7831e88bf14add",
+      "exists": true
+    },
+    "components/landing/hero/ShowcasePanel.tsx": {
+      "sha1": "4367aeb04980a0731f46dc1004b6db59a57c2652",
+      "exists": true
+    },
+    "components/landing/hero/screens/ShowcaseScreens.tsx": {
+      "sha1": "ddc9e9d487427d6b0d9ee227e8e4442c90ae8bda",
+      "exists": true
+    },
+    "components/landing/hero/symbols/SymbolDefs.tsx": {
+      "sha1": "af837d4101c2c5458a9eca45f363389955af7062",
+      "exists": true
+    },
+    "components/landing/hero/symbols/SymbolSet.tsx": {
+      "sha1": "5e8639a02f7020a598272dd3c2dc5ebd6b36988d",
+      "exists": true
+    },
+    "components/landing/industry/IndustryCard.tsx": {
+      "sha1": "3a4d69b7ee3ad86ce5aa154e0c4b42b5904ff8f3",
+      "exists": true
+    },
+    "components/landing/industry/IndustryIllustrations.tsx": {
+      "sha1": "cfde31f5c7065d2a5120536540280237736dbdb0",
+      "exists": true
+    },
+    "components/landing/industry/IndustryStage.tsx": {
+      "sha1": "2e00da40636c7890e70256bfee4de4cf25b26e9a",
+      "exists": true
+    },
+    "components/landing/industry/stageConfig.ts": {
+      "sha1": "c476e84d806a329f755e4b0b4528186e3d36fb48",
+      "exists": true
+    },
+    "components/landing/platform/PlatformSection.tsx": {
+      "sha1": "cf87968be654cd54cbee016513773f49825da21f",
+      "exists": true
+    },
+    "components/landing/platform/StackCard.tsx": {
+      "sha1": "7c0fcdda019618b768f4ea08ba6a81660758b8a9",
+      "exists": true
+    },
+    "components/landing/platform/StackNav.tsx": {
+      "sha1": "18140af800565af9fcf1a97b1368f589640943ec",
+      "exists": true
+    },
+    "components/landing/platform/art/GlossyWordmark.tsx": {
+      "sha1": "08f8ddf6162e14fe3d7a822a583fe189b5c37c3a",
+      "exists": true
+    },
+    "components/landing/platform/art/HeroArt.tsx": {
+      "sha1": "3e40dbf514fc32ff40135d73e659e42598d3eec2",
+      "exists": true
+    },
+    "components/landing/platform/art/TileIcon.tsx": {
+      "sha1": "e6bba4300137e62263b4f97e4ceb779d44e1d67e",
+      "exists": true
+    },
+    "components/landing/platform/art/heroArtConfig.ts": {
+      "sha1": "fa2e7ff30b9ac738d8428e179671bedea10d48b3",
+      "exists": true
+    },
+    "components/landing/platform/stackConfig.ts": {
+      "sha1": "7e8120a6098331d082d17f4b06673d93c8bcf016",
+      "exists": true
+    },
+    "components/layout/container.tsx": {
+      "sha1": "86dab99736a1399e88e79ca4664a4709e4a7051b",
+      "exists": true
+    },
+    "components/layout/reference-wave.tsx": {
+      "sha1": "f898b812075c802a710352e7da9cc8056da6eeba",
+      "exists": true
+    },
+    "components/layout/section-head.tsx": {
+      "sha1": "d8dd39f4444834ee141dbcc066a9032a43ba3c3e",
+      "exists": true
+    },
+    "components/logo.tsx": {
+      "sha1": "902b17dd4ac3270779db62c45138e223b5c79c30",
+      "exists": true
+    },
+    "components/motion/motion-provider.tsx": {
+      "sha1": "6e73b014cdad39666d9f0638e4a51f4cf98d4ae3",
+      "exists": true
+    },
+    "components/motion/reveal.tsx": {
+      "sha1": "0cb57e7b3acbac352731eac19e068fc65d92b260",
+      "exists": true
+    },
+    "components/persona/persona-avatar.tsx": {
+      "sha1": "0a17ba4277882096eecdec747f6eb718efe6312f",
+      "exists": true
+    },
+    "components/reveal.tsx": {
+      "sha1": "9fc99303a0af8ac788318307de2c75a5585a8e28",
+      "exists": true
+    },
+    "components/section-heading.tsx": {
+      "sha1": "af8266fcb9686e8577b7461b2222b2358160f8a1",
+      "exists": true
+    },
+    "components/sections/faq.tsx": {
+      "sha1": "0fc3640cec1cdd040afde9514c3bef0f65def2fc",
+      "exists": true
+    },
+    "components/sections/faq/FaqAccordionItem.tsx": {
+      "sha1": "17a82c695972a5ea9afa8a38588863918332f96b",
+      "exists": true
+    },
+    "components/sections/faq/FaqHelpCard.tsx": {
+      "sha1": "04077026f7b619357773e2a39d3a2856bf9c8198",
+      "exists": true
+    },
+    "components/sections/final-cta.tsx": {
+      "sha1": "83ebf30960fbe9c47e64f5f5fc745389e7700a09",
+      "exists": true
+    },
+    "components/sections/hero.tsx": {
+      "sha1": "072485b825c67a5825de8b844e58b1a19972a767",
+      "exists": true
+    },
+    "components/sections/how-it-works.tsx": {
+      "sha1": "32a1a036ec0d091b43869bfa0122ed75faf5ca3b",
+      "exists": true
+    },
+    "components/sections/how-it-works/StepCard.tsx": {
+      "sha1": "466f221facd12db23b37b175645bf59bb6cc956e",
+      "exists": true
+    },
+    "components/sections/how-it-works/StepsBackgroundDecor.tsx": {
+      "sha1": "9dac786a40187cc790bc61b566c46d05feb334a5",
+      "exists": true
+    },
+    "components/sections/how-it-works/StepsHeader.tsx": {
+      "sha1": "d6fa5199ced64efa0e9ba091cc77ddda3caf78bb",
+      "exists": true
+    },
+    "components/sections/how-it-works/StepsThread.tsx": {
+      "sha1": "27cf7a6a23d88b89c8d75fd5ba6b262efe567e05",
+      "exists": true
+    },
+    "components/sections/how-it-works/stepsConfig.ts": {
+      "sha1": "379563357660e2d701b1ea68722f5cf1e3d80f69",
+      "exists": true
+    },
+    "components/sections/latest-blogs.tsx": {
+      "sha1": "b79ac4dadcdbcfcd6fe3cffd0a8f3b01855bcb20",
+      "exists": true
+    },
+    "components/sections/pricing-preview.tsx": {
+      "sha1": "4b27d6c0739f7bdddbe6b83b23bec80de25b7734",
+      "exists": true
+    },
+    "components/sections/pricing.tsx": {
+      "sha1": "557e3cbc8abaf25ba616cebce427035926abcfea",
+      "exists": true
+    },
+    "components/sections/problems-we-solve.tsx": {
+      "sha1": "8b52af3848f9a837e2445fbf64b6a2d000950306",
+      "exists": true
+    },
+    "components/sections/scale-agent-card.tsx": {
+      "sha1": "deb4915e8073523a8d71f63e69e0fb9a124e2330",
+      "exists": true
+    },
+    "components/sections/solo-agent-card.tsx": {
+      "sha1": "ac532562bba37fef8f092d2912aa5ec0fec2500d",
+      "exists": true
+    },
+    "components/sections/who-is-this-for.tsx": {
+      "sha1": "33ec9677b1e4e51ca0b0ee04b5852ec6f16f7f18",
+      "exists": true
+    },
+    "components/sections/why-choose-us.tsx": {
+      "sha1": "d95dc4d6f06ec8150e6e69fb2224b7643069aac0",
+      "exists": true
+    },
+    "components/sections/why-choose-us/WhyUsBento.tsx": {
+      "sha1": "57f2112b9b6350af99cec480d61de3662c7a02a6",
+      "exists": true
+    },
+    "components/sections/why-choose-us/WhyUsCard.tsx": {
+      "sha1": "2cde99e2200d54449c538946eb93a7bcb87a4fa6",
+      "exists": true
+    },
+    "components/sections/why-choose-us/WhyUsIllustrations.tsx": {
+      "sha1": "d9bc174960b91111d0314affb8681a282321696f",
+      "exists": true
+    },
+    "components/site-footer.tsx": {
+      "sha1": "7e6e463a9f39e6e4341d27195897b4b30affa6ec",
+      "exists": true
+    },
+    "components/site-header.tsx": {
+      "sha1": "d824f52c33fbec871f6e5d9a59d6f820834888f2",
+      "exists": true
+    },
+    "components/theme-provider.tsx": {
+      "sha1": "e0bf272395ab849fe3682b6dbc243185f7507df3",
+      "exists": true
+    },
+    "components/ui/WaveDivider.tsx": {
+      "sha1": "cdad3cdd0f7320e66abe568c5f08b79ea26130d9",
+      "exists": true
+    },
+    "components/ui/action-button.tsx": {
+      "sha1": "166108a967eecbdce2791b91da14e985d3a898d5",
+      "exists": true
+    },
+    "content/landing.ts": {
+      "sha1": "593f75bd6816bbcb31dd365e1c4d3acf3618e6e7",
+      "exists": true
+    },
+    "content/platform.ts": {
+      "sha1": "3673292a7fc83171c2c20d8e165bf32b4cdeb6ea",
+      "exists": true
+    },
+    "data/persona-face.ts": {
+      "sha1": "09dc766be4068e1f56d0f9bac15c6608325944e0",
+      "exists": true
+    },
+    "data/pricing.ts": {
+      "sha1": "cdf1138fdcb5c2e743d80057617a859157b80144",
+      "exists": true
+    },
+    "lib/seo-config.ts": {
+      "sha1": "46ed13db63c14ccc71c3e399078e24b47c48229b",
+      "exists": true
+    },
+    "lib/seo.ts": {
+      "sha1": "dff8bb3ce48aee3ed00b87070d963a71a280849b",
+      "exists": true
+    },
+    "lib/utils.ts": {
+      "sha1": "6ed53d5424edcf4412ed2f5a33953fb00d1b34f6",
+      "exists": true
+    },
+    "next.config.mjs": {
+      "sha1": "5da035ff07cf360cb58fdfc2712365b88ea62dc4",
+      "exists": true
+    },
+    "postcss.config.mjs": {
+      "sha1": "8bc8c94648c8732e1890d7d4c14370a82b8d98d9",
+      "exists": true
+    }
+  }
+}

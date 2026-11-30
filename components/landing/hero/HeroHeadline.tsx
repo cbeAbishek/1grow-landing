@@ -5,6 +5,7 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 import { Check, Heart } from 'lucide-react'
 import Link from 'next/link'
 import { heroData } from '@/content/landing'
+import { AnimatedLogo } from '@/components/logo'
 
 export function HeroHeadline() {
   const { scrollY } = useScroll()
@@ -19,6 +20,12 @@ export function HeroHeadline() {
       style={{ y, opacity }}
       className="mx-auto max-w-[1240px] px-5 sm:px-8 text-center"
     >
+      {/* Eyebrow Pill with Animated 1Grow Logo Mark */}
+      <div className="inline-flex items-center gap-2 rounded-full bg-white/75 dark:bg-white/10 px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--heading)] border border-[rgba(1,118,211,0.16)] shadow-xs backdrop-blur-sm mb-4">
+        <AnimatedLogo size={18} showWordmark={false} animated mode="loop" label="1Grow official logo mark" />
+        <span>{heroData.eyebrow}</span>
+      </div>
+
       {/* H1 with SSR-split word spans for instant LCP safe reveal (§4.2) */}
       <h1
         id="hero-heading"
