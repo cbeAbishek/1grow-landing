@@ -1,0 +1,291 @@
+{
+  "consoleErrors": [
+    "/ (1920 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (1920 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (1920 light) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (1920 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (1920 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (1920 dark) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (1440 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (1440 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (1440 light) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (1440 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (1440 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (1440 dark) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (1024 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (1024 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (1024 light) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (1024 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (1024 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (1024 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/ (1024 dark) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (768 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/ (768 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (768 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (768 light) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (768 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (768 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (768 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/ (768 dark) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (390 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (390 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (390 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/ (390 light) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/ (390 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/ (390 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/ (390 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/ (390 dark) pageerror: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.",
+    "/pricing (1920 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (1920 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (1920 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (1920 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (1920 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (1920 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (1440 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (1440 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (1440 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (1440 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (1440 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (1440 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (1024 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (1024 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (1024 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (1024 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (1024 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (1024 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (768 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (768 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (768 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (768 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (768 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (768 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (390 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (390 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (390 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/pricing (390 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/pricing (390 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/pricing (390 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (1920 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (1920 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (1920 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (1920 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (1920 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (1920 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (1440 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (1440 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (1440 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (1440 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (1440 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (1440 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (1024 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (1024 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (1024 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (1024 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (1024 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (1024 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (768 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (768 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (768 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (768 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (768 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (768 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (390 light): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (390 light): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (390 light): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT",
+    "/blog (390 dark): Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "/blog (390 dark): Refused to execute script from 'http://127.0.0.1:5055/_vercel/insights/script.js' because its MIME type ('text/html') is not executable, and strict MIME type checking is enabled.",
+    "/blog (390 dark): Failed to load resource: net::ERR_BLOCKED_BY_CLIENT"
+  ],
+  "runtimeChecks": {
+    "/": {
+      "overflow": {
+        "1920_light": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920
+        },
+        "1920_dark": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920
+        },
+        "1440_light": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "1440_dark": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "1024_light": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024
+        },
+        "1024_dark": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024
+        },
+        "768_light": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        },
+        "768_dark": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        },
+        "390_light": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "390_dark": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        }
+      },
+      "functional": {}
+    },
+    "/pricing": {
+      "overflow": {
+        "1920_light": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920
+        },
+        "1920_dark": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920
+        },
+        "1440_light": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "1440_dark": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "1024_light": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024
+        },
+        "1024_dark": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024
+        },
+        "768_light": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        },
+        "768_dark": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        },
+        "390_light": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "390_dark": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        }
+      },
+      "functional": {}
+    },
+    "/blog": {
+      "overflow": {
+        "1920_light": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920
+        },
+        "1920_dark": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920
+        },
+        "1440_light": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "1440_dark": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440
+        },
+        "1024_light": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024
+        },
+        "1024_dark": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024
+        },
+        "768_light": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        },
+        "768_dark": {
+          "scrollWidth": 768,
+          "innerWidth": 768
+        },
+        "390_light": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        },
+        "390_dark": {
+          "scrollWidth": 390,
+          "innerWidth": 390
+        }
+      },
+      "functional": {
+        "h1": "Blog",
+        "breadcrumb": [
+          "Home",
+          "Blog"
+        ],
+        "placeholder": "Search articles...",
+        "cardLinkCount": 10,
+        "cardLinks": [
+          {
+            "href": "/blog/save-10-hours-weekly-single-erp",
+            "text": "FeaturedHow Multi-Business Owners Save 10+ Hours Weekly with a Single ERP SystemRunning multiple businesses means juggli"
+          },
+          {
+            "href": "/blog/save-10-hours-weekly-single-erp",
+            "text": "Industry InsightsHow Multi-Business Owners Save 10+ Hours Weekly with a Single ERP SystemRunning multiple businesses mea"
+          },
+          {
+            "href": "/blog/5-automations-day-one-1grow",
+            "text": "Product Updates5 Real Workflows You Can Automate on Day One with 1GrowStop doing repetitive tasks manually. Here are fiv"
+          },
+          {
+            "href": "/blog/launch-checklist-multi-business-owners",
+            "text": "How-To GuidesLaunch Checklist for Small Multi-Business Owners (Tamil Version)A downloadable bilingual checklist in Tamil"
+          },
+          {
+            "href": "/blog/case-study-coimbatore-training-institute-admin-costs",
+            "text": "Case StudiesCase Study: How a Coimbatore Training Institute Cut Admin Costs by 30%A real-world case study showing how a "
+          },
+          {
+            "href": "/blog/pricing-explained-right-plan-multi-branch",
+            "text": "Industry InsightsPricing Explained: How to Choose the Right Plan for Multi-Branch BusinessesUnderstanding SaaS pricing v"
+          },
+          {
+            "href": "/blog/payroll-compliance-basics-tamil-nadu",
+            "text": "How-To GuidesPayroll & Compliance Basics for Regional Businesses (Tamil Nadu Focus)Overview of payroll components, Tamil"
+          },
+          {
+            "href": "/blog/7-mistakes-scaling-operations",
+            "text": "Industry Insights7 Mistakes Multi-Business Owners Make When Scaling Operations (and How to Avoid Them)From no single sou"
+          },
+          {
+            "href": "/blog/integrations-pos-payments-accounting",
+            "text": "Industry InsightsIntegrations That Matter: POS, Payments, and Accounting for Local StoresWhich integrations deliver the "
+          },
+          {
+            "href": "/blog/paper-to-product-migration-checklist",
+            "text": "How-To GuidesFrom Paper to Product: A Step-by-Step Migration ChecklistPractical migration steps from paper-based systems"
+          }
+        ],
+        "searchResultsForERP": [
+          "/blog/save-10-hours-weekly-single-erp",
+          "/blog/payroll-compliance-basics-tamil-nadu",
+          "/blog/replacing-spreadsheets-with-saas-erp"
+        ]
+      }
+    }
+  }
+}
