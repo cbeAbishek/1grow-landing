@@ -5,14 +5,48 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { USE_CASES_ASSETS } from "@/data/useCases";
 
+export type MascotArtVariant = "usecases" | "features" | "tutorials";
+
+const MASCOT_VARIANTS = {
+  usecases: USE_CASES_ASSETS.mascot,
+  features: {
+    src: "/assert/mascot-scale.png",
+    width: 1312,
+    height: 1199,
+    bbox: { x: 295, y: 52, w: 921, h: 1089 },
+    includesWindowCards: false,
+    placement: {
+      centerXCqw: 25,
+      visibleHeightCqw: 42,
+      visibleBottomCqw: 39.37,
+    },
+  },
+  tutorials: {
+    src: "/assert/mascot-solo.png",
+    width: 1312,
+    height: 1199,
+    bbox: { x: 190, y: 78, w: 1041, h: 989 },
+    includesWindowCards: false,
+    placement: {
+      centerXCqw: 25,
+      visibleHeightCqw: 42,
+      visibleBottomCqw: 39.37,
+    },
+  },
+} as const;
+
 /**
- * Use Cases hero mascot composition built around `/assert/mascot-usecase.png`.
+ * Hero mascot composition built around the 1Grow mascot assets.
  * Sizes and places the mascot from its measured opaque bbox (alpha > 8) inside
  * a 2.54:1 CSS container, paired with floating app-window cards and sparks.
  */
-export function UseCasesMascotArt() {
+export function UseCasesMascotArt({
+  variant = "usecases",
+}: {
+  variant?: MascotArtVariant;
+} = {}) {
   const reducedMotion = Boolean(useReducedMotion());
-  const { mascot } = USE_CASES_ASSETS;
+  const mascot = MASCOT_VARIANTS[variant];
 
   const mascotBox = useMemo(() => {
     const { bbox, width, height, placement } = mascot;
@@ -174,7 +208,7 @@ export function UseCasesMascotArt() {
           className="relative h-full w-full"
         >
           {/* Three orange spark dashes near the mascot's raised thumbs-up hand */}
-          {!mascot.includesWindowCards && (
+          {!mascot.includesWindowCards && variant === "usecases" && (
             <svg
               viewBox="0 0 48 48"
               fill="none"
