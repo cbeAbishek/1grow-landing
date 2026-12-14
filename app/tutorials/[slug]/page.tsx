@@ -1,65 +1,59 @@
-import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
-import { Clock, ChevronRight, ArrowLeft, ArrowRight, BookOpen, Tag } from 'lucide-react'
-import { SiteHeader } from '@/components/site-header'
-import { SiteFooter } from '@/components/site-footer'
-import { ContentLayout } from '@/components/content/content-layout'
-import { CodeBlock } from '@/components/content/code-block'
-import { SocialShare } from '@/components/content/social-share'
-import { RelatedPosts } from '@/components/content/related-posts'
-import { getTutorial, getAllTutorials, extractToc } from '@/lib/content'
-import { generateMetadata as genMeta, webpageSchema, breadcrumbSchema, howToSchema, renderJsonLd } from '@/lib/seo'
-import { siteConfig } from '@/lib/seo-config'
-import { cn } from '@/lib/utils'
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CheckCircle2, Tag } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { CodeBlock } from "@/components/content/code-block";
+import { RelatedPosts } from "@/components/content/related-posts";
+import { TutorialDetailHero } from "@/components/tutorials/TutorialDetailHero";
+import { PeachBackdrop } from "@/components/features/PeachBackdrop";
+import { getTutorial, getAllTutorials } from "@/lib/content";
+import {
+  generateMetadata as genMeta,
+  webpageSchema,
+  breadcrumbSchema,
+  howToSchema,
+  renderJsonLd,
+} from "@/lib/seo";
+import { siteConfig } from "@/lib/seo-config";
+import "@/components/use-cases/use-cases.css";
 
 export async function generateMetadata({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
-  const { slug } = await params
-  const tutorial = getTutorial(slug)
-  if (!tutorial) return {}
+  const { slug } = await params;
+  const tutorial = getTutorial(slug);
+  if (!tutorial) return {};
 
   return genMeta({
     title: `${tutorial.title} - Step-by-Step Guide`,
     description: tutorial.description,
     url: `${siteConfig.url}/tutorials/${tutorial.slug}`,
-    type: 'article',
-  })
+    type: "article",
+  });
 }
 
 export async function generateStaticParams() {
-  return getAllTutorials().map((t) => ({ slug: t.slug }))
-}
-
-const difficultyColors = {
-  beginner: 'bg-success/10 text-success border-success/20',
-  intermediate: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
-  advanced: 'bg-destructive/10 text-destructive border-destructive/20',
+  return getAllTutorials().map((t) => ({ slug: t.slug }));
 }
 
 export default async function TutorialDetailPage({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params
-  const tutorial = getTutorial(slug)
-  if (!tutorial) notFound()
+  const { slug } = await params;
+  const tutorial = getTutorial(slug);
+  if (!tutorial) notFound();
 
-  const allTutorials = getAllTutorials()
+  const allTutorials = getAllTutorials();
   const related = allTutorials
     .filter((t) => t.slug !== tutorial.slug && t.category === tutorial.category)
-    .slice(0, 3)
+    .slice(0, 3);
 
-  const toc = tutorial.steps.map((s, i) => ({
-    id: `step-${i + 1}`,
-    title: `Step ${i + 1}: ${s.title}`,
-    level: 2 as const,
-  }))
-
-  const tutorialUrl = `${siteConfig.url}/tutorials/${tutorial.slug}`
+  const tutorialUrl = `${siteConfig.url}/tutorials/${tutorial.slug}`;
 
   const schemas = [
     webpageSchema({
@@ -67,14 +61,14 @@ export default async function TutorialDetailPage({
       description: tutorial.description,
       url: tutorialUrl,
       breadcrumbs: [
-        { name: 'Home', url: siteConfig.url },
-        { name: 'Tutorials', url: `${siteConfig.url}/tutorials` },
+        { name: "Home", url: siteConfig.url },
+        { name: "Tutorials", url: `${siteConfig.url}/tutorials` },
         { name: tutorial.title, url: tutorialUrl },
       ],
     }),
     breadcrumbSchema([
-      { name: 'Home', url: siteConfig.url },
-      { name: 'Tutorials', url: `${siteConfig.url}/tutorials` },
+      { name: "Home", url: siteConfig.url },
+      { name: "Tutorials", url: `${siteConfig.url}/tutorials` },
       { name: tutorial.title, url: tutorialUrl },
     ]),
     howToSchema({
@@ -86,83 +80,77 @@ export default async function TutorialDetailPage({
         text: s.content,
       })),
     }),
-  ]
+  ];
 
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-screen flex flex-col bg-[#FFF4EE]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: renderJsonLd({ '@context': 'https://schema.org', '@graph': schemas }) }}
+        dangerouslySetInnerHTML={{
+          __html: renderJsonLd({
+            "@context": "https://schema.org",
+            "@graph": schemas,
+          }),
+        }}
         key="tutorial-schemas"
       />
       <SiteHeader />
-      <main className="pt-28 pb-24">
-        <div className="mx-auto max-w-4xl px-4">
-          <nav className="mb-6 flex items-center gap-1.5 text-sm text-muted-foreground" aria-label="Breadcrumb">
-            <a href="/tutorials" className="hover:text-primary transition-colors">Tutorials</a>
-            <ChevronRight className="size-3.5" aria-hidden="true" />
-            <span className="text-foreground font-medium truncate">{tutorial.title}</span>
-          </nav>
 
-          <article>
-            <header className="mb-10">
-              <div className="mb-4 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
-                  <BookOpen className="size-3" aria-hidden="true" />
-                  {tutorial.category}
-                </span>
-                <span className={cn('rounded-full border px-3 py-1 text-xs font-semibold', difficultyColors[tutorial.difficulty])}>
-                  {tutorial.difficulty}
-                </span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <Clock className="size-3" aria-hidden="true" />
-                  {tutorial.estimatedTime}
-                </span>
-              </div>
-              <h1 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl md:text-[2.75rem] md:leading-tight">
-                {tutorial.title}
-              </h1>
-              <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                {tutorial.description}
-              </p>
-              <div className="mt-5 flex items-center gap-4">
-                <SocialShare
-                  title={tutorial.title}
-                  url={tutorialUrl}
-                />
-              </div>
-            </header>
+      <main className="relative isolate flex-1 overflow-x-clip bg-[#FFF4EE]">
+        <PeachBackdrop />
 
+        <div className="relative z-10 mx-auto w-full max-w-[1520px] px-4 pb-16 sm:px-8 sm:pb-20 xl:px-10 xl:pb-24">
+          <TutorialDetailHero tutorial={tutorial} tutorialUrl={tutorialUrl} />
+
+          <article className="mx-auto mt-6 max-w-4xl md:mt-8">
             {tutorial.prerequisites.length > 0 && (
-              <div className="mb-10 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
-                <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-amber-600 dark:text-amber-400">
-                  <span className="grid size-5 place-items-center rounded-md bg-amber-500/10 text-[10px]" aria-hidden="true">!</span>
+              <div className="mb-8 rounded-[24px] border border-[#F5D6B8] bg-[#FFF8F1] p-6 shadow-[0_12px_30px_-18px_rgba(150,100,70,0.22)]">
+                <h2 className="mb-3 flex items-center gap-2 font-display text-[15px] font-extrabold text-[#B45309]">
+                  <span
+                    className="grid size-6 place-items-center rounded-lg bg-[#FFE3B8] text-xs font-extrabold text-[#E8590C]"
+                    aria-hidden="true"
+                  >
+                    !
+                  </span>
                   Prerequisites
                 </h2>
-                <ul className="space-y-1.5">
+                <ul className="space-y-2">
                   {tutorial.prerequisites.map((p) => (
-                    <li key={p} className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <span className="size-1.5 shrink-0 rounded-full bg-amber-500/50" aria-hidden="true" />
-                      {p.replace(/-/g, ' ')}
+                    <li
+                      key={p}
+                      className="flex items-center gap-2.5 text-[14.5px] font-medium text-[#4B5068]"
+                    >
+                      <span
+                        className="size-1.5 shrink-0 rounded-full bg-[#FF5A1F]"
+                        aria-hidden="true"
+                      />
+                      <span className="capitalize">{p.replace(/-/g, " ")}</span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
 
-            <div className="space-y-12">
+            <div className="space-y-5">
               {tutorial.steps.map((step, i) => (
-                <section key={i} id={`step-${i + 1}`} className="scroll-mt-28">
-                  <div className="mb-5 flex items-center gap-3">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground shadow-sm">
+                <section
+                  key={i}
+                  id={`step-${i + 1}`}
+                  className="scroll-mt-28 rounded-[24px] border border-[#F3E6DE] bg-white p-6 shadow-[0_12px_30px_-18px_rgba(120,80,55,0.22)] sm:p-8"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-[14px] bg-[#FF5A1F] font-display text-base font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(255,90,31,0.65)]">
                       {i + 1}
                     </span>
-                    <h2 className="font-heading text-xl font-bold sm:text-2xl">{step.title}</h2>
+                    <h2 className="font-display text-xl font-extrabold tracking-tight text-[#15183A] sm:text-2xl">
+                      {step.title}
+                    </h2>
                   </div>
-                  <div className="ml-12 space-y-4">
-                    <div className="text-base leading-relaxed text-muted-foreground">
-                      {step.content.split('\n').map((paragraph, pi) => (
-                        <p key={pi} className={pi > 0 ? 'mt-3' : ''}>
+
+                  <div className="mt-4 space-y-4 sm:pl-[54px]">
+                    <div className="text-[15.5px] font-medium leading-[1.65] text-[#4B5068]">
+                      {step.content.split("\n").map((paragraph, pi) => (
+                        <p key={pi} className={pi > 0 ? "mt-3" : ""}>
                           {paragraph}
                         </p>
                       ))}
@@ -180,24 +168,41 @@ export default async function TutorialDetailPage({
               ))}
             </div>
 
-            <div className="mt-12 rounded-2xl border border-border bg-card p-6">
+            {/* Completion & Tags Card */}
+            <div
+              className="mt-10 rounded-[28px] border border-white p-6 shadow-[0_24px_60px_-28px_rgba(130,85,60,0.22)] sm:p-8"
+              style={{
+                background:
+                  "linear-gradient(135deg, #FFF6F1 0%, #FFEFE6 100%)",
+              }}
+            >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-sm font-semibold">
-                    {tutorial.steps.length} steps - Tutorial complete
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Have questions? Reach out on our support channels.
-                  </p>
+                <div className="flex items-start gap-3">
+                  <CheckCircle2
+                    className="mt-0.5 size-5 shrink-0 text-[#16A34A]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="font-display text-[15.5px] font-extrabold text-[#15183A]">
+                      {tutorial.steps.length} steps &mdash; Tutorial complete
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-[#4B5068]">
+                      Have questions? Reach out on our support channels.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5" role="list" aria-label="Tutorial tags">
+                <div
+                  className="flex flex-wrap gap-1.5"
+                  role="list"
+                  aria-label="Tutorial tags"
+                >
                   {tutorial.tags.map((tag) => (
                     <span
                       key={tag}
                       role="listitem"
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs text-muted-foreground"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#F3E6DE] bg-white px-3 py-1 text-xs font-semibold text-[#4B5068]"
                     >
-                      <Tag className="size-3" aria-hidden="true" />
+                      <Tag className="size-3 text-[#FF5A1F]" aria-hidden="true" />
                       {tag}
                     </span>
                   ))}
@@ -205,13 +210,20 @@ export default async function TutorialDetailPage({
               </div>
             </div>
 
-            <div className="mt-12">
-              <RelatedPosts items={related} basePath="/tutorials" type="tutorial" />
-            </div>
+            {related.length > 0 && (
+              <div className="mt-12">
+                <RelatedPosts
+                  items={related}
+                  basePath="/tutorials"
+                  type="tutorial"
+                />
+              </div>
+            )}
           </article>
         </div>
       </main>
+
       <SiteFooter />
     </div>
-  )
+  );
 }

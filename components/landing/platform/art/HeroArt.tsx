@@ -106,7 +106,9 @@ export function HeroArt({ moduleId, isActive = true }: HeroArtProps) {
               style={{
                 marginTop: isShifted ? `${staggerOffset}px` : '0px',
               }}
-              className="flex flex-col items-center group cursor-default transition-transform duration-300 hover:-translate-y-1.5"
+              className={`flex flex-col items-center group cursor-default transition-transform duration-300 hover:-translate-y-1.5 ${
+                moduleId === 'training' ? 'max-sm:w-16' : ''
+              }`}
             >
               {/* Glossy High-Contrast Tile Surface (§7.4) */}
               <div
