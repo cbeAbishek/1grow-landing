@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { USE_CASES_ASSETS } from "@/data/useCases";
 
-export type MascotArtVariant = "usecases" | "features" | "tutorials";
+export type MascotArtVariant = "usecases" | "features" | "tutorials" | "solutions" | "blog";
 
 const MASCOT_VARIANTS = {
   usecases: USE_CASES_ASSETS.mascot,
@@ -26,6 +26,30 @@ const MASCOT_VARIANTS = {
     width: 1312,
     height: 1199,
     bbox: { x: 190, y: 78, w: 1041, h: 989 },
+    includesWindowCards: false,
+    placement: {
+      centerXCqw: 25,
+      visibleHeightCqw: 42,
+      visibleBottomCqw: 39.37,
+    },
+  },
+  solutions: {
+    src: "/assert/mascot-bussines.png",
+    width: 1312,
+    height: 1199,
+    bbox: { x: 287, y: 48, w: 783, h: 1109 },
+    includesWindowCards: false,
+    placement: {
+      centerXCqw: 25,
+      visibleHeightCqw: 42,
+      visibleBottomCqw: 39.37,
+    },
+  },
+  blog: {
+    src: "/assert/mascot-blog.png",
+    width: 1024,
+    height: 1024,
+    bbox: { x: 196, y: 82, w: 627, h: 863 },
     includesWindowCards: false,
     placement: {
       centerXCqw: 25,

@@ -207,11 +207,23 @@ export function SiteFooter() {
   }, []);
 
   useEffect(() => {
+    let ticking = false;
+    let rafId = 0;
     const handleScroll = () => {
-      setShowTopBtn(window.scrollY > 800);
+      if (!ticking) {
+        rafId = window.requestAnimationFrame(() => {
+          const next = window.scrollY > 800;
+          setShowTopBtn((prev) => (prev === next ? prev : next));
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   const scrollToTop = () => {
@@ -373,7 +385,7 @@ export function SiteFooter() {
                   style={{ paddingTop: `${FOOTER_MASCOT_SPEC.pedestalPaddingTopCqw}cqw` }}
                   className="relative w-full"
                 >
-                  {/* Floating Mascot in front of pedestal ledge (z-30), never over tiles */}
+                  {/* Mascot in front of pedestal ledge (z-30), never over tiles */}
                   <motion.div
                     aria-hidden="true"
                     initial={
@@ -391,20 +403,7 @@ export function SiteFooter() {
                     }}
                     className="pointer-events-none absolute inset-x-0 top-0 z-30"
                   >
-                    <motion.div
-                      animate={shouldReduceMotion ? { y: 0 } : { y: [-3, 3] }}
-                      transition={
-                        shouldReduceMotion
-                          ? { duration: 0 }
-                          : {
-                              duration: 2.25,
-                              repeat: Infinity,
-                              repeatType: "reverse",
-                              ease: "easeInOut",
-                            }
-                      }
-                      className="relative w-full"
-                    >
+                    <div className="relative w-full">
                       <div
                         data-footer-mascot
                         style={{
@@ -425,7 +424,7 @@ export function SiteFooter() {
                           className="h-full w-full select-none object-contain"
                         />
                       </div>
-                    </motion.div>
+                    </div>
                   </motion.div>
 
                   {/* Stone Pedestal (z-10) + Ivy Cluster (z-20: in front of pedestal/tile corner, behind mascot z-30) */}
