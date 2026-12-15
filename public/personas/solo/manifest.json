@@ -1,0 +1,38 @@
+{
+  "id": "solo",
+  "width": 201,
+  "height": 396,
+  "frameCount": 16,
+  "durationMs": 1600,
+  "fps": 10,
+  "delays": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "visualCenterX": 0.5,
+  "visualTop": 0.0126,
+  "visualBottom": 0.9874,
+  "visualWidth": 0.9502,
+  "visualBoundsPx": {
+    "left": 5,
+    "top": 5,
+    "right": 195,
+    "bottom": 390,
+    "width": 191,
+    "height": 386
+  }
+}

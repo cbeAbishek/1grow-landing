@@ -1,0 +1,82 @@
+/* Use Cases interactive category explorer: CSS containers, fluid typography & pointer-safe hover */
+
+.uc-hero-art-container,
+.uc-selector-card,
+.uc-panel-left,
+.uc-item-card {
+  container-type: inline-size;
+}
+
+.uc-hero-h1 {
+  font-size: clamp(1.625rem, 6.9vw, 2.2rem);
+  line-height: 1.12;
+}
+
+@media (min-width: 768px) {
+  .uc-hero-h1 {
+    font-size: clamp(1.85rem, 3.9vw, 2.6rem);
+    line-height: 1.1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .uc-hero-h1 {
+    font-size: clamp(2.25rem, 3.3vw, 3.2rem);
+    line-height: 1.1;
+  }
+}
+
+/* Mobile horizontal scroll-snap selector rail */
+.uc-selector-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.uc-selector-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .uc-mobile-edge-fade {
+    mask-image: linear-gradient(
+      90deg,
+      #000000 0px,
+      #000000 calc(100% - 24px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000000 0px,
+      #000000 calc(100% - 24px),
+      transparent 100%
+    );
+  }
+}
+
+/* Item card arrow circle defaults */
+.uc-item-arrow-circle {
+  border-color: var(--uc-item-border);
+  color: var(--uc-item-accent);
+}
+
+/* Hover interactions strictly on fine-pointer hover devices */
+@media (hover: hover) and (pointer: fine) {
+  .uc-hover-lift:hover {
+    transform: translateY(-3px);
+  }
+
+  .uc-hover-lift:hover .uc-arrow-nudge,
+  .group:hover .uc-arrow-nudge {
+    transform: translateX(2px);
+  }
+
+  .uc-item-card:hover {
+    box-shadow: 0 16px 34px -16px rgba(120, 80, 55, 0.34);
+  }
+
+  .uc-item-card:hover .uc-item-arrow-circle {
+    background-color: var(--uc-item-accent);
+    border-color: var(--uc-item-accent);
+    color: #ffffff;
+  }
+}

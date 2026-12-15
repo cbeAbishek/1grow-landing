@@ -1,0 +1,4 @@
+/* CSS inline-size container for proportional cqw pricing wallets */
+.pricing-wallet-container {
+  container-type: inline-size;
+}

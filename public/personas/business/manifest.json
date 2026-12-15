@@ -1,0 +1,31 @@
+{
+  "id": "business",
+  "width": 337,
+  "height": 410,
+  "frameCount": 9,
+  "durationMs": 1260,
+  "fps": 7.14,
+  "delays": [
+    140,
+    140,
+    140,
+    140,
+    140,
+    140,
+    140,
+    140,
+    140
+  ],
+  "visualCenterX": 0.5,
+  "visualTop": 0.0122,
+  "visualBottom": 0.9902,
+  "visualWidth": 0.9703,
+  "visualBoundsPx": {
+    "left": 5,
+    "top": 5,
+    "right": 331,
+    "bottom": 405,
+    "width": 327,
+    "height": 401
+  }
+}

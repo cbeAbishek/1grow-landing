@@ -1,129 +1,91 @@
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { SectionHeading } from "@/components/section-heading";
-import { Reveal } from "@/components/reveal";
-import Link from "next/link";
+'use client'
 
-const faqs = [
-  {
-    q: "Can I use only one module?",
-    a: "Absolutely. Start with just Training, Rental, or Event management and pay only for what you use. You can add more modules anytime as your business grows. Each module works independently yet integrates seamlessly with billing, CRM, and analytics.",
-    link: "/features",
-    linkText: "Explore all features",
-  },
-  {
-    q: "Is there a free trial?",
-    a: "Yes - every plan starts with a 20-day free trial that includes full access to all modules. No credit card is required to get started. Experience the complete platform before making any commitment.",
-    link: "/pricing",
-    linkText: "View pricing plans",
-  },
-  {
-    q: "Can I manage multiple branches?",
-    a: "Yes. Multi-branch operations are built into the platform. Manage locations, staff rosters, and inventory across branches from a single dashboard while owners get a consolidated view of the entire business. Compare branch performance side by side.",
-  },
-  {
-    q: "Do you support mobile devices?",
-    a: "1Grow is mobile-first and fully responsive. Your team can manage attendance, bookings, payments, and tasks from any smartphone, tablet, or desktop computer. The mobile experience includes all core features.",
-    link: "/features/mobile-app",
-    linkText: "Learn about the mobile app",
-  },
-  {
-    q: "Is my data secure?",
-    a: "Your data is protected with enterprise-grade security including role-based access control, comprehensive audit logs, encryption at rest and in transit, and true multi-tenant isolation so each business stays completely separate and private.",
-    link: "/features/multi-tenant-architecture",
-    linkText: "Learn about our security",
-  },
-  {
-    q: "How does fee collection work?",
-    a: "The platform automates fee collection with WhatsApp payment links, email reminders, and SMS notifications. Students and parents receive payment requests automatically, and receipts are generated instantly upon payment confirmation.",
-    link: "/features/fee-collection",
-    linkText: "See fee collection features",
-  },
-  {
-    q: "Can I integrate WhatsApp for notifications?",
-    a: "Yes. WhatsApp Business API integration is built in. Send attendance updates, fee reminders, class schedule changes, and promotional messages automatically. Template messages comply with WhatsApp business policies.",
-    link: "/features/whatsapp-notifications",
-    linkText: "Explore WhatsApp integration",
-  },
-  {
-    q: "What industries does 1Grow serve?",
-    a: "1Grow is built for three key industries: Training Institutes (music schools, dance studios, tuition centers, coaching classes), Rental Businesses (equipment, vehicles, venues, party supplies), and Event Companies (wedding planners, corporate events, cultural programs). Each industry gets tailored workflows and features.",
-    link: "/solutions",
-    linkText: "View industry solutions",
-  },
-  {
-    q: "How much does 1Grow cost?",
-    a: "1Grow offers transparent pricing starting at ₹999/month for the Starter plan. The Business plan at ₹1,899/month includes all modules and priority support. Enterprise plans with custom features are available on request. All plans include a 20-day free trial.",
-    link: "/pricing",
-    linkText: "See detailed pricing",
-  },
-  {
-    q: "Can I migrate from my existing software?",
-    a: "Yes. 1Grow supports data import from Excel/CSV files and can integrate with your existing tools. Our onboarding team provides free data migration assistance to ensure a smooth transition with zero data loss.",
-    link: "/tutorials",
-    linkText: "Check migration tutorials",
-  },
-  {
-    q: "Does 1Grow support multiple languages?",
-    a: "Yes. 1Grow supports English, Tamil, and Hindi. Your team and customers can use the platform in their preferred language. Additional languages are planned for future releases.",
-  },
-  {
-    q: "How does 1Grow compare to using WhatsApp and Excel?",
-    a: "WhatsApp and Excel are not built for business operations. With 1Grow, you get automated fee reminders, real-time inventory tracking, attendance management, and live analytics reports. No manual data entry, no lost messages, and everything is centralized in one dashboard.",
-    link: "/blog/save-10-hours-weekly-single-erp",
-    linkText: "Read how businesses save 10+ hours weekly",
-  },
-  {
-    q: "Can I try 1Grow before paying?",
-    a: "Yes. Start with a 20-day free trial. You get full access to every feature. Invite your team. Import your data. If it works for you, choose a plan. If not, no charge.",
-  },
-];
+import React, { useState } from 'react'
+import { Container } from '@/components/layout/container'
+import { faqs } from '@/content/landing'
+import { FaqHelpCard } from './faq/FaqHelpCard'
+import { FaqAccordionItem } from './faq/FaqAccordionItem'
 
 export function Faq() {
+  // Preserving single-open mode with default-open item 0 verbatim (§8.1)
+  const [openIndex, setOpenIndex] = useState<number | null>(0)
+
+  const toggle = (idx: number) => {
+    setOpenIndex((prev) => (prev === idx ? null : idx))
+  }
+
   return (
     <section
       id="faq"
+      data-band="tint"
       aria-labelledby="faq-heading"
-      className="scroll-mt-24 px-4 py-24"
+      className="relative scroll-mt-24 pt-24 pb-8 sm:pt-28 sm:pb-10 lg:pb-12 overflow-x-clip transition-colors duration-300"
+      style={{
+        backgroundColor: 'var(--faq-bg, #fff4ef)',
+      }}
     >
-      <div className="mx-auto max-w-3xl">
-        <SectionHeading
-          eyebrow="FAQ"
-          title="Questions, answered"
-          description="Everything you need to know about 1Grow before getting started."
+      {/* Background Decor: Soft Static Flat Blooms + Dot Grid (§8.2) */}
+      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden" aria-hidden="true">
+        {/* Top-right soft peach bloom */}
+        <div
+          className="absolute -top-24 -right-24 size-[540px] rounded-full opacity-60"
+          style={{ background: 'var(--faq-blob-peach, #ffe8df)' }}
         />
-
-        <Reveal className="mt-12">
-          <Accordion type="single" className="w-full">
-            {faqs.map((faq, i) => (
-              <AccordionItem
-                key={i}
-                value={`item-${i}`}
-                className="mb-3 rounded-2xl border border-border bg-card px-5 transition-all data-[state=open]:border-primary/30 data-[state=open]:shadow-md data-[state=open]:shadow-primary/5"
-              >
-                <AccordionTrigger className="text-left font-heading text-base font-semibold hover:no-underline">
-                  {faq.q}
-                </AccordionTrigger>
-                <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
-                  <p>{faq.a}</p>
-                  {faq.link && faq.linkText && (
-                    <Link
-                      href={faq.link}
-                      className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                    >
-                      {faq.linkText} &rarr;
-                    </Link>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </Reveal>
+        {/* Bottom-left soft lavender bloom */}
+        <div
+          className="absolute bottom-24 -left-24 size-[580px] rounded-full opacity-50"
+          style={{ background: 'var(--faq-blob-lavender, #f6eefe)' }}
+        />
+        {/* Faint 24px dot grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05]"
+          style={{
+            backgroundImage: 'radial-gradient(currentColor 1.5px, transparent 1.5px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
       </div>
+
+      <Container className="relative z-10 max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        {/* 12-Column Help Desk Layout (§8.1, §8.3) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left 5 Columns: Sticky Help Card */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 self-start">
+            <FaqHelpCard totalQuestions={faqs.length} />
+          </div>
+
+          {/* Right 7 Columns: Individual Accordion Card Stack */}
+          <div className="lg:col-span-7">
+            <ul className="flex flex-col gap-3.5 list-none p-0 m-0">
+              {faqs.map((faq, i) => (
+                <FaqAccordionItem
+                  key={faq.question}
+                  faq={faq}
+                  index={i}
+                  isOpen={openIndex === i}
+                  onToggle={() => toggle(i)}
+                />
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Orange Dotted Divider transitioning into CTA (§ Change 2) */}
+        <div
+          className="mt-14 sm:mt-18 lg:mt-20 flex items-center justify-center select-none"
+          aria-hidden="true"
+        >
+          <svg
+            viewBox="0 0 360 8"
+            fill="none"
+            className="w-full max-w-[280px] sm:max-w-[340px] h-2 text-[#ea580c] select-none pointer-events-none"
+          >
+            {[...Array(15)].map((_, i) => (
+              <circle key={i} cx={12 + i * 24} cy="4" r="3.5" fill="currentColor" />
+            ))}
+          </svg>
+        </div>
+      </Container>
     </section>
-  );
+  )
 }

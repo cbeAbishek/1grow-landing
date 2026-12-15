@@ -1,118 +1,104 @@
-import { Reveal } from "@/components/reveal";
-import {
-  Check,
-  Users,
-  Wallet,
-  Bell,
-  BarChart3,
-  ShieldCheck,
-  Layers,
-  HeadphonesIcon,
-} from "lucide-react";
+'use client'
 
-const reasons = [
-  {
-    icon: Users,
-    title: "Purpose-Built for Academies",
-    description:
-      "Not a generic CRM. Built for training institutes, rental firms, and event companies. Our features match how you work.",
-    color: "bg-primary/10 text-primary",
-  },
-  {
-    icon: Wallet,
-    title: "Automated Fee Collection",
-    description:
-      "Send WhatsApp reminders, payment links, and digital receipts on auto-pilot. Zero manual work for your team.",
-    color: "bg-accent-blue/10 text-accent-blue",
-  },
-  {
-    icon: Bell,
-    title: "WhatsApp Automation",
-    description:
-      "Send attendance, fee alerts, class updates, and promotions via WhatsApp. All automatic, all on time.",
-    color: "bg-accent-green/10 text-accent-green",
-  },
-  {
-    icon: BarChart3,
-    title: "Real-Time Analytics",
-    description:
-      "See revenue, attendance, and branch comparisons on live dashboards. Data you can act on, right now.",
-    color: "bg-accent-cyan/10 text-accent-cyan",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure & Private",
-    description:
-      "Role-based access, encrypted data, audit logs, and true multi-tenant isolation. Each business stays separate.",
-    color: "bg-accent-red/10 text-accent-red",
-  },
-  {
-    icon: Layers,
-    title: "Multi-Branch Ready",
-    description:
-      "Manage unlimited branches from one dashboard. See cross-location reports, staff, and inventory in one view.",
-    color: "bg-primary/10 text-primary",
-  },
-  {
-    icon: HeadphonesIcon,
-    title: "Local Support",
-    description:
-      "Get help in Tamil, Hindi, and English. We understand Indian businesses because we are one.",
-    color: "bg-accent-blue/10 text-accent-blue",
-  },
-  {
-    icon: Check,
-    title: "20-Day Free Trial",
-    description:
-      "Full access to all modules. Unlimited staff users. Mobile access included. No credit card needed.",
-    color: "bg-accent-green/10 text-accent-green",
-  },
-];
+import React from 'react'
+import { Container } from '@/components/layout/container'
+import { ReferenceWave } from '@/components/layout/reference-wave'
+import { WhyUsBento } from './why-choose-us/WhyUsBento'
 
 export function WhyChooseUs() {
   return (
     <section
       id="why-choose-us"
+      data-band="light"
       aria-labelledby="why-choose-heading"
-      className="scroll-mt-24 px-4 py-24"
+      className="relative scroll-mt-24 pt-24 pb-52 sm:pt-28 sm:pb-60 lg:pb-72 overflow-x-clip transition-colors duration-300"
+      style={{
+        backgroundColor: 'var(--whyus-bg, #eff9f1)',
+      }}
     >
-      <div className="mx-auto max-w-6xl">
-        <Reveal className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-primary">
-            Why Choose Us
-          </span>
-          <h2
-            id="why-choose-heading"
-            className="mt-5 text-balance font-heading text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl"
-          >
-            Why academies choose 1Grow
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Built by people who know the academy business. 1Grow helps you save time, track revenue, 
-            and keep your team on the same page. <strong className="text-foreground">Here is why academies pick us.</strong>
-          </p>
-        </Reveal>
-
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {reasons.map((reason, i) => (
-            <Reveal key={reason.title} delay={(i % 4) * 0.08}>
-              <div className="group rounded-2xl border h-59 border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5">
-                <div
-                  className={`grid size-11 place-items-center rounded-2xl ${reason.color} transition-transform group-hover:scale-110`}
-                >
-                  <reason.icon className="size-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-heading text-base font-bold">
-                  {reason.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {reason.description}
-                </p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+      {/* Background Decor: Soft Static Flat Blooms + 24px Dot Grid (§6.7) */}
+      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden" aria-hidden="true">
+        {/* Top-left soft green bloom */}
+        <div
+          className="absolute -top-24 -left-24 size-[520px] rounded-full opacity-60"
+          style={{ background: 'var(--whyus-blob-green, #dcf1e1)' }}
+        />
+        {/* Bottom-right mint bloom */}
+        <div
+          className="absolute bottom-24 -right-24 size-[580px] rounded-full opacity-50"
+          style={{ background: 'var(--whyus-blob-mint, #e2f7ea)' }}
+        />
+        {/* Faint 24px dot grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05]"
+          style={{
+            backgroundImage: 'radial-gradient(currentColor 1.5px, transparent 1.5px)',
+            backgroundSize: '24px 24px',
+          }}
+        />
       </div>
+
+      <Container className="relative z-10 max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        {/* Section Header with Eyebrow, H2, Sparkles, and Lead (§6.1, §6.7) */}
+        <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16">
+          {/* Eyebrow Pill */}
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300/40 shadow-xs mb-4">
+            WHY CHOOSE US
+          </div>
+
+          {/* Heading with Decorative Sparkles */}
+          <div className="relative inline-block text-center">
+            {/* Left Sparkle */}
+            <svg
+              viewBox="0 0 24 24"
+              fill="#10b981"
+              className="absolute -top-4 -left-7 size-5 sm:size-6 opacity-75 hidden sm:block"
+              aria-hidden="true"
+            >
+              <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+            </svg>
+
+            <h2
+              id="why-choose-heading"
+              className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--heading)] leading-[1.14] text-balance"
+              style={{
+                fontSize: 'clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem)',
+              }}
+            >
+              Why academies choose 1Grow
+            </h2>
+
+            {/* Right Sparkle & Squiggle */}
+            <svg
+              viewBox="0 0 24 24"
+              fill="#f59e0b"
+              className="absolute -top-3 -right-8 size-5 sm:size-6 opacity-75 hidden sm:block"
+              aria-hidden="true"
+            >
+              <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z" />
+            </svg>
+          </div>
+
+          {/* Lead Paragraph */}
+          <p className="mt-4 text-base sm:text-lg text-[var(--ink-2)] leading-relaxed text-balance">
+            Built by people who know the academy and event business inside out. 1Grow helps you save
+            time, eliminate double-bookings, and scale multi-branch operations with institutional clarity.{' '}
+            <strong className="text-[var(--heading)] font-semibold">Here is why owners pick us.</strong>
+          </p>
+        </div>
+
+        {/* Asymmetric 4-Card Bento Grid with In-Place View-More Swap (§6.2, §6.5) */}
+        <WhyUsBento />
+      </Container>
+
+      {/* Reference 3-Layer Static Wave Transitioning into Pricing (Sand) (§5, §6.7) */}
+      <ReferenceWave
+        colors={[
+          'var(--wave-whyus-end-1)',
+          'var(--wave-whyus-end-2)',
+          'var(--wave-whyus-end-3)',
+        ]}
+      />
     </section>
-  );
+  )
 }

@@ -2,11 +2,10 @@ import type { Metadata } from 'next'
 import { SiteHeader } from '@/components/site-header'
 import { SiteFooter } from '@/components/site-footer'
 import { Hero } from '@/components/sections/hero'
+import { PlatformSection } from '@/components/landing/platform/PlatformSection'
 import { WhoIsThisFor } from '@/components/sections/who-is-this-for'
 import { ProblemsWeSolve } from '@/components/sections/problems-we-solve'
 import { HowItWorks } from '@/components/sections/how-it-works'
-import { FeaturesOverview } from '@/components/sections/features-overview'
-import { Modules } from '@/components/sections/modules'
 import { WhyChooseUs } from '@/components/sections/why-choose-us'
 import { PricingPreview } from '@/components/sections/pricing-preview'
 import { LatestBlogs } from '@/components/sections/latest-blogs'
@@ -72,6 +71,10 @@ import {
       question: 'Can I try 1Grow before paying?',
       answer: 'Yes. Start with a 20-day free trial. You get full access to every feature. Invite your team. Import your data. If it works for you, choose a plan. If not, no charge.',
     },
+    {
+      question: 'How does fee collection work?',
+      answer: 'The platform automates fee collection with WhatsApp payment links, email reminders, and SMS notifications. Students and parents receive payment requests automatically, and receipts are generated instantly upon payment confirmation.',
+    },
   ]
 
 const schemaWebPage = webpageSchema({
@@ -134,14 +137,14 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh bg-background overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: renderJsonLd({ '@context': 'https://schema.org', '@graph': schemas }) }}
         key="homepage-schemas"
       />
       <SiteHeader />
-      <main>
+      <main className="overflow-x-clip">
         <div className="sr-only article-summary" aria-hidden="true">
           <h1>1Grow - One Platform for Academies, Rentals and Events</h1>
           <p>1Grow is a cloud ERP that helps training institutes, rental businesses, and event companies manage leads, operations, teams, payments, and analytics from one dashboard. Replace WhatsApp, Excel, and paper registers with automation. Get a 20-day free trial. No credit card required.</p>
@@ -156,11 +159,10 @@ export default function Page() {
           <p>1Grow is built by NexGenAds Technologies Pvt Ltd for Indian businesses. Support available in Tamil, Hindi, and English.</p>
         </div>
         <Hero />
+        <PlatformSection />
         <WhoIsThisFor />
         <ProblemsWeSolve />
         <HowItWorks />
-        <FeaturesOverview />
-        <Modules />
         <WhyChooseUs />
         <PricingPreview />
         <LatestBlogs />

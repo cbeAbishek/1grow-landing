@@ -1,0 +1,506 @@
+{
+  "routeName": "pricing",
+  "url": "http://localhost:5000/pricing",
+  "title": "Persona-Based Pricing - Affordable SaaS ERP for Indian Businesses | 1Grow | 1Grow",
+  "canonical": "<link rel=\"canonical\" href=\"https://1grow.in/pricing\"/>",
+  "metas": [
+    "<meta charSet=\"utf-8\"/>",
+    "<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\"/>",
+    "<meta name=\"apple-mobile-web-app-title\" content=\"1Grow\"/>",
+    "<meta name=\"category\" content=\"business\"/>",
+    "<meta name=\"classification\" content=\"Business Software\"/>",
+    "<meta name=\"color-scheme\" content=\"light dark\"/>",
+    "<meta name=\"description\" content=\"1Grow pricing starts at ₹999/month. Choose Solo, Business, or Scale plan built around your operational stage with a 20-day unrestricted free trial. No credit card required.\"/>",
+    "<meta name=\"keywords\" content=\"ERP software India,SaaS ERP,training institute management software,rental business management software,event management software,academy management system,multi-tenant ERP,business operating system,student management system,inventory management software,Indian SaaS,branch management software,WhatsApp business integration,fee collection software,attendance tracking system\"/>",
+    "<meta name=\"mobile-web-app-capable\" content=\"yes\"/>",
+    "<meta name=\"next-size-adjust\" content=\"\"/>",
+    "<meta name=\"robots\" content=\"index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1\"/>",
+    "<meta name=\"theme-color\" content=\"#15131f\" media=\"(prefers-color-scheme: dark)\"/>",
+    "<meta name=\"theme-color\" content=\"#ffffff\" media=\"(prefers-color-scheme: light)\"/>",
+    "<meta name=\"twitter:card\" content=\"summary_large_image\"/>",
+    "<meta name=\"twitter:description\" content=\"1Grow pricing starts at ₹999/month. Choose Solo, Business, or Scale plan built around your operational stage with a 20-day unrestricted free trial. No credit card required.\"/>",
+    "<meta name=\"twitter:image\" content=\"https://1grow.in/meta.jpg\"/>",
+    "<meta name=\"twitter:image:alt\" content=\"1Grow - Intelligent Business Operating System for Training Institutes, Rentals, and Event Companies\"/>",
+    "<meta name=\"twitter:site\" content=\"@1Grow\"/>",
+    "<meta name=\"twitter:title\" content=\"Persona-Based Pricing - Affordable SaaS ERP for Indian Businesses | 1Grow\"/>",
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>",
+    "<meta property=\"og:description\" content=\"1Grow pricing starts at ₹999/month. Choose Solo, Business, or Scale plan built around your operational stage with a 20-day unrestricted free trial. No credit card required.\"/>",
+    "<meta property=\"og:image\" content=\"https://1grow.in/meta.jpg\"/>",
+    "<meta property=\"og:image:alt\" content=\"1Grow - Intelligent Business Operating System for Training Institutes, Rentals, and Event Companies\"/>",
+    "<meta property=\"og:image:height\" content=\"630\"/>",
+    "<meta property=\"og:image:width\" content=\"1200\"/>",
+    "<meta property=\"og:locale\" content=\"en_IN\"/>",
+    "<meta property=\"og:site_name\" content=\"1Grow\"/>",
+    "<meta property=\"og:title\" content=\"Persona-Based Pricing - Affordable SaaS ERP for Indian Businesses | 1Grow\"/>",
+    "<meta property=\"og:type\" content=\"website\"/>",
+    "<meta property=\"og:url\" content=\"https://1grow.in/pricing\"/>"
+  ],
+  "links": [
+    "<link rel=\"apple-touch-icon\" href=\"/logo.png\" sizes=\"180x180\" type=\"image/png\"/>",
+    "<link rel=\"canonical\" href=\"https://1grow.in/pricing\"/>",
+    "<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\"/>",
+    "<link rel=\"icon\" href=\"/favicon.ico?favicon.04z27gw5v~iq-.ico\" sizes=\"256x256\" type=\"image/x-icon\"/>",
+    "<link rel=\"icon\" href=\"/logo.png\" sizes=\"192x192\" type=\"image/png\"/>",
+    "<link rel=\"icon\" href=\"/logo.png\" type=\"image/svg+xml\"/>",
+    "<link rel=\"manifest\" href=\"/manifest.json\"/>",
+    "<link rel=\"preconnect\" href=\"https://vercel.live\"/>",
+    "<link rel=\"preload\" as=\"image\" imageSrcSet=\"/_next/image?url=%2Flogo.png&amp;w=48&amp;q=75 1x, /_next/image?url=%2Flogo.png&amp;w=96&amp;q=75 2x\"/>",
+    "<link rel=\"preload\" href=\"/dashboard-preview.svg\" as=\"image\"/>",
+    "<link rel=\"preload\" href=\"/dashboard-preview.svg\" as=\"image\"/>"
+  ],
+  "jsonLd": [
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": "https://1grow.in/#organization",
+          "name": "1Grow",
+          "legalName": "NexGenAds Technologies Private Limited",
+          "url": "https://1grow.in",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://1grow.in/logo.png",
+            "width": 512,
+            "height": 512
+          },
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "foundingDate": "2024-06",
+          "email": "support@1grow.in",
+          "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "IN",
+            "addressLocality": "Chennai",
+            "addressRegion": "Tamil Nadu"
+          },
+          "areaServed": [
+            {
+              "@type": "Country",
+              "name": "IN"
+            },
+            {
+              "@type": "Country",
+              "name": "India"
+            }
+          ],
+          "knowsAbout": [
+            "ERP Software",
+            "Business Management Software",
+            "SaaS",
+            "Training Institute Management",
+            "Rental Business Management",
+            "Event Management Software"
+          ],
+          "sameAs": [
+            "https://x.com/1Grow",
+            "https://linkedin.com/company/1Grow",
+            "https://youtube.com/@1Grow"
+          ],
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "contactType": "customer service",
+              "email": "support@1grow.in",
+              "availableLanguage": [
+                "English",
+                "Tamil",
+                "Hindi"
+              ]
+            }
+          ],
+          "numberOfEmployees": {
+            "@type": "QuantitativeValue",
+            "minValue": 2,
+            "maxValue": 10
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "@id": "https://1grow.in/#website",
+          "url": "https://1grow.in",
+          "name": "1Grow",
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "publisher": {
+            "@id": "https://1grow.in/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": "https://1grow.in/search?q={search_term_string}"
+            },
+            "query-input": "required name=search_term_string"
+          },
+          "inLanguage": "en_IN"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          "@id": "https://1grow.in/#localbusiness",
+          "name": "1Grow",
+          "description": "1Grow is a multi-tenant SaaS ERP that helps Training Institutes, Rental Businesses, and Event Companies manage leads, operations, teams, payments, and analytics from a single cloud platform.",
+          "url": "https://1grow.in",
+          "priceRange": "₹999-₹2,499",
+          "email": "support@1grow.in",
+          "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "IN"
+          },
+          "sameAs": [
+            "https://x.com/1Grow",
+            "https://linkedin.com/company/1Grow",
+            "https://youtube.com/@1Grow"
+          ]
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "@id": "https://1grow.in/pricing#webpage",
+          "url": "https://1grow.in/pricing",
+          "name": "Persona-Based Pricing - Affordable SaaS ERP for Indian Businesses",
+          "description": "1Grow pricing starts at ₹999/month. Choose Solo, Business, or Scale plan built around your operational stage with a 20-day unrestricted free trial. No credit card required.",
+          "isPartOf": {
+            "@id": "https://1grow.in/#website"
+          },
+          "about": {
+            "@id": "https://1grow.in/#organization"
+          },
+          "datePublished": "2026-11-28",
+          "dateModified": "2026-11-28",
+          "breadcrumb": {
+            "@id": "https://1grow.in/pricing#breadcrumb"
+          },
+          "inLanguage": "en_IN",
+          "speakable": {
+            "@type": "SpeakableSpecification",
+            "cssSelector": [
+              "h1",
+              "h2",
+              ".article-summary"
+            ]
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "@id": "https://1grow.in/pricing#breadcrumb",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://1grow.in"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Pricing",
+              "item": "https://1grow.in/pricing"
+            }
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": "1Grow Solo Plan",
+          "description": "Single-operator SaaS ERP for independent coaches, studios, and rental businesses. Automated fee collection and mobile check-ins.",
+          "category": "BusinessApplication",
+          "image": "https://1grow.in/assert/solo.png",
+          "brand": {
+            "@type": "Brand",
+            "name": "1Grow"
+          },
+          "sku": "1GROW-SOLO",
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": 4.8,
+            "bestRating": 5,
+            "worstRating": 1,
+            "reviewCount": 120
+          },
+          "review": {
+            "@type": "Review",
+            "author": {
+              "@type": "Person",
+              "name": "Verified User"
+            },
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": 4.8,
+              "bestRating": 5,
+              "worstRating": 1
+            },
+            "reviewBody": "1Grow Solo Plan is an excellent SaaS ERP for Indian businesses."
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 999,
+            "priceCurrency": "INR",
+            "availability": "https://schema.org/PreOrder",
+            "url": "https://1grow.in/pricing",
+            "priceValidUntil": "2027-11-28",
+            "validFrom": "2026-11-28",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {
+              "@type": "Organization",
+              "name": "NexGenAds Technologies Pvt Ltd"
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 30,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/FreeReturn"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "INR"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": "1Grow Business Plan",
+          "description": "Multi-branch SaaS ERP for expanding teams up to 3 locations with role permissions, WhatsApp automation, and client portal.",
+          "category": "BusinessApplication",
+          "image": "https://1grow.in/assert/business.png",
+          "brand": {
+            "@type": "Brand",
+            "name": "1Grow"
+          },
+          "sku": "1GROW-BUSINESS",
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": 4.8,
+            "bestRating": 5,
+            "worstRating": 1,
+            "reviewCount": 120
+          },
+          "review": {
+            "@type": "Review",
+            "author": {
+              "@type": "Person",
+              "name": "Verified User"
+            },
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": 4.8,
+              "bestRating": 5,
+              "worstRating": 1
+            },
+            "reviewBody": "1Grow Business Plan is an excellent SaaS ERP for Indian businesses."
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 1899,
+            "priceCurrency": "INR",
+            "availability": "https://schema.org/PreOrder",
+            "url": "https://1grow.in/pricing",
+            "priceValidUntil": "2027-11-28",
+            "validFrom": "2026-11-28",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {
+              "@type": "Organization",
+              "name": "NexGenAds Technologies Pvt Ltd"
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 30,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/FreeReturn"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "INR"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": "1Grow Scale Plan",
+          "description": "Enterprise SaaS ERP with predictive AI revenue analytics, unlimited records, multi-portal ecosystem, and priority support.",
+          "category": "BusinessApplication",
+          "image": "https://1grow.in/assert/complete.png",
+          "brand": {
+            "@type": "Brand",
+            "name": "1Grow"
+          },
+          "sku": "1GROW-COMPLETE",
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": 4.8,
+            "bestRating": 5,
+            "worstRating": 1,
+            "reviewCount": 120
+          },
+          "review": {
+            "@type": "Review",
+            "author": {
+              "@type": "Person",
+              "name": "Verified User"
+            },
+            "reviewRating": {
+              "@type": "Rating",
+              "ratingValue": 4.8,
+              "bestRating": 5,
+              "worstRating": 1
+            },
+            "reviewBody": "1Grow Scale Plan is an excellent SaaS ERP for Indian businesses."
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": 2499,
+            "priceCurrency": "INR",
+            "availability": "https://schema.org/PreOrder",
+            "url": "https://1grow.in/pricing",
+            "priceValidUntil": "2027-11-28",
+            "validFrom": "2026-11-28",
+            "itemCondition": "https://schema.org/NewCondition",
+            "seller": {
+              "@type": "Organization",
+              "name": "NexGenAds Technologies Pvt Ltd"
+            },
+            "hasMerchantReturnPolicy": {
+              "@type": "MerchantReturnPolicy",
+              "applicableCountry": "IN",
+              "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+              "merchantReturnDays": 30,
+              "returnMethod": "https://schema.org/ReturnByMail",
+              "returnFees": "https://schema.org/FreeReturn"
+            },
+            "shippingDetails": {
+              "@type": "OfferShippingDetails",
+              "shippingRate": {
+                "@type": "MonetaryAmount",
+                "value": "0",
+                "currency": "INR"
+              },
+              "shippingDestination": {
+                "@type": "DefinedRegion",
+                "addressCountry": "IN"
+              },
+              "deliveryTime": {
+                "@type": "ShippingDeliveryTime",
+                "handlingTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                },
+                "transitTime": {
+                  "@type": "QuantitativeValue",
+                  "minValue": 0,
+                  "maxValue": 0,
+                  "unitCode": "DAY"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "hrefCount": 40,
+  "hrefs": [
+    "/dashboard-preview.svg",
+    "https://vercel.live",
+    "/dashboard-preview.svg",
+    "/manifest.json",
+    "https://1grow.in/pricing",
+    "/logo.png",
+    "/logo.png",
+    "/logo.png",
+    "/",
+    "/solutions",
+    "/features",
+    "/use-cases",
+    "/tutorials",
+    "/pricing",
+    "/blog",
+    "/wishlist",
+    "/",
+    "/wishlist",
+    "/wishlist",
+    "/wishlist",
+    "/wishlist",
+    "/",
+    "/about",
+    "/use-cases",
+    "/blog",
+    "/demo",
+    "/features",
+    "/solutions",
+    "/pricing",
+    "/solutions",
+    "/blog",
+    "/tutorials",
+    "/contact",
+    "/terms-and-conditions",
+    "/",
+    "https://wa.me/919566372450",
+    "#",
+    "/privacy-policy",
+    "/terms-and-conditions",
+    "/refund-policy"
+  ],
+  "textLength": 2308,
+  "textSample": "Persona-Based Pricing - Affordable SaaS ERP for Indian Businesses | 1Grow | 1Grow 1 Grow Solutions Features Use Cases Tutorials Pricing Blog Join Wishlist 1 Grow Your agent team Pick how many agents work for your business Each plan adds an agent to the relay. They hand work to each other, so you run the business while they run the routine. Start with all agents on, free for 20 days No credit card See the full relay work on your own business before you pay a single rupee. Claim free trial Capture"
+}
