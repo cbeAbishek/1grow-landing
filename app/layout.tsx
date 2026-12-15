@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit, Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppMotionProvider } from "@/components/motion/motion-provider";
+import { Preloader } from "@/components/preloader";
 import { siteConfig } from "@/lib/seo-config";
 import { organizationSchema, websiteSchema, localBusinessSchema, renderJsonLd } from "@/lib/seo";
 import "./globals.css";
@@ -171,6 +172,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <AppMotionProvider>
+            <Preloader />
             {children}
           </AppMotionProvider>
         </ThemeProvider>

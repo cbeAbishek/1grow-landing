@@ -7,7 +7,7 @@ export default function Loading() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="fixed inset-0 z-100 flex flex-col items-center justify-center bg-[var(--bg,#ffffff)]/80 dark:bg-[#001039]/85 backdrop-blur-md transition-opacity duration-300"
+      className="fixed inset-0 z-100 flex flex-col items-center justify-center bg-[var(--bg,#ffffff)] dark:bg-[#001039] transition-opacity duration-300"
     >
       <div className="flex flex-col items-center gap-4 text-center select-none">
         <AnimatedLogo

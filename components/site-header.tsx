@@ -105,27 +105,39 @@ export function SiteHeader() {
 
   const solutionsTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastScrollYRef = useRef(0)
+  const solutionsOpenRef = useRef(solutionsOpen)
+  const mobileOpenRef = useRef(mobileOpen)
   const drawerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    solutionsOpenRef.current = solutionsOpen
+    mobileOpenRef.current = mobileOpen
+    if (solutionsOpen || mobileOpen) {
+      setHidden(false)
+    }
+  }, [solutionsOpen, mobileOpen])
 
   // Track scroll position for shrink + hide on scroll down / show on scroll up
   useEffect(() => {
     let ticking = false
+    let rafId = 0
     const handleScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
+        rafId = window.requestAnimationFrame(() => {
           const currentY = window.scrollY
-          setScrolled(currentY > 40)
+          const nextScrolled = currentY > 40
+          setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled))
 
           // Hide / Show logic (past 240px)
-          if (!solutionsOpen && !mobileOpen) {
+          if (!solutionsOpenRef.current && !mobileOpenRef.current) {
             const diff = currentY - lastScrollYRef.current
             if (currentY > 240 && diff > 8) {
-              setHidden(true)
+              setHidden((prev) => (prev ? prev : true))
             } else if (diff < -4) {
-              setHidden(false)
+              setHidden((prev) => (!prev ? prev : false))
             }
           } else {
-            setHidden(false)
+            setHidden((prev) => (!prev ? prev : false))
           }
 
           lastScrollYRef.current = currentY
@@ -136,8 +148,11 @@ export function SiteHeader() {
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [solutionsOpen, mobileOpen])
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [])
 
   // Active section tracking via IntersectionObserver
   useEffect(() => {
